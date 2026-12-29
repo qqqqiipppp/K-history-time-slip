@@ -457,9 +457,9 @@ test('내려다보기: 어느 시대든 생이 끝나면 내가 남긴 것과 �
       const s = playLife(G.newGame(n * 13), { rand: rng(n), era });
       const b = s.soul.books.at(-1);
       assert.ok(b.after.every((x) => !/undefined|\[\[|\{/.test(x)), era);
-      shown.add(b.after[0]);
+      shown.add(b.after.slice(0, 3).join());
     }
-    assert.ok(shown.size >= 4, `${era} ${shown.size}`);
+    assert.ok(shown.size >= 10, `${era} ${shown.size}`);
   }
 });
 

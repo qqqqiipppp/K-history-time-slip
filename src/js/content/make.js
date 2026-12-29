@@ -25,21 +25,26 @@ export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !(not 
 export const later = (life, ...rows) => rows.filter(([id, v]) => is(life, id, v)).map((r) => r[2]);
 export const again = (life, ...rows) => later(life, ...rows).map((t) => `${t} `).join('');
 // ── 내가 떠난 뒤 ──
-// left: [조건, 내가 남긴 것]. 조건은 '표시' 또는 '장면=선택지'이고 |로 여럿 적어요. 맞는 것을 앞에서 셋까지 보여 줘요. 빈 조건은 늘 맞아요.
+// left: [조건, 내가 남긴 것]. 조건은 '표시' 또는 '장면=선택지'이고 |로 여럿 적어요. 맞는 것 가운데 셋을 보여 줘요. 맨 앞의 것은 꼭 나오고, 나머지는 생마다 달라요. 빈 조건은 모자랄 때만 나와요.
 // after: [언제, 떠난 뒤의 큰일]
 export const met = (l, when) => !when || when.split('|').some((w) => { const [k, v] = w.split('='); return v ? l.flags[k] === v : l.flags[k] === true; });
-export const rows = (l, list, n) => list.filter(([when]) => met(l, when)).slice(0, n).map(([, text]) => text);
-export const sky = (left, after, end, title = '하늘에서 내려다보기', ages = '내가 떠난 뒤') => ({ type: 'passage', sky: true, scene: 'sky', ages, title, lines: (l) => [...rows(l, left, 3), ...after.map(([when, text]) => `<b>${when}</b> ${text}`), typeof end === 'function' ? end(l) : end] });
+const rows = (l, list) => {
+  const mine = list.filter(([when]) => when && met(l, when));
+  const rest = mine.slice(1);
+  const from = ([...l.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + l.decisions) % (rest.length || 1);
+  return [...mine.slice(0, 1), ...rest.slice(from), ...rest.slice(0, from), ...list.filter(([when]) => !when)].slice(0, 3).map(([, text]) => text);
+};
+export const sky = (left, after, end, title = '하늘에서 내려다보기', ages = '내가 떠난 뒤') => ({ type: 'passage', sky: true, scene: 'sky', ages, title, lines: (l) => [...rows(l, left), ...after.map(([when, text]) => `<b>${when}</b> ${text}`), typeof end === 'function' ? end(l) : end] });
 // 앞사람의 살림을 이어 살 사람을 골라요. 같은 시대 안에서만 이어지고, 시대가 바뀌면 다시 환생해요.
 export const KIN = {
   daughter: { name: '딸', gender: 'f', call: ['어머니', '아버지'] }, son: { name: '아들', gender: 'm', call: ['어머니', '아버지'] },
   niece: { name: '조카', call: ['고모', '큰아버지'] }, raised: { name: '함께 살던 아이', call: ['아주머니', '아저씨'] },
 };
 export const heir = (text, why) => ({ type: 'choice', scene: 'sky', ages: '내가 떠난 뒤', title: '누가 살림을 이을까요?', text, why, choices: [
-  c('daughter', '딸로 이어 살아요', { heir: 'daughter', text: '나는 이제 {나|이에요/예요}. 이 집 딸이에요. {어른} 뒤를 졸졸 따라다니며 자랐어요.' }),
+  c('daughter', '딸로 이어 살아요', { heir: 'daughter', text: '나는 이제 {나|이에요/예요}. 이 집 딸이에요. 눈매가 {어른|을/를} 닮았대요.' }),
   c('son', '아들로 이어 살아요', { heir: 'son', text: '나는 이제 {나|이에요/예요}. 이 집 아들이에요. 웃는 얼굴이 {어른|을/를} 닮았대요.' }),
-  c('niece', '조카로 이어 살아요', { heir: 'niece', text: '나는 이제 {나|이에요/예요}. 이 집 조카예요. {어른|이/가} 나를 친자식처럼 아껴 주었어요.' }),
-  c('raised', '함께 살던 아이로 이어 살아요', { heir: 'raised', text: '나는 이제 {나|이에요/예요}. 어릴 때 이 집에 와서 {어른|과/와} 한솥밥을 먹고 자랐어요. 낳은 부모는 달라도 한 식구예요.' }),
+  c('niece', '조카로 이어 살아요', { heir: 'niece', text: '나는 이제 {나|이에요/예요}. 이 집 조카예요. 걸음마도 이 집 마당에서 배웠어요.' }),
+  c('raised', '함께 살던 아이로 이어 살아요', { heir: 'raised', text: '나는 이제 {나|이에요/예요}. 어릴 때 이 집에 와서 한솥밥을 먹고 자랐어요. 낳은 부모는 달라도 한 식구예요.' }),
 ] });
 // 앞사람의 상태. 물려받는 장면에서 무엇이 남았는지 볼 때 써요.
 export const left = (l) => l.heir?.stats ?? l.stats;
