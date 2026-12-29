@@ -3,9 +3,11 @@
 import { josa } from './text.js';
 
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+let speed = 1; // ‘천천히 하기’를 고르면 모든 미니게임의 시간이 느리게 가요
+export const setSpeed = (v) => { speed = v; };
 function loop(step) {
   let id; let last = performance.now();
-  const tick = (now) => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; id = requestAnimationFrame(tick); step(dt); };
+  const tick = (now) => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; id = requestAnimationFrame(tick); step(dt * speed); };
   id = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(id);
 }

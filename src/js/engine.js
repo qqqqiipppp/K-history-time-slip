@@ -542,6 +542,14 @@ function hasMoreQuiz(s, n) {
 }
 
 // ── 생애록 ──
+// 일찍 죽어서 보지 못한 뒷날의 이야기 가운데 배울 것이 든 문장
+function missed(s) {
+  const { life } = s;
+  const era = eraOf(s);
+  const rest = era.flow.slice(era.flow.indexOf('fate') + 1, era.flow.indexOf('death')).filter((id) => !life.out.includes(id)).map((id) => at(era, life, id));
+  return rest.filter((n) => n && n.when?.(life) !== false).flatMap((n) => [n.type === 'passage' ? lazy(n.lines, life) : [], lazy(n.fact, life) ?? []].flat()
+    .filter((t) => clues(t).length).map((t) => ({ when: n.ages ? lazy(n.ages, life) : `${n.age}살`, text: say(s, t) })));
+}
 function finishLife(s) {
   const { life } = s;
   const era = eraOf(s);
@@ -556,7 +564,7 @@ function finishLife(s) {
     age: life.early ? era.earlyAge : era.lastAge, stats: { ...life.stats }, log: life.log, roads: life.roads,
     wish: { name: wish.name, stage, text: say(s, wish.ends[stage]) }, voice: say(s, era.voice),
     writes: life.writes, quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
-    gained: life.gained,
+    gained: life.gained, missed: life.early ? missed(s) : [],
     link: mem ? { id: mem.id, scene: mem.scene, from: mem.name, used: life.memoryUsed } : null,
   };
   if (s.mode === 'free') s.soul.archive = [...s.soul.archive, book].slice(-20);

@@ -10,7 +10,7 @@ export const RULES = {
     rank: 0.1,      // 신분이 한 단계 다를 때마다
     highMorale: 0.05, lowMorale: -0.1,
     min: 0.1, max: 0.9,
-    good: 0.62, even: 0.42, // 성공할 가능성이 이 값 이상이면 '높아요', '반반이에요'
+    good: 0.62, even: 0.42, // 성공할 가능성이 이 값 이상이면 '높아요', '보통이에요'
   },
   // 이른 죽음: 건강 50일 때 base, 건강이 낮을수록 커져요.
   earlyDeath: { base: 0.12, perHealth: 0.004, min: 0.03, max: 0.35 },

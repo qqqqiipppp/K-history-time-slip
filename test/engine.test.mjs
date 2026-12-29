@@ -435,3 +435,15 @@ test('상태가 새로 낮아지면 그 자리에서 알려요', () => {
     assert.deepEqual(G.warnings(t), []);
   } });
 });
+
+test('일찍 죽어도 생애록에서 뒷날의 역사 이야기를 읽을 수 있어요', () => {
+  const seen = new Set();
+  for (const era of ERA_ORDER) for (let n = 1; n <= 40; n++) {
+    const s = playLife(G.newGame(n * 17), { rand: rng(n), era });
+    const b = s.soul.books.at(-1);
+    if (!b.early) { assert.deepEqual(b.missed, []); continue; }
+    if (b.missed.length) seen.add(era);
+    for (const x of b.missed) assert.ok(x.when && !/undefined|\[\[|\{이름/.test(x.when + x.text), `${era} ${x.text}`);
+  }
+  assert.ok(seen.size >= 12, [...seen].join());
+});
