@@ -72,7 +72,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
   const seen = new Set(); const jobs = new Map();
   const look = (s, v) => {
     const text = G.say(s, v);
-    assert.ok(text && !/\{이름|undefined|NaN|\[object|\[\[|\]\]/.test(text), text);
+    assert.ok(text && !/\{(이름|어른|나)|undefined|NaN|\[object|\[\[|\]\]/.test(text), text);
     // 큰따옴표 속 대사 말고는 '~해요'로 맞춰요.
     assert.ok(!/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
   };
@@ -88,7 +88,9 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       const all = era.flow.filter((id) => era.nodes[id]?.type === 'quiz' && !era.nodes[id].review && !era.nodes[id].retryAll).length;
       assert.ok(all >= 7 && all <= 8 && b.quizzes.length >= (b.early ? 4 : all), `${eraId} 퀴즈 ${b.quizzes.length}`);
       assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
-      assert.ok(b.decisions >= (b.early ? 6 : 8) && b.decisions <= 15, `${eraId} 결정 ${b.decisions}번`);
+      const more = era.flow.includes('heir') ? 4 : 0; // 살림을 이을 사람과 그 뒤의 선택
+      assert.equal(!!b.heir, more > 0); assert.ok(b.after.length >= 2);
+      assert.ok(b.decisions >= (b.early ? 6 : 8) + more && b.decisions <= 15 + more, `${eraId} 결정 ${b.decisions}번`);
       assert.ok(b.wish.text && b.voice && b.job);
       jobs.set(b.job + eraId, true);
     }
@@ -114,7 +116,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
     if (n.type === 'choice') {
       const list = G.choices(s);
       assert.ok(list.length >= 2 && list.length <= 5, n.id);
-      for (const c of list) for (const o of G.outcomesOf(life, c)) { look(s, o.text); look(s, o.log); if (o.next) assert.ok(ERAS[life.era].nodes[o.next]); }
+      for (const c of list) for (const o of G.outcomesOf(life, c)) { look(s, c.label); if (c.note) look(s, c.note); look(s, o.text); if (!o.heir) look(s, o.log); if (o.next) assert.ok(ERAS[life.era].nodes[o.next]); }
     }
   }
 });
@@ -345,7 +347,7 @@ test('연도는 나이에 맞춰 흐르고, 글에 나온 해와 어긋나지 �
     if (era.zero === undefined) continue;
     era.flow.forEach((x, i) => {
       const n = era.nodes[x];
-      if (!n || !['choice', 'mini', 'quiz', 'passage'].includes(n.type)) return;
+      if (!n || n.sky || !['choice', 'mini', 'quiz', 'passage'].includes(n.type)) return; // 하늘에서는 먼 뒷날도 봐요
       s.life.idx = i;
       const [from, to = from] = G.yearText(s).match(/\d+/g).map(Number);
       const text = [n.title, G.say(s, n.text), ...(n.type === 'passage' ? [typeof n.lines === 'function' ? n.lines(s.life) : n.lines].flat() : [])].join(' ');
@@ -446,4 +448,32 @@ test('일찍 죽어도 생애록에서 뒷날의 역사 이야기를 읽을 수 
     for (const x of b.missed) assert.ok(x.when && !/undefined|\[\[|\{이름/.test(x.when + x.text), `${era} ${x.text}`);
   }
   assert.ok(seen.size >= 12, [...seen].join());
+});
+
+test('내려다보기: 어느 시대든 생이 끝나면 내가 남긴 것과 뒷날을 보고, 고른 일에 따라 달라져요', () => {
+  for (const era of ERA_ORDER) {
+    const shown = new Set();
+    for (let n = 1; n <= 40; n++) {
+      const s = playLife(G.newGame(n * 13), { rand: rng(n), era });
+      const b = s.soul.books.at(-1);
+      assert.ok(b.after.every((x) => !/undefined|\[\[|\{/.test(x)), era);
+      shown.add(b.after[0]);
+    }
+    assert.ok(shown.size >= 4, `${era} ${shown.size}`);
+  }
+});
+
+test('살림을 이으면 재산은 그대로, 믿음은 반만 이어지고, 생애록에는 앞사람의 상태와 목표가 남아요', () => {
+  for (const era of ERA_ORDER.filter((id) => ERAS[id].flow.includes('heir'))) for (const who of ['daughter', 'son', 'niece', 'raised']) {
+    let before = null; let stage = null;
+    const s = playLife(G.newGame(7), { rand: rng(7), era, plan: { heir: who }, onStep: (g) => {
+      if (g.screen === 'node' && G.node(g).id === 'heir') { before = { ...g.life.stats }; stage = G.goal(g).stage; }
+      if (g.screen === 'result' && G.node(g).id === 'heir') {
+        assert.equal(g.life.stats.wealth, before.wealth); assert.equal(g.life.stats.trust, Math.round((before.trust + 50) / 2));
+        assert.notEqual(g.life.heir.name, g.life.name);
+      }
+    } });
+    const b = s.soul.books[0];
+    assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.equal(b.heir.log.length, 3);
+  }
 });

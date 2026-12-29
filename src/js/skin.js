@@ -20,6 +20,7 @@ const PALETTES = {
   sea: ['#86b8d2', '#f0e4c4', '#5f94a8', '#4b7d92'],
   school: ['#b3c9cf', '#efe2c0', '#93a176', '#75683f'], temple: ['#9db7c4', '#eddcb6', '#6f8a68', '#4c6448'],
   street: ['#9fb2c0', '#e6d6bd', '#8c8a86', '#6a645c'],
+  sky: ['#8fb4d8', '#f3e3c8', '#8aa588', '#6f8a63'],
   soul: ['#191433', '#4b3a86', '#2d2358', '#1a1438'], title: ['#0d1a2b', '#8c4a2f', '#22303a', '#121d25'],
 };
 const hut = (x, y, k, c) => `<path d="M${x - 46 * k} ${y}Q${x} ${y - 82 * k} ${x + 46 * k} ${y}z" fill="${c}"/><path d="M${x - 9 * k} ${y}q${9 * k} ${-34 * k} ${18 * k} 0z" fill="#1a1410"/>`;
@@ -57,6 +58,11 @@ const PROPS = {
   school: () => tile(130, 226, 1.2) + person(280, 262, .7) + person(320, 266, .7) + person(362, 262, .7) + person(420, 258, .95) + tree(26, 238, 1, '#5c7a45'),
   temple: () => tile(120, 226, 1.3, '#334a44') + '<path d="M326 252h70v-10h-70zM336 242v-26h50v26zM322 216h78l-10-10h-58zM342 206v-22h38v22zM328 184h66l-10-9h-46zM348 175v-18h26v18zM336 157h50l-12-12h-26zM359 145v-24h4v24z" fill="#a8a196"/>' + person(250, 262, .85),
   street: () => tile(80, 224, 1) + '<path d="M170 232v-92h96v92zM290 232v-70h80v70z" fill="#a4604a"/><path d="M184 156h16v22h-16zM210 156h16v22h-16zM236 156h16v22h-16zM184 192h16v22h-16zM210 192h16v22h-16zM236 192h16v22h-16zM304 176h16v22h-16zM334 176h16v22h-16z" fill="#efe2c4"/><path d="M0 60h480M400 232V40" stroke="#2b2b2b" stroke-width="3"/><path d="M0 268h480" stroke="#4d4842" stroke-width="4"/>' + person(300, 264, .9) + person(420, 268, .9),
+  // 하늘에서 내려다본 마을
+  sky: (e) => '<path d="M0 0h480v300H0z" fill="#7f9b6d"/><path d="M0 60q120 40 220 10t260 30v-100H0z" fill="#6b8a60"/><path d="M300 0q-60 90 10 150t-40 150h60q60-90-10-150t50-150z" fill="#6fa3b8"/><path d="M40 190l90-18 20 60-96 20zM140 170l70-14 18 58-68 16z" fill="#c9b765"/><path d="M52 204l86-17M58 222l84-17M150 184l66-13M156 202l64-13" stroke="#a08f45" stroke-width="3"/><path d="M0 268q160-46 250-20" fill="none" stroke="#d8c79c" stroke-width="7"/>'
+    + [[96, 128, .5], [150, 112, .45], [206, 134, .5], [392, 150, .5], [432, 178, .45], [404, 214, .5]].map(([x, y, k]) => home(e)(x, y, k, '#b08d4c')).join('')
+    + person(250, 238, .32) + person(264, 240, .28) + person(238, 246, .28)
+    + '<g fill="#fff"><path d="M-20 60q30-44 74-18q40-30 70 8q36 0 30 26H-20z" opacity=".9"/><path d="M330 40q20-30 56-14q34-20 54 10q40-4 50 24H330z" opacity=".85"/><path d="M-10 300q20-40 70-28q40-20 66 28zM350 300q30-44 74-24q40-10 60 24z" opacity=".75"/></g>',
   soul: () => stars(40) + '<path d="M180 300q-60-50 40-80t20-70q60 30 10 66t70 84z" fill="#a99be8" opacity=".55"/>' + person(250, 226, .8, '#f3effe'),
   title: () => stars(34) + '<circle cx="380" cy="62" r="24" fill="#f4e3b8"/>' + tent(110, 246, 1, '#5b4636') + hut(372, 250, 1.1, '#6b5137') + flame(240, 264, 1.1) + person(200, 268, .85, '#0b1016') + person(284, 268, .85, '#0b1016'),
 };

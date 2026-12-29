@@ -35,6 +35,9 @@ h3 { font-size: 1.05rem; }
 .who { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; font-size: 1rem; }
 .who > strong { flex: 1 0 100%; font-size: 1.15rem; }
 .who button, .own button { min-height: 40px; }
+.tree { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; padding: 0; list-style: none; font-size: 1rem; line-height: 1.5; color: var(--on-page-soft); }
+.tree li + li::before { content: ""; display: inline-block; width: 16px; height: 2px; margin: 0 6px; vertical-align: middle; background: currentColor; opacity: .6; }
+.tree .on { color: var(--on-page); } .tree .on b { padding: 1px 8px; border-radius: 8px; background: #f2b63c; color: #16211f; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { font-size: 1rem; line-height: 1.4; }
 .stat b { float: right; }

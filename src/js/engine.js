@@ -2,6 +2,7 @@
 import { RULES } from './rules.js';
 import { bold, clues, fill, josa } from './text.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
+import { KIN } from './content/make.js';
 import { TOPICS } from './content/quizzes.js';
 import { WORKS } from './content/works.js';
 
@@ -31,7 +32,7 @@ export const eraOf = (s) => ERAS[s.life.era];
 const lazy = (v, life) => (typeof v === 'function' ? v(life) : v);
 // 장면이나 결과에 붙은 책과 작품 소개
 export const worksOf = (s, x) => [lazy(x.work, s.life) ?? []].flat().map((id) => WORKS[id]);
-export const say = (s, v) => bold(fill(lazy(v, s.life) ?? '', s.life.name));
+export const say = (s, v) => bold(fill(lazy(v, s.life) ?? '', s.life.name, s.life.heir));
 // 이번 생에서 읽은 퀴즈의 근거를 장면과 함께 적어 둬요. 퀴즈는 읽은 것에서만 나오고, 틀리면 그 장면들을 다시 보여 줘요.
 function read(s, ...texts) {
   const { life } = s;
@@ -39,7 +40,7 @@ function read(s, ...texts) {
   for (const t of texts.map((x) => [lazy(x, life)].flat().join(' '))) {
     const ids = t ? clues(t) : [];
     if (!ids.length) continue;
-    const text = fill(t, life.name);
+    const text = fill(t, life.name, life.heir);
     if (life.known?.some((k) => k.text === text)) continue;
     life.known?.push({ ids, text, scene: n.scene, era: life.era, title: fill(lazy(n.title, life), life.name), when: n.ages ? lazy(n.ages, life) : `${n.age}살` });
   }
@@ -88,15 +89,17 @@ export function yearText(s) {
   const era = eraOf(s);
   if (era.zero === undefined) return era.when.split(' · ')[0];
   let ages = [0];
+  let zero = era.zero;
+  let late = '';
   if (s.life.idx >= 0) {
     for (let i = s.life.idx + 1, n = node(s); ; n = at(era, s.life, era.flow[--i])) { // 나이가 없는 장면은 바로 앞 장면의 나이로 봐요
       const text = n?.ages ? say(s, n.ages) : String(n?.age ?? '');
-      if (/\d/.test(text)) { ages = text.match(/\d+/g).map(Number); break; }
+      if (/\d/.test(text)) { ages = text.match(/\d+/g).map(Number); if (n.kin) zero = era.kin; if (i <= s.life.idx && s.life.idx > era.flow.indexOf('death')) late = ' 뒤'; break; }
       if (i <= 0) break;
     }
   }
-  const years = [...new Set(ages.map((a) => era.zero + a))];
-  return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년`;
+  const years = [...new Set(ages.map((a) => zero + a))];
+  return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년${late}`;
 }
 export function setWish(s, id) {
   s.life.wish = id;
@@ -215,7 +218,7 @@ function lookDue(s) {
   const { life } = s;
   const n = node(s);
   const from = life.look ?? { age: 0, decisions: 0 };
-  return n.type === 'passage' && !life.early && Math.floor(n.until / 10) > Math.floor(from.age / 10) && life.decisions - from.decisions >= RULES.look.after;
+  return n.type === 'passage' && !life.early && !life.heir && Math.floor(n.until / 10) > Math.floor(from.age / 10) && life.decisions - from.decisions >= RULES.look.after;
 }
 const ahead = (s) => { const era = eraOf(s); return era.flow.slice(s.life.idx + 1).filter((id) => id !== 'death').map((id) => at(era, s.life, id)); };
 const nextEat = (s) => ahead(s).find((n) => n?.eat)?.eat ?? 0;
@@ -259,7 +262,7 @@ export function setFocus(s, k) {
 // 틀린 문제는 다른 장면을 하나 이상 겪은 뒤, 퀴즈가 잇달아 나오지 않는 자리에서 다시 물어요.
 function canRecall(s, after) {
   const { life } = s;
-  return life.pending.length > 0 && knows(life, life.pending[0], other(life, life.pending[0])) && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
+  return life.pending.length > 0 && life.idx < eraOf(s).flow.indexOf('death') && knows(life, life.pending[0], other(life, life.pending[0])) && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
 }
 function enter(s) {
   s.screen = 'node';
@@ -292,6 +295,7 @@ function enterPassage(s, n) {
     merge(fx, addFx(life, { trust: life.stats.trust > 50 ? -RULES.fade : 0 }, '해가 지나며 서먹해져서'));
     merge(fx, addFx(life, { morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }, '들뜬 마음이 가라앉아서'));
   }
+  if (n.sky) (life.heir ?? life).after = n.lines(life).slice(0, -1).map((t) => say(s, t)); // 생애록에 남겨요
   life.result = { fx, hungry, focus, earned: n.eat && life.path ? earns(s) : null };
 }
 // 하는 일이 해마다 가져다주는 것. 직업의 fx에서 가장 두드러진 것 하나예요. 솜씨만 느는 일은 만든 것을 바꿔 써요.
@@ -357,6 +361,7 @@ export function outcomesOf(life, c) {
 // 이번 생의 목표에 얼마나 다가갔는지: 단계(0~2)와, 목표가 살피는 일 가운데 해낸 것
 export function goal(s) {
   const { life } = s;
+  if (life.heir) return { stage: life.heir.stage, met: 0 }; // 목표는 앞사람의 생이 끝날 때 정해져요
   const met = new Set();
   const flags = new Proxy(life.flags, { get: (f, k) => { if (f[k] === true) met.add(k); return f[k]; } });
   return { stage: eraOf(s).wishes[life.wish].done({ ...life, flags }), met: met.size };
@@ -387,13 +392,14 @@ export function choose(s, id, again = false) {
     grade = r < p ? 'good' : again || r < p + (1 - p) / 2 ? 'mid' : 'bad';
     o = lazy(c[grade], life);
   } else o = lazy(c.result, life);
+  if (o.heir) takeOver(s, o.heir);
   const text = say(s, o.text);
   const log = o.log && say(s, o.log);
   read(s, o.text, n.fact);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
   leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 골랐어요.`);
   const fx = addFx(life, o.fx, `${n.age}살 때 ‘${c.label}’`);
-  if (log) life.log.push({ age: n.age, text: log, key: !!n.key });
+  if (log) (life.heir?.log ?? life.log).push({ age: n.age, text: log, key: !!n.key });
   if (n.key) {
     life.roads.push({
       title: n.title, took: c.label,
@@ -411,9 +417,19 @@ export function choose(s, id, again = false) {
     s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
-  life.result = { label: c.label, grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work };
+  life.result = { label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work };
   if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';
+}
+
+// 앞사람의 살림을 물려받아요. 몸과 마음은 새로, 먹을 것과 재산은 그대로, 이웃의 믿음은 반만 이어져요.
+function takeOver(s, id) {
+  const { life } = s;
+  const era = eraOf(s);
+  const { gender, call } = KIN[id];
+  const { stats } = life;
+  life.heir = { id, name: pick(s, era.names.filter((x) => x !== life.name)), gender: gender ?? pick(s, ['f', 'm']), call: call[life.gender === 'f' ? 0 : 1], stage: era.wishes[life.wish].done(life), stats, log: [] };
+  life.stats = { ...RULES.start, food: stats.food, wealth: stats.wealth, trust: Math.round((stats.trust + 50) / 2) };
 }
 
 // ── 미니게임: 0~3점, 이야기로 넘기면 null. great는 탁월하게 해낸 횟수예요 ──
@@ -554,17 +570,18 @@ function finishLife(s) {
   const { life } = s;
   const era = eraOf(s);
   const wish = era.wishes[life.wish];
-  const stage = wish.done(life);
+  const stage = life.heir?.stage ?? wish.done(life);
   const mem = life.memoryFrom;
   const job = era.jobs?.[life.path];
   if (era.roles[life.role].rank !== undefined) s.soul.rank = era.roles[life.role].rank;
   const book = {
     free: s.mode === 'free', decisions: life.decisions, job: job?.name ?? null,
     era: life.era, name: life.name, gender: life.gender, talent: life.talent, role: life.role, early: life.early,
-    age: life.early ? era.earlyAge : era.lastAge, stats: { ...life.stats }, log: life.log, roads: life.roads,
+    age: life.early ? era.earlyAge : era.lastAge, stats: { ...(life.heir?.stats ?? life.stats) }, log: life.log, roads: life.roads,
     wish: { name: wish.name, stage, text: say(s, wish.ends[stage]) }, voice: say(s, era.voice),
     writes: life.writes, quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
-    gained: life.gained, missed: life.early ? missed(s) : [],
+    gained: life.gained, missed: life.early ? missed(s) : [], after: life.after ?? [],
+    heir: life.heir ? { name: life.heir.name, who: KIN[life.heir.id].name, log: life.heir.log, after: life.heir.after } : null,
     link: mem ? { id: mem.id, scene: mem.scene, from: mem.name, used: life.memoryUsed } : null,
   };
   if (s.mode === 'free') s.soul.archive = [...s.soul.archive, book].slice(-20);
