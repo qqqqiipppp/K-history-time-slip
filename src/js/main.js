@@ -2,6 +2,7 @@
 import * as G from './engine.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
+import { photoAt } from './content/photos.js';
 import { GAMES } from './minigames.js';
 import { art } from './skin.js';
 import { saveBook } from './share.js';
@@ -60,6 +61,11 @@ const act = (fn) => { fn(); save(); render(); };
 const chips = (fx) => {
   const list = Object.entries(fx ?? {}).filter(([, v]) => v);
   return list.length ? `<div class="chips">${list.map(([k, v]) => `<span class="chip ${v > 0 ? 'up' : 'down'}">${ICONS[k]} ${NAMES[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}</div>` : '';
+};
+const photo = (id) => { // 유물·유적 사진과 출처
+  const p = photoAt(id);
+  return p ? `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
+    <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>` : '';
 };
 const picture = (scene) => `<div class="art">${art(scene, s?.life?.era ?? 'paleo')}</div>`;
 function side(scene, slim) { // slim: 고르는 장면에서는 그림과 상태를 얇게 보여 줘요 (좁은 화면만)
@@ -270,14 +276,14 @@ function result(n) {
       <div class="row"><button class="btn" data-next>힌트 보고 다시 풀기</button></div>`);
     else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
-      <p>${v.why}</p>${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
+      <p>${v.why}</p>${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
-      ${n.fact ? `<p class="fact"><b>알아 두기</b> ${n.fact}</p>` : ''}
+      ${n.fact ? `<p class="fact"><b>알아 두기</b> ${n.fact}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
       <div class="row">${s.life.redo ? '<button class="btn quiet" data-redo>슬기를 써서 다시 해 보기</button>' : ''}<button class="btn" data-next>계속하기</button></div>`);
   }
   const b = app.querySelector('[data-next]');
@@ -382,7 +388,7 @@ const DIALOGS = {
       const list = TOPICS.filter((t) => t.era === id); const n = list.filter((t) => codex[t.id]).length; const full = G.codexDone(codex, id);
       return `<h3>${ERAS[id].name} ${n}/${list.length}${full ? ` · 칭호 ‘${ERAS[id].name} 이야기꾼’` : ''}</h3>
         ${full ? '<p>모두 채웠어요! 금빛 테두리와 칭호를 얻었어요.</p>' : ''}
-        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>`;
+        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>`;
     }).join('')];
   },
   books: () => ['지난 생', s && [...s.soul.archive, ...s.soul.books].length ? [...s.soul.archive, ...s.soul.books].reverse().map((b) => `<details class="past"><summary><strong>${b.name}</strong> ${bookHead(b)}</summary>${bookHtml(b)}</details>`).join('') : '<p>아직 끝난 생이 없어요. 첫 번째 생을 마치면 여기에 남아요.</p>'],

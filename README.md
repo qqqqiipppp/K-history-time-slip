@@ -31,6 +31,7 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 바꾸고 싶은 것 | 파일 |
 | --- | --- |
 | 그림 | `src/js/skin.js` (넣는 법: `src/assets/art/README.md`) |
+| 유물과 유적 사진 | `src/js/content/photos.js` (출처: `docs/photos.md`) |
 | 색, 글꼴 | `src/css/skin.css` |
 | 배치 | `src/css/layout.css` |
 | 시대마다의 이야기, 직업, 선택지, 퀴즈 | `src/js/content/` 안의 시대 파일 (예: `joseon2.js`는 조선 후기) |

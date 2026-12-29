@@ -6,6 +6,8 @@ import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
 import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
 import { art } from '../src/js/skin.js';
+import { PHOTOS } from '../src/js/content/photos.js';
+import { existsSync, readFileSync } from 'node:fs';
 import { playLife, rng } from './play.mjs';
 
 // 스토리 모드의 첫 두 생을 이어서 플레이해요.
@@ -346,4 +348,16 @@ test('힌트에 정답이 그대로 나오지 않아요', () => {
 
 test('미니게임 두 개가 바로 이어지지 않아요', () => {
   for (const e of Object.values(ERAS)) e.flow.forEach((id, i) => assert.ok(!(i && e.nodes[id]?.game && e.nodes[e.flow[i - 1]]?.game), `${e.name} ${id}`));
+});
+
+test('유물 사진: 파일과 출처가 있고, 나오는 자리가 실제로 있어요', () => {
+  const record = readFileSync(new URL('../docs/photos.md', import.meta.url), 'utf8');
+  const spots = PHOTOS.flatMap((p) => p.at);
+  assert.equal(new Set(spots).size, spots.length);
+  for (const p of PHOTOS) {
+    assert.ok(existsSync(new URL(`../src/assets/photo/${p.file}`, import.meta.url)), p.file);
+    assert.ok(p.caption && p.alt && p.by && p.license && p.licenseUrl && p.source, p.file);
+    assert.ok(record.includes(p.file) && record.includes(p.source), `${p.file} 기록`);
+    for (const at of p.at) { const [era, id] = at.split('.'); assert.ok(id ? ERAS[era].nodes[id]?.fact : topic(at), at); }
+  }
 });
