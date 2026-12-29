@@ -94,7 +94,7 @@ export function yearText(s) {
   if (s.life.idx >= 0) {
     for (let i = s.life.idx + 1, n = node(s); ; n = at(era, s.life, era.flow[--i])) { // 나이가 없는 장면은 바로 앞 장면의 나이로 봐요
       const text = n?.ages ? say(s, n.ages) : String(n?.age ?? '');
-      if (/\d/.test(text)) { ages = text.match(/\d+/g).map(Number); if (n.kin) zero = era.kin; if (i <= s.life.idx && s.life.idx > era.flow.indexOf('death')) late = ' 뒤'; break; }
+      if (/\d/.test(text)) { ages = text.match(/\d+/g).map(Number); if (n.kin) zero = era.kin; if (i <= s.life.idx && s.life.idx > era.flow.indexOf('death') && !node(s)?.topics) late = ' 뒤'; break; }
       if (i <= 0) break;
     }
   }
@@ -441,7 +441,7 @@ export function finishMini(s, score, great = 0) {
   life.flags[n.id] = score ?? 1;
   read(s, o.text, n.fact);
   leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보였어요.`);
-  if (o.log) life.log.push({ age: n.age, text: say(s, o.log) });
+  if (o.log) (life.heir?.log ?? life.log).push({ age: n.age, text: say(s, o.log) });
   const fx = addFx(life, o.fx, `${n.age}살 때 ‘${n.title}’`);
   let more = null;
   if (n.makesTool && great) {
