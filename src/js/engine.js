@@ -8,7 +8,8 @@ const BARS = ['health', 'morale', 'trust'];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function newGame(seed = (Math.random() * 2 ** 31) | 0) {
-  return { v: 1, rng: seed, screen: 'prologue', soul: { memories: [], codex: {}, books: [] }, life: null };
+  // books: 지금 이어 가는 생들, archive: 처음부터 다시 하기 전의 생들, review: 끝내 틀려서 다음 생에 다시 만날 주제
+  return { v: 2, rng: seed, screen: 'prologue', soul: { memories: [], codex: {}, books: [], archive: [], review: [] }, life: null };
 }
 
 function rand(s) { // mulberry32: 새로고침해도 같은 결과가 이어져요
@@ -33,9 +34,9 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
   const era = ERAS[eraId];
   s.life = {
     era: eraId, gender: null, name: pick(s, era.names), talent: pick(s, Object.keys(TALENTS)),
-    role: pick(s, Object.keys(era.roles)), wish: null, memory: null, memoryUsed: false, path: null,
+    role: pick(s, Object.keys(era.roles)), wish: null, memory: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
-    quizzes: [], pending: [], quiz: null, retried: false, result: null, early: false,
+    quizzes: [], pending: [], quiz: null, retried: false, reviewed: 0, result: null, early: false,
   };
   addFx(s.life, era.roles[s.life.role].fx);
   s.screen = 'birth';
@@ -89,7 +90,7 @@ function enterPassage(s, n) {
   let hungry = 0;
   if (n.eat) {
     hungry = Math.max(0, n.eat - life.stats.food);
-    merge(fx, addFx(life, { food: -n.eat, health: -hungry * RULES.hunger }));
+    merge(fx, addFx(life, { food: -n.eat, health: -hungry * RULES.hunger, trust: life.stats.trust > 50 ? -RULES.fade : 0 }));
   }
   life.result = { fx, hungry };
 }
@@ -109,7 +110,8 @@ function enterFate(s) {
 // ── 선택 ──
 export function choices(s) {
   const { life } = s;
-  return node(s).choices.filter((c) => (!c.memory || c.memory === life.memory) && (!c.when || c.when(life)));
+  return node(s).choices.filter((c) => (!c.memory || c.memory === life.memory) && (!c.when || c.when(life)))
+    .sort((a, b) => !!b.memory - !!a.memory); // 전생 기억 카드를 맨 위에 보여 줘요
 }
 export function odds(life, check) {
   const C = RULES.chance;
@@ -133,7 +135,8 @@ export function odds(life, check) {
   if (life.stats.morale <= 30) add(C.lowMorale, '사기가 낮아 마음이 무거워요.');
   for (const b of check.bonus ?? []) if (b.when(life)) add(b.v, b.text);
   p = clamp(p, C.min, C.max);
-  return { p, word: p >= C.good ? '유리함' : p >= C.even ? '반반' : '불리함', reasons };
+  const word = (v) => (v >= C.good ? '유리함' : v >= C.even ? '반반' : '불리함');
+  return { p, word: word(p), from: word(check.base), reasons };
 }
 export function outcomesOf(life, c) {
   return c.check ? ['good', 'mid', 'bad'].map((k) => lazy(c[k], life)) : [lazy(c.result, life)];
@@ -165,23 +168,23 @@ export function choose(s, id) {
       })),
     });
   }
-  if (c.memory) life.memoryUsed = { grade, age: n.age };
+  if (c.memory) life.memoryUsed.push({ grade, age: n.age, text: log });
   let gained = null;
   if (o.memory && !s.soul.memories.some((m) => m.id === o.memory)) {
     gained = o.memory;
-    s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(MEMORIES[o.memory].scene, life.name) });
+    s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
   life.result = { label: c.label, grade, text, fx, gained };
   s.screen = 'result';
 }
 
-// ── 미니게임: 0~3점 ──
+// ── 미니게임: 0~3점, 이야기로 넘기면 null ──
 export function finishMini(s, score) {
   const { life } = s;
   const n = node(s);
-  const o = n.scores[score];
-  life.flags[n.id] = score;
+  const o = score === null ? n.skip : n.scores[score];
+  life.flags[n.id] = score ?? 1;
   if (o.log) life.log.push({ age: n.age, text: say(s, o.log) });
   life.result = { label: n.title, text: say(s, o.text), fx: addFx(life, o.fx), score };
   s.screen = 'result';
@@ -195,12 +198,14 @@ export function write(s, text) {
 }
 
 // ── 퀴즈 ──
+// kind: new(새 문제) / retry(이번 생에서 틀린 주제를 다른 문제로) / review(앞선 생에서 끝내 틀린 주제)
 function enterQuiz(s, n) {
   const { life } = s;
-  const retryNow = life.pending.length && !life.retried;
-  if (retryNow) {
+  if (n.review) {
+    if (s.soul.review.length) startQuiz(s, s.soul.review.shift(), 'review'); else advance(s);
+  } else if (life.pending.length && !life.retried) {
     life.retried = !n.retryAll;
-    startQuiz(s, life.pending.shift(), 1);
+    startQuiz(s, life.pending.shift(), 'retry');
   } else if (n.retryAll) advance(s);
   else {
     life.retried = false;
@@ -209,42 +214,45 @@ function enterQuiz(s, n) {
     const near = free.filter((t) => n.topics?.includes(t.id));
     const pool = near.length ? near : free;
     const fresh = pool.filter((t) => !s.soul.codex[t.id]); // 도감이 덜 열린 주제를 먼저 내요
-    startQuiz(s, pick(s, fresh.length ? fresh : pool).id, 0);
+    startQuiz(s, pick(s, fresh.length ? fresh : pool).id, 'new');
   }
 }
-function startQuiz(s, topic, variant) {
-  const q = TOPICS.find((t) => t.id === topic).q[variant];
-  s.life.quiz = { topic, variant, order: shuffle(s, q.options.map((_, i) => i)) };
+function startQuiz(s, topic, kind) {
+  const { life } = s;
+  const before = life.quizzes.find((q) => q.topic === topic);
+  const variant = kind === 'retry' ? 1 - before.variant : Math.floor(rand(s) * 2);
+  life.quiz = { topic, variant, kind, order: shuffle(s, [0, 1, 2, 3]) };
   s.soul.codex[topic] ??= 0;
   s.screen = 'node';
 }
 export function quizView(s) {
-  const { topic, variant, order } = s.life.quiz;
+  const { topic, variant, kind, order } = s.life.quiz;
   const t = TOPICS.find((x) => x.id === topic);
   const q = t.q[variant];
-  return { topic: t, retry: variant === 1, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), why: q.why };
+  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), why: q.why };
 }
 export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 섞어서 보여 줘요
-  const { life } = s;
-  const { topic, variant } = life.quiz;
+  const { life, soul } = s;
+  const { topic, variant, kind } = life.quiz;
   const right = i === 0;
   const R = RULES.quiz;
   let fx = {};
-  if (variant === 0) {
-    const entry = { topic, right, again: null, lost: null };
+  if (kind === 'new') {
+    const entry = { topic, variant, right, again: null, lost: null };
     if (!right) {
-      const inStory = !node(s).end;
-      entry.lost = inStory && life.stats.food >= R.food ? { food: R.food } : { morale: R.morale };
+      entry.lost = life.stats.food >= R.food ? { food: R.food } : { morale: R.morale };
       fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, -v])));
       life.pending.push(topic);
-    } else fx = addFx(life, { morale: 3 });
+    } else fx = addFx(life, { morale: R.right });
     life.quizzes.push(entry);
-  } else {
+  } else if (kind === 'retry') {
     const entry = life.quizzes.find((q) => q.topic === topic);
     entry.again = right;
-    if (right) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
-  }
-  if (right) s.soul.codex[topic] = 1;
+    // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
+    if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
+    if (!right) soul.review.push(topic);
+  } else fx = addFx(life, { morale: right ? R.right : -R.right });
+  if (right) soul.codex[topic] = 1;
   life.result = { quiz: true, picked: i, right, fx };
   s.screen = 'result';
 }
@@ -253,8 +261,9 @@ export function next(s) {
   if (n.type === 'quiz' && hasMoreQuiz(s, n)) { s.life.result = null; enterQuiz(s, n); } else { s.life.retried = false; advance(s); }
 }
 function hasMoreQuiz(s, n) {
+  if (n.review) return s.soul.review.length > 0 && !s.life.reviewed++; // 한 생에 두 문제까지
   // 다시 풀기를 마쳤으면 새 문제로, 마지막 되짚기에서는 남은 문제가 없을 때까지
-  return n.retryAll ? s.life.pending.length > 0 : s.life.quiz.variant === 1;
+  return n.retryAll ? s.life.pending.length > 0 : s.life.quiz.kind === 'retry';
 }
 
 // ── 생애록 ──
@@ -278,10 +287,12 @@ export function reincarnate(s) {
   if (s.soul.books.length < ERA_ORDER.length) beginBirth(s);
   else { s.life = null; s.screen = 'soul'; }
 }
-// 도감은 남기고 처음부터 다시 살아요.
+// 도감과 생애록은 남기고 처음부터 다시 살아요.
 export function restart(s) {
   const fresh = newGame();
   fresh.soul.codex = s.soul.codex;
+  fresh.soul.review = s.soul.review;
+  fresh.soul.archive = [...s.soul.archive, ...s.soul.books].slice(-20);
   return fresh;
 }
 export function codexDone(codex, era) {

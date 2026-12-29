@@ -10,7 +10,7 @@ function loop(step) {
 
 // ── 돌 떼기: 움직이는 돌 망치가 밝은 자리에 올 때 때려요 ──
 const ROUND = [[240, 40], [300, 52], [342, 96], [350, 150], [322, 204], [270, 232], [210, 232], [158, 204], [130, 150], [138, 96], [180, 52]];
-const AXE = [[240, 22], [272, 70], [300, 118], [314, 164], [300, 208], [262, 232], [218, 232], [180, 208], [166, 164], [180, 118], [208, 70]];
+const POINT = [[240, 16], [262, 70], [278, 122], [284, 176], [258, 196], [252, 246], [228, 246], [222, 196], [196, 176], [202, 122], [218, 70]]; // 슴베찌르개
 export const knap = {
   how: '망치가 밝은 자리에 왔을 때 ‘때리기’를 눌러요. 다섯 번 때릴 수 있어요. 갈수록 조금 빨라져요.',
   play(box, done) {
@@ -23,7 +23,7 @@ export const knap = {
     const $ = (q) => el.querySelector(q);
     const width = () => 0.24 - turn * 0.018;
     const draw = () => {
-      const pts = ROUND.map(([a, b], i) => { const k = hits / 5; return [a + (AXE[i][0] - a) * k, b + (AXE[i][1] - b) * k]; });
+      const pts = ROUND.map(([a, b], i) => { const k = hits / 5; return [a + (POINT[i][0] - a) * k, b + (POINT[i][1] - b) * k]; });
       $('.stone').setAttribute('points', pts.map((p) => p.join()).join(' '));
       $('.ridge').setAttribute('d', pts.slice(0, hits * 2).map(([a, b]) => `M${a} ${b}L${240 + (a - 240) * 0.45} ${150 + (b - 150) * 0.45}`).join(''));
       $('.zone').setAttribute('x', 40 + zone * 400); $('.zone').setAttribute('width', width() * 400);

@@ -37,7 +37,7 @@ test('이야기 자료: 이어지는 장면, 기억, 퀴즈 주제가 모두 있
     const either = era.flow.some((id) => era.nodes[id].when) ? 1 : 0; // 약속 장면과 손님 장면은 둘 중 하나
     assert.ok(main + either >= 8 && main + either <= 12, `${era.name} 결정 ${main + either}번`);
     for (const n of Object.values(era.nodes)) {
-      if (n.type === 'mini') assert.equal(n.scores.length, 4);
+      if (n.type === 'mini') { assert.equal(n.scores.length, 4); assert.ok(n.skip); }
       (n.topics ?? []).forEach((id) => assert.equal(topic(id)?.level, n.level));
       for (const c of n.choices ?? []) {
         if (c.check) assert.ok(c.good && c.mid && c.bad, `${n.id}.${c.id}`);
@@ -54,6 +54,8 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
     t.q.forEach((q) => { assert.equal(new Set(q.options).size, 4, q.ask); assert.ok(q.why); });
     assert.notEqual(t.q[0].ask, t.q[1].ask);
   }
+  const longest = TOPICS.flatMap((t) => t.q).filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length));
+  assert.ok(longest.length <= TOPICS.length * 0.5, `정답만 가장 긴 문제 ${longest.length}개`); // 우연이면 넷 중 하나
   for (const era of ERA_ORDER) {
     assert.ok(TOPICS.filter((t) => t.era === era && t.level === 'basic').length >= 4);
     assert.ok(TOPICS.filter((t) => t.era === era && t.level === 'deep').length >= 1);
@@ -74,8 +76,8 @@ test('무작위 2,000판이 모두 끝까지 가고, 화면에 나갈 글이 온
     assert.equal(s.soul.books.length, 2);
     for (const b of s.soul.books) {
       early += b.early;
-      assert.equal(b.quizzes.length, 5);
-      assert.equal(b.quizzes.filter((q) => topic(q.topic).level === 'deep').length, 1);
+      assert.equal(b.quizzes.length, b.early ? 5 : 7);
+      assert.equal(b.quizzes.filter((q) => topic(q.topic).level === 'deep').length, b.era === 'neo' && !b.early ? 2 : 1);
       assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
       assert.ok(b.log.length >= 8 && b.wish.text && b.voice);
     }
@@ -104,36 +106,55 @@ test('무작위 2,000판이 모두 끝까지 가고, 화면에 나갈 글이 온
 
 test('전생에서 사슴을 나누면 기억이 생기고, 신석기 흉년에 새 선택지가 열려요', () => {
   let opened = null;
-  const s = find((x) => x.soul.books[1].link?.used && x.soul.books[1].log.some((l) => l.age === 28),
+  const s = find((x) => x.soul.books[1].link?.used.length && x.soul.books[1].log.some((l) => l.age === 28),
     { plan: { deer: 'share' } },
     { memory: 'share', plan: { famine: 'share' }, onStep: (g) => { if (g.screen === 'node' && g.life.flags && G.node(g).id === 'famine') opened = G.choices(g).map((c) => c.id); } });
   assert.ok(opened.includes('share') && !opened.includes('honest') && !opened.includes('lesson'));
+  assert.equal(opened[0], 'share', '기억 카드가 맨 위에 있어요');
   const [first, second] = s.soul.books;
   assert.ok(first.gained.includes('share'));
   assert.equal(second.link.from, first.name);
   assert.match(second.link.scene, new RegExp(first.name));
 });
 
-test('기억 세 가지가 저마다 다른 선택지를 열어요', () => {
-  const open = { share: 'share', broken: 'honest', teach: 'lesson' };
-  for (const [memory, id] of Object.entries(open)) {
-    const plan = { deer: memory === 'broken' ? 'hide' : 'share', teach: 'teach' };
-    find((x) => x.soul.books[1].link?.id === memory && x.soul.books[1].link.used, { plan }, {
-      plan: { famine: id }, onStep: (g) => { if (g.screen === 'memory') { if (!g.soul.memories.some((m) => m.id === memory)) g.soul.memories.push({ id: memory, era: 'x', name: '-', scene: '-' }); } }, memory,
-    });
+test('기억마다 신석기의 두 장면에서 새 선택지가 열려요', () => {
+  for (const memory of Object.keys(MEMORIES)) {
+    const nodes = Object.values(ERAS.neo.nodes).filter((n) => n.choices?.some((c) => c.memory === memory)).map((n) => n.id);
+    assert.ok(nodes.length >= 2 && nodes.includes('famine'), `${memory}: ${nodes}`);
   }
-  assert.deepEqual(Object.keys(MEMORIES).sort(), Object.keys(open).sort());
+});
+
+test('소망 판정이 실제로 한 일과 맞아요', () => {
+  const near = ERAS.neo.wishes.near.done; const full = ERAS.neo.wishes.full.done;
+  assert.equal(near({ flags: { kept: true, joint: 'apart' }, stats: { trust: 100 } }), 1);
+  assert.equal(near({ flags: { joint: 'apart' }, stats: { trust: 100 } }), 0);
+  assert.equal(near({ flags: { joint: 'join', joined: true }, stats: { trust: 50 } }), 2);
+  assert.equal(full({ flags: { visitor: 'refuse' }, stats: { food: 40 } }), 0);
+  assert.equal(full({ flags: { visitor: 'refuse', fed: true, stored: true }, stats: { food: 40 } }), 1);
+  assert.equal(full({ flags: { fed: true, gave: true }, stats: { food: 0 } }), 2);
+});
+
+test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 만나요', () => {
+  const s = G.newGame(9);
+  playLife(s, { rand: rng(9), quiz: () => false });
+  const missed = [...s.soul.review];
+  assert.ok(missed.length >= 5);
+  G.reincarnate(s);
+  const met = [];
+  playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review') met.push(v.topic.id); return true; } });
+  assert.deepEqual(met, missed.slice(0, 2));
+  assert.ok(met.every((id) => s.soul.codex[id] === 1));
 });
 
 test('기억이 없어도 두 번째 생을 끝까지 살 수 있어요', () => {
-  const s = find((x) => x.soul.memories.length === 0 && !x.soul.books.some((b) => b.early), { plan: { deer: 'dry', teach: 'chase' } },
-    { onStep: (g) => { if (g.screen === 'node' && G.node(g).id === 'famine') assert.ok(G.choices(g).every((c) => !c.memory)); } });
+  const s = find((x) => x.soul.memories.length === 0 && !x.soul.books.some((b) => b.early), { plan: { deer: 'dry', fever: 'apart', teach: 'chase' } },
+    { onStep: (g) => { if (g.screen === 'node' && !g.soul.memories.length && G.node(g).id === 'famine') assert.ok(G.choices(g).every((c) => !c.memory)); } });
   assert.equal(s.soul.books[1].link, null);
 });
 
 test('윗마을과 약속하면 이듬해 봄에 약속과 밭일이 겹쳐요', () => {
   let met = false;
-  find((x) => x.soul.books[1].link?.used?.grade === 'good', { plan: { deer: 'share' } },
+  find((x) => x.soul.books[1].link?.used[0]?.grade === 'good', { plan: { deer: 'share' } },
     { memory: 'share', plan: { famine: 'share' }, onStep: (g) => { if (g.screen === 'node' && G.node(g).id === 'promise') { met = true; assert.ok(g.life.flags.pact); } if (g.screen === 'node' && G.node(g).id === 'visitor') assert.ok(!g.life.flags.pact); } });
   assert.ok(met);
 });
@@ -157,7 +178,7 @@ test('퀴즈를 틀리면 손해를 보고, 다른 문제를 맞히면 일부 �
   const s = G.newGame(5);
   let lost = 0; let back = 0;
   playLife(s, {
-    rand: rng(5), quiz: (v) => { asked.push([v.topic.id, v.retry]); return v.retry; },
+    rand: rng(5), quiz: (v) => { asked.push(v.topic.id); return v.kind === 'retry'; },
     onStep: (g) => { const r = g.life.result; if (g.screen === 'result' && r.quiz) { const sum = Object.values(r.fx).reduce((a, b) => a + b, 0); if (r.right) back += sum; else lost -= sum; } },
   });
   assert.ok(lost > 0 && back > 0 && back < lost);
@@ -187,9 +208,11 @@ test('저장했다가 다시 열어도 똑같이 이어져요', () => {
   assert.equal(run(true), run(false));
 });
 
-test('도감을 다 채우면 알아차리고, 처음부터 해도 도감은 남아요', () => {
+test('도감을 다 채우면 알아차리고, 처음부터 해도 도감과 생애록은 남아요', () => {
   const codex = Object.fromEntries(TOPICS.filter((t) => t.era === 'paleo').map((t) => [t.id, 1]));
   assert.ok(G.codexDone(codex, 'paleo'));
   assert.ok(!G.codexDone(codex, 'neo'));
-  assert.deepEqual(G.restart({ soul: { codex } }).soul.codex, codex);
+  const again = G.restart({ soul: { codex, review: [], archive: [], books: [{ name: '솔' }] } });
+  assert.deepEqual(again.soul.codex, codex);
+  assert.equal(again.soul.archive[0].name, '솔');
 });

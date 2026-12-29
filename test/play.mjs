@@ -23,7 +23,7 @@ export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini =
     else if (n.type === 'quiz') { const v = G.quizView(s); G.answer(s, quiz(v) ? 0 : v.options.find((o) => o.i !== 0).i); }
     else {
       const list = G.choices(s);
-      const want = plan[s.life.detour ?? n.id] && list.find((c) => c.id === plan[n.id]);
+      const want = plan[n.id] && list.find((c) => c.id === plan[n.id]);
       G.choose(s, (want || list[Math.floor(rand() * list.length)]).id);
     }
   }

@@ -14,5 +14,6 @@ export const RULES = {
   // 이른 죽음: 건강 50일 때 base, 건강이 낮을수록 커져요.
   earlyDeath: { base: 0.12, perHealth: 0.004, min: 0.03, max: 0.35 },
   hunger: 6,        // 모자란 식량 1마다 깎이는 건강
-  quiz: { food: 2, morale: 8, recover: 0.5 },
+  fade: 4,          // 해가 여럿 지날 때마다 옅어지는 신뢰
+  quiz: { food: 2, morale: 8, recover: 0.5, right: 3 },
 };
