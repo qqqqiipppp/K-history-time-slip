@@ -15,3 +15,9 @@ function last(ch) {
 export function fill(text, name) {
   return text.replace(/\{이름(?:\|([^}]+))?\}/g, (_, pair) => name + (pair ? josa(name, pair) : ''));
 }
+// 이야기 속 퀴즈의 근거: [[주제|글자]]라고 쓰면 굵게 보여요. [[주제.a|글자]]는 그 주제의 첫째 문제, .b는 둘째 문제만의 근거예요.
+const CLUE = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;
+const ids = (list) => list.split(',').flatMap((id) => (/\.[ab]$/.test(id) ? [id] : [`${id}.a`, `${id}.b`]));
+// only를 주면 그 문제의 근거만 굵게 보여 줘요
+export const bold = (text, only) => text.replace(CLUE, (_, list, word) => (!only || ids(list).includes(only) ? `<strong class="key">${word}</strong>` : word));
+export const clues = (text) => [...text.matchAll(CLUE)].flatMap((m) => ids(m[1]));

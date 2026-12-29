@@ -78,6 +78,13 @@ function side(scene, slim) { // slim: 고르는 장면에서는 그림과 상태
 function scene(n, body, slim) {
   show(side(n.scene, slim) + `<div class="panel">${body}</div>`, { two: true, era: n.scene === 'soul' ? 'soul' : s.life.era });
   app.querySelectorAll('[data-me]').forEach((b) => b.addEventListener('click', () => open_('me', b.dataset.me)));
+  keys();
+}
+// 이야기에서 굵게 쓴 말을 장면 그림에도 띄워요. 아직 안 나온 문장의 말은 문장과 함께 나와요.
+function keys() {
+  const words = [...app.querySelectorAll('.panel .key')].filter((k) => !k.closest('.yet')).map((k) => k.textContent);
+  app.querySelector('.art .keys')?.remove();
+  if (words.length) app.querySelector('.side .art').insertAdjacentHTML('beforeend', `<ul class="keys" aria-hidden="true">${[...new Set(words)].map((w) => `<li>${w}</li>`).join('')}</ul>`);
 }
 const when = (n) => `<p class="when">${n.ages ? G.say(s, n.ages) : `${n.age}살`}</p>`;
 
@@ -132,6 +139,7 @@ function past() { // 자유 모드에서 건너뛴 어린 시절
   show(`${picture(G.eraOf(s).home)}<div class="panel"><p class="when">${life.startAge}대가 되기까지</p><h2>지나온 날들</h2>
     <ul class="days">${life.log.slice(-5).map((l) => `<li><strong>${l.age}살</strong> ${l.text}</li>`).join('') || '<li>아직은 이야기가 시작되기 전이에요.</li>'}</ul>
     ${job ? `<p class="gain">지금은 <b>${job.name}</b>${josa(job.name, '으로/로')} 살고 있어요. ${job.desc}</p>` : ''}
+    ${G.learned(s).length ? `<h3>그동안 알게 된 것</h3><ul class="days">${G.learned(s).map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}
     <div class="row"><button class="btn" data-id="x">여기서부터 살아가기</button></div></div>`);
   on('[data-id]', () => act(() => G.startNow(s)));
 }
@@ -189,6 +197,7 @@ function passage(n) {
   const more = () => {
     clearTimeout(timer);
     hidden()[0]?.classList.remove('yet');
+    keys();
     const left = hidden().length;
     button.textContent = left ? '다음 이야기' : '계속하기';
     if (left) { if (AUTO[pace]) timer = setTimeout(more, AUTO[pace]); return; }
@@ -239,7 +248,7 @@ function job(n) { // 앞선 선택을 더해 나온 일 셋 가운데 하나를 
 }
 function mini(n) {
   const game = GAMES[n.game]; const opts = n.opts ?? {};
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><p class="soft">${n.why}</p>
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><p class="soft">${G.say(s, n.why)}</p>
     <div class="box"><p class="gain">${opts.how ?? game.how}</p></div><div class="row"><button class="btn" data-start>시작하기</button><button class="btn quiet" data-pass>이야기로 넘기기</button></div>`, true);
   const done = (score, great) => act(() => G.finishMini(s, score, great));
   const row = app.querySelector('.row');
@@ -259,9 +268,10 @@ function quiz(n) {
     new: [v.topic.level === 'deep' ? '맞혀 봐요 · 조금 어려워요' : '맞혀 봐요', G.say(s, n.title), G.say(s, n.text)],
   }[v.kind];
   const again = v.tried.length > 0;
-  scene(n, `<p class="level">${level}</p><h2>${again ? '한 번 더 풀어 봐요' : head}</h2>${again ? `<p class="fact"><b>힌트</b> ${v.hint}</p>` : `<p class="soft">${intro}</p>`}
-    <p><strong>${v.ask}</strong></p><div class="cards">${v.options.map((o) => `<button type="button" class="option" data-id="${o.i}" ${v.tried.includes(o.i) ? 'disabled' : ''}>${o.text}</button>`).join('')}</div>`, true);
+  scene(n, `<p class="level">${level}</p><h2>${again ? '한 번 더 풀어 봐요' : head}</h2>${again ? (v.left === 1 || !v.story.length ? `<p class="fact"><b>힌트</b> ${v.hint}</p>` : '') : `<p class="soft">${intro}</p>`}
+    <p><strong>${v.ask}</strong></p><div class="cards">${v.options.map((o) => `<button type="button" class="option" data-id="${o.i}" ${v.tried.includes(o.i) ? 'disabled' : ''}>${o.text}</button>`).join('')}</div>${again && v.story.length ? '<div class="row"><button class="btn quiet" data-story>중요 스토리 보기</button></div>' : ''}`, true);
   on('.option', (id) => act(() => G.answer(s, Number(id))));
+  app.querySelector('[data-story]')?.addEventListener('click', () => open_('story'));
 }
 function result(n) {
   const r = s.life.result;
@@ -269,8 +279,8 @@ function result(n) {
     const v = G.quizView(s);
     if (r.more) scene(n, `<p class="grade bad">아쉬워요, 틀렸어요.</p><h2>${v.ask}</h2>
       <div class="cards"><div class="option wrong">내가 고른 답: ${v.options.find((o) => o.i === r.picked).text}</div></div>${chips(r.fx)}
-      <p>힌트를 보고 다시 풀어 봐요. 이 문제는 ${G.quizView(s).left}번 더 풀 수 있어요.</p>
-      <div class="row"><button class="btn" data-next>힌트 보고 다시 풀기</button></div>`);
+      <p>${v.story.length ? '답은 지나온 이야기 속에 있어요. 다시 읽고' : '힌트를 보고'} 풀어 봐요. 이 문제는 ${v.left}번 더 풀 수 있어요.</p>
+      <div class="row">${v.story.length ? '<button class="btn" data-story>중요 스토리 보기</button><button class="btn quiet" data-next>바로 다시 풀기</button>' : '<button class="btn" data-next>힌트 보고 다시 풀기</button>'}</div>`);
     else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
       <p>${v.why}</p>${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
@@ -280,12 +290,13 @@ function result(n) {
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
-      ${n.fact ? `<p class="fact"><b>알아 두기</b> ${n.fact}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
+      ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
       <div class="row">${s.life.redo ? '<button class="btn quiet" data-redo>슬기를 써서 다시 해 보기</button>' : ''}<button class="btn" data-next>계속하기</button></div>`);
   }
   const b = app.querySelector('[data-next]');
   b.addEventListener('click', () => act(() => G.next(s)));
   app.querySelector('[data-redo]')?.addEventListener('click', () => act(() => G.redo(s)));
+  app.querySelector('[data-story]')?.addEventListener('click', () => open_('story'));
 }
 
 // ── 생애록 ──
@@ -323,7 +334,7 @@ function imageInfo(b) {
     title: `${b.name}의 생애록`, sub: bookHead(b), era: ERAS[b.era].name, page: css.getPropertyValue('--page').trim(), accent: css.getPropertyValue('--accent').trim(),
     sections: [
       { head: '기억에 남는 일', lines: [...best, ...b.log.filter((l) => !l.key).slice(-3)].sort((x, y) => x.age - y.age).map((l) => `${l.age}살  ${l.text}`) },
-      { head: '남은 사람의 한마디', lines: [b.voice] },
+      { head: '남은 사람의 기억', lines: [b.voice] },
       ...(b.link ? [{ head: '이어진 기억', lines: [plain(linkText(b))] }] : []),
       { head: `이번 생의 목표: ${b.wish.name}`, lines: [b.wish.text] },
       { head: '중요한 선택', lines: b.roads.map((r) => `${r.title} → ${r.took}`) },
@@ -375,6 +386,11 @@ const DIALOGS = {
     const list = about().sort((a, b) => (b[0] === id) - (a[0] === id));
     return [s.life.name, `<dl class="about">${list.map(([k, name, text]) => `<div class="${k === id ? 'on' : ''}"><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>`];
   },
+  story: () => { // 틀린 문제의 근거가 된 장면들을 이어서 다시 읽어요
+    const v = G.quizView(s);
+    return ['중요 스토리', `<p><strong>${v.ask}</strong></p><ol class="story">${v.story.map((k) => `<li><div class="art">${art(k.scene, k.era)}</div><div><p class="when">${ERAS[k.era].name} · ${k.when}</p><h3>${k.title}</h3><p>${k.text}</p></div></li>`).join('')}</ol>
+      <div class="row"><button class="btn" data-solve>다시 풀러 가기</button></div>`];
+  },
   line: () => {
     const now = ERA_ORDER.indexOf(s.life.era);
     return ['시대 연표', `<ol class="line">${ERA_ORDER.map((id, i) => `<li class="${i === now ? 'on' : ''}" ${i === now ? 'aria-current="true"' : ''}><strong>${ERAS[id].name}</strong> <span>${ERAS[id].when.split(' · ')[0]}</span>${i === now ? `<br><b>지금 여기${ERAS[id].zero === undefined ? '' : `, ${G.yearText(s)}`}</b>` : ''}</li>`).join('')}</ol>`];
@@ -399,6 +415,7 @@ function open_(id, arg) {
   dialog.innerHTML = `<div class="dhead"><h2>${head}</h2><button type="button" data-close>닫기</button></div>${body}`;
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('[data-pace]').forEach((b) => b.addEventListener('click', () => { pace = b.dataset.pace; save(); dialog.querySelectorAll('[data-pace]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+  dialog.querySelector('[data-solve]')?.addEventListener('click', () => { dialog.close(); if (s.screen === 'result') act(() => G.next(s)); });
   dialog.querySelector('[data-title]')?.addEventListener('click', () => { dialog.close(); atTitle = true; render(); });
   dialog.querySelector('[data-reset]')?.addEventListener('click', (e) => {
     if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '정말 지울까요? 한 번 더 누르면 지워요'; return; }

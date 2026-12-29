@@ -1,6 +1,6 @@
 // 화면과 상관없는 게임 규칙이에요. 상태(state)는 그대로 저장할 수 있는 값만 담아요.
 import { RULES } from './rules.js';
-import { fill, josa } from './text.js';
+import { bold, clues, fill, josa } from './text.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
 import { WORKS } from './content/works.js';
@@ -31,7 +31,19 @@ export const eraOf = (s) => ERAS[s.life.era];
 const lazy = (v, life) => (typeof v === 'function' ? v(life) : v);
 // 장면이나 결과에 붙은 책과 작품 소개
 export const worksOf = (s, x) => [lazy(x.work, s.life) ?? []].flat().map((id) => WORKS[id]);
-export const say = (s, v) => fill(lazy(v, s.life) ?? '', s.life.name);
+export const say = (s, v) => bold(fill(lazy(v, s.life) ?? '', s.life.name));
+// 이번 생에서 읽은 퀴즈의 근거를 장면과 함께 적어 둬요. 퀴즈는 읽은 것에서만 나오고, 틀리면 그 장면들을 다시 보여 줘요.
+function read(s, ...texts) {
+  const { life } = s;
+  const n = node(s);
+  for (const t of texts.map((x) => lazy(x, life)).flat()) {
+    const ids = t ? clues(t) : [];
+    if (!ids.length) continue;
+    const text = fill(t, life.name);
+    if (life.known?.some((k) => k.text === text)) continue;
+    life.known?.push({ ids, text, scene: n.scene, era: life.era, title: fill(lazy(n.title, life), life.name), when: n.ages ? lazy(n.ages, life) : `${n.age}살` });
+  }
+}
 
 // ── 태어나기 ──
 // 신분은 무작위예요. 흔했던 신분이 자주 나오고, 앞선 생의 신분이 낮았으면 높은 신분이 나오기 쉬워요.
@@ -49,7 +61,7 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
     era: eraId, gender: null, name: pick(s, era.names), talent: pick(s, era.talents ?? ['hand', 'body', 'eye', 'talk']),
     role: pickRole(s, era), wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
-    quizzes: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
+    quizzes: [], known: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
     gained: [], leanFrom: [], out: (era.either ?? []).map((pair) => pick(s, pair)), startAge: 0, decisions: 0,
   };
   addFx(s.life, era.roles[s.life.role].fx);
@@ -112,6 +124,7 @@ function fastForward(s) {
   while (true) {
     const n = node(s);
     if ((n.age ?? n.until ?? 0) >= life.startAge || n.type === 'fate') break;
+    if (n.type !== 'quiz') read(s, n.text, n.lines, n.why);
     if (n.type === 'choice') choose(s, pick(s, choices(s).filter((c) => !c.memory)).id);
     else if (n.type === 'job') setJob(s, jobs(s)[0].id);
     else if (n.type === 'mini') finishMini(s, 1 + Math.floor(rand(s) * 2));
@@ -122,6 +135,8 @@ function fastForward(s) {
   if (life.log.length) s.screen = 'past'; else enter(s); // 지나온 일이 없으면 바로 시작해요
 }
 export function startNow(s) { enter(s); }
+// 건너뛴 이야기에서 퀴즈의 근거가 되는 문장만 모아 '지나온 날들'에서 읽게 해요
+export const learned = (s) => s.life.known.flatMap((k) => k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/).filter((t) => t.includes('[['))).map((t) => bold(t));
 
 // ── 직업: 앞선 선택, 재능, 상태, 태어난 집, 전생의 버릇을 더해 어울리는 일을 골라요 ──
 export function jobs(s) {
@@ -150,6 +165,7 @@ export function setJob(s, id) {
   life.decisions += 1;
   life.jobAge = n.age;
   life.flags.job = id;
+  read(s, j.text);
   const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}));
   const text = say(s, j.text) + (best ? ' 처음인데도 몸에 꼭 맞는 옷을 입은 것 같았어요.' : '');
   life.log.push({ age: n.age, text: say(s, j.log), key: false });
@@ -192,11 +208,12 @@ export function advance(s, quiet) {
 // 틀린 문제는 다른 장면을 하나 이상 겪은 뒤, 퀴즈가 잇달아 나오지 않는 자리에서 다시 물어요.
 function canRecall(s, after) {
   const { life } = s;
-  return life.pending.length > 0 && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
+  return life.pending.length > 0 && knows(life, life.pending[0], other(life, life.pending[0])) && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
 }
 function enter(s) {
   s.screen = 'node';
   const n = node(s);
+  if (n.type !== 'quiz') read(s, n.text, n.lines, n.why);
   if (n.type === 'passage') enterPassage(s, n);
   if (n.type === 'fate') enterFate(s);
   if (n.type === 'quiz') enterQuiz(s, n);
@@ -311,6 +328,7 @@ export function choose(s, id, again = false) {
   } else o = lazy(c.result, life);
   const text = say(s, o.text);
   const log = o.log && say(s, o.log);
+  read(s, o.text, n.fact);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
   leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 골랐어요.`);
   const fx = addFx(life, o.fx);
@@ -344,6 +362,7 @@ export function finishMini(s, score, great = 0) {
   const was = goal(s);
   const o = score === null ? n.skip : n.scores[score];
   life.flags[n.id] = score ?? 1;
+  read(s, o.text, n.fact);
   leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보였어요.`);
   if (o.log) life.log.push({ age: n.age, text: say(s, o.log) });
   const fx = addFx(life, o.fx);
@@ -380,17 +399,22 @@ function enterQuiz(s, n) {
   } else if (n.retryAll) advance(s);
   else {
     const asked = life.quizzes.map((q) => q.topic);
-    const free = TOPICS.filter((t) => t.era === life.era && t.level === n.level && !asked.includes(t.id));
+    const free = TOPICS.filter((t) => t.era === life.era && t.level === n.level && !asked.includes(t.id) && [0, 1].some((v) => knows(life, t.id, v)));
+    if (!free.length) return advance(s);
     const near = free.filter((t) => n.topics?.includes(t.id));
     const pool = near.length ? near : free;
     const fresh = pool.filter((t) => !s.soul.codex[t.id]); // 도감이 덜 열린 주제를 먼저 내요
     startQuiz(s, pick(s, fresh.length ? fresh : pool).id, 'new');
   }
 }
+const knows = (life, topic, v) => !life.known || life.known.some((k) => k.ids.includes(`${topic}.${'ab'[v]}`));
+const about = (life, topic) => (life.known ?? []).filter((k) => k.ids.some((id) => id.startsWith(`${topic}.`)));
+const other = (life, topic) => 1 - life.quizzes.find((q) => q.topic === topic).variant;
 function startQuiz(s, topic, kind) {
   const { life } = s;
-  const before = life.quizzes.find((q) => q.topic === topic);
-  const variant = kind === 'retry' ? 1 - before.variant : Math.floor(rand(s) * 2);
+  let variant = Math.floor(rand(s) * 2);
+  if (kind === 'retry') variant = other(life, topic);
+  if (kind !== 'review' && !knows(life, topic, variant)) variant = 1 - variant;
   life.quiz = { topic, variant, kind, order: shuffle(s, [0, 1, 2, 3]) };
   s.soul.codex[topic] ??= 0;
   s.screen = 'node';
@@ -401,11 +425,18 @@ function hint(note, right) {
   const first = right.replace(/[가-힣]/g, (ch) => FIRST[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]);
   return note.includes(right) ? note.replaceAll(right, first) : note + (right.length <= 8 && first !== right ? ` 답의 첫소리: ${first}` : '');
 }
+// 중요 스토리: 지금 문제의 근거가 된 장면들을 읽은 차례대로 엮어요. 지난 생에서 틀린 문제는 그때 읽은 장면을 보여 줘요.
+function storyOf(s) {
+  const { topic, variant, kind } = s.life.quiz;
+  const id = `${topic}.${'ab'[variant]}`;
+  const list = kind === 'review' ? s.soul.stories?.[topic] ?? [] : about(s.life, topic);
+  return list.some((k) => k.ids.includes(id)) ? list.map((k) => ({ ...k, text: bold(k.text, id) })) : [];
+}
 export function quizView(s) {
   const { topic, variant, kind, order, tried = [] } = s.life.quiz;
   const t = TOPICS.find((x) => x.id === topic);
   const q = t.q[variant];
-  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), tried, left: RULES.quiz.tries - tried.length, why: q.why, hint: hint(t.note, q.options[0]) };
+  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), tried, left: RULES.quiz.tries - tried.length, why: q.why, hint: hint(t.note, q.options[0]), story: storyOf(s) };
 }
 export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 섞어서 보여 줘요
   const { life, soul } = s;
@@ -429,7 +460,7 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
     entry.again = right;
     // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
     if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
-    if (!right) soul.review.push(topic);
+    if (!right) { soul.review.push(topic); (soul.stories ??= {})[topic] = about(life, topic); }
   } else if (kind === 'review' && (right || !tried.length)) fx = addFx(life, { morale: right ? R.right : -R.right });
   if (right) soul.codex[topic] = 1;
   const wit = right && !tried.length && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
@@ -485,6 +516,7 @@ export function restart(s) {
   const fresh = newGame();
   fresh.soul.codex = s.soul.codex;
   fresh.soul.review = s.soul.review;
+  fresh.soul.stories = s.soul.stories;
   fresh.soul.rank = s.soul.rank;
   fresh.soul.archive = [...s.soul.archive, ...s.soul.books].slice(-20);
   return fresh;

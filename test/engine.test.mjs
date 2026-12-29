@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../src/js/engine.js';
-import { josa, fill } from '../src/js/text.js';
+import { josa, fill, clues } from '../src/js/text.js';
 import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
 import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
@@ -72,7 +72,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
   const seen = new Set(); const jobs = new Map();
   const look = (s, v) => {
     const text = G.say(s, v);
-    assert.ok(text && !/\{이름|undefined|NaN|\[object/.test(text), text);
+    assert.ok(text && !/\{이름|undefined|NaN|\[object|\[\[|\]\]/.test(text), text);
     // 큰따옴표 속 대사 말고는 '~해요'로 맞춰요.
     assert.ok(!/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
   };
@@ -109,6 +109,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
     if (n.fact) look(s, n.fact);
     G.worksOf(s, n).forEach((w) => { look(s, w.story); w.people.forEach((p) => assert.equal(p.length, 2)); });
     if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
+    if (n.type === 'quiz') assert.ok(G.quizView(s).story.some((k) => k.text.includes('class="key"')), `${life.quiz.topic} 읽은 이야기에 근거가 없어요`);
     if (n.type === 'job') assert.equal(G.jobs(s).length, 3);
     if (n.type === 'choice') {
       const list = G.choices(s);
@@ -181,6 +182,18 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
   playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review' && !v.tried.length) met.push(v.topic.id); return true; } });
   assert.deepEqual(met, missed.slice(0, 2));
   assert.ok(met.every((id) => s.soul.codex[id] === 1));
+});
+
+test('선사 시대 이야기에는 따옴표 대사가 없고, 퀴즈마다 근거가 되는 이야기가 있어요', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (id) => readFileSync(new URL(`../src/js/content/${id}.js`, import.meta.url), 'utf8');
+  for (const id of ['paleo', 'neo']) assert.ok(!read(id).includes('“'), id);
+  for (const id of ERA_ORDER) {
+    const found = new Set(clues(read(id)));
+    const all = TOPICS.filter((t) => t.era === id).flatMap((t) => [`${t.id}.a`, `${t.id}.b`]);
+    assert.deepEqual(all.filter((x) => !found.has(x)), []);
+    assert.deepEqual([...found].filter((x) => !all.includes(x)), []);
+  }
 });
 
 test('기억이 없어도 두 번째 생을 끝까지 살 수 있어요', () => {
@@ -324,6 +337,7 @@ test('연도는 나이에 맞춰 흐르고, 글에 나온 해와 어긋나지 �
 test('퀴즈를 틀리면 손해를 보고, 고른 보기를 지운 채 다시 풀며, 세 번 틀리면 답을 봐요', () => {
   const s = G.newGame(4); G.beginBirth(s, 'joseon2'); G.setGender(s, 'm'); G.setWish(s, 'name' in ERAS.joseon2.wishes ? 'name' : Object.keys(ERAS.joseon2.wishes)[0]);
   s.life.stats.wealth = 5;
+  s.life.known = TOPICS.map((t) => ({ ids: [`${t.id}.a`, `${t.id}.b`], text: `[[${t.id}|근거]]예요.` })); // 앞 이야기를 다 읽은 것으로 해요
   s.life.idx = ERAS.joseon2.flow.indexOf('q1') - 1; G.advance(s);
   const { topic } = s.life.quiz;
   G.answer(s, 2);
