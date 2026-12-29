@@ -206,11 +206,9 @@ function stakes(c) { // cost: 고르면 어떻게 되든 잃는 것, win: 잘되
   if (!c.check) return { cost: [], win: keys.filter((k) => outs[0][k] > 0), lose: cost }; // 결과가 정해진 일
   return { cost, win: keys.filter((k) => outs[0][k] > 0), lose: keys.filter((k) => outs[2][k] < 0 && !cost.includes(k)) };
 }
-// 가능성 온도계: 길게 차오르고 뜨거운 색일수록 잘될 가능성이 커요. 숫자는 보여 주지 않아요.
-function heat(p, word, label) {
-  return `<span class="heat" role="img" aria-label="${label}: ${word}" style="--p:${p * 100}%"><i></i></span>`;
-}
-const details = (o) => `<p>온도계가 오르내린 까닭이에요.</p><ul class="steps">${o.reasons.map((r) => `<li class="${r.up ? 'hot' : 'cold'}"><b>${r.up ? '+' : '−'}${r.step}칸</b><span>${r.text}</span></li>`).join('')}</ul>`;
+// 성공할 가능성: 낮으면 빨강, 반반이면 파랑, 높으면 초록 (색은 skin.css)
+const CHANCE = { low: '낮아요', even: '반반이에요', high: '높아요' };
+const details = (o) => `<p>가능성이 달라진 까닭이에요.</p><ul class="steps">${o.reasons.map((r) => `<li class="${r.up ? 'hot' : 'cold'}"><b>${r.up ? '높아져요' : '낮아져요'}</b><span>${r.text}</span></li>`).join('')}</ul>`;
 function choice(n) {
   const cards = G.choices(s).map((c) => {
     const o = c.check && G.odds(s.life, c.check);
@@ -218,7 +216,7 @@ function choice(n) {
     const { cost, win, lose } = stakes(c);
     return `<div class="card ${c.memory ? 'memory' : ''}"><button type="button" class="pick" data-id="${c.id}">
       ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}<span class="label">${c.label}</span>
-      ${o ? heat(o.p, o.word, '잘될 가능성') : ''}<span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${c.note}</span>` : ''}</button>
+      ${o ? `<span class="chance ${o.word}">성공할 가능성이 ${CHANCE[o.word]}</span>` : ''}<span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${c.note}</span>` : ''}</button>
       ${o?.reasons.length || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${c.label} 자세히 보기">자세히</button>
       <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠올랐어요.</p>` : ''}${o?.reasons.length ? details(o) : ''}</div>` : ''}</div>`;
   }).join('');

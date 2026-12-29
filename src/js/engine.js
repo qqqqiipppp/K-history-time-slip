@@ -246,7 +246,7 @@ export function odds(life, check) {
   const C = RULES.chance;
   const reasons = [];
   let p = check.base;
-  const add = (v, text) => { if (v) { p += v; reasons.push({ up: v > 0, step: Math.max(1, Math.round(Math.abs(v) / 0.05)), text }); } }; // 온도계 한 칸은 0.05예요
+  const add = (v, text) => { if (v) { p += v; reasons.push({ up: v > 0, text }); } };
   const role = ERAS[life.era].roles[life.role];
   if (check.talent === life.talent) add(C.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고났어요.`);
   const paths = [check.path].flat();
@@ -270,7 +270,7 @@ export function odds(life, check) {
   if (life.stats.morale <= 30) add(C.lowMorale, `사기 ${life.stats.morale}, 자꾸 힘이 빠져요.`);
   for (const b of check.bonus ?? []) if (b.when(life)) add(b.v, b.text);
   p = clamp(p, C.min, C.max);
-  const word = (v) => (v >= C.good ? '유리함' : v >= C.even ? '반반' : '불리함');
+  const word = (v) => (v >= C.good ? 'high' : v >= C.even ? 'even' : 'low');
   return { p, word: word(p), reasons };
 }
 export function outcomesOf(life, c) {

@@ -55,9 +55,8 @@ h3 { font-size: 1.05rem; }
 .odds { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
 .fx { padding: 1px 8px; border-radius: 99px; font-size: 1rem; font-weight: 700; line-height: 1.5; }
 .fx.up { background: #dcefe3; color: var(--good); } .fx.down { background: #dde2e6; color: var(--loss); }
-.heat { --hot: linear-gradient(90deg, #2f6fc4 12%, #35a7c9 34%, #f2c53c 56%, #ee7a2a 72%, #cf2417 88%); position: relative; display: block; max-width: 260px; height: 12px; margin: 14px 0 12px 18px; border-radius: 0 6px 6px 0; background: #e3e8ea; box-shadow: 0 0 0 2px #6b767c; }
-.heat i { position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, #0000 0 calc(5% - 1px), #0003 calc(5% - 1px) 5%), var(--hot); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
-.heat::before { content: ""; position: absolute; z-index: 1; left: -18px; top: -6px; width: 24px; height: 24px; border: 2px solid #6b767c; border-radius: 50%; background: var(--hot) var(--p) 0 / 2000% 100%; } /* 온도계의 둥근 끝 */
+.chance { display: block; margin-top: 6px; font-weight: 700; }
+.chance.low { color: var(--low); } .chance.even { color: var(--even); } .chance.high { color: var(--high); }
 .card { position: relative; }
 .card:has(.more) .label { padding-right: 62px; }
 .card.memory:has(.more) .tag { display: block; padding-right: 62px; }
@@ -81,7 +80,7 @@ h3 { font-size: 1.05rem; }
 .card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px #5b3fa844; } }
 ul.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-.steps li { display: flex; gap: 8px; } .steps b { flex: 0 0 4.4em; } .hot b { color: #b3261a; } .cold b { color: #235a9f; }
+.steps li { display: flex; gap: 8px; } .steps b { flex: 0 0 4.4em; } .hot b { color: var(--high); } .cold b { color: var(--low); }
 .gaps polygon { outline: none; } .gaps polygon:focus-visible { stroke: #b23a12; stroke-width: 4; }
 ul.why { margin: 0; padding-left: 1.2em; }
 
