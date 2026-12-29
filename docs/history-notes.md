@@ -77,7 +77,7 @@
 | 1902년 콜레라 때 나라에서 한 일과 예방 책 | [대한의사학회 논문](https://medhist.or.kr/upload/pdf/kjmh-30-3-547.pdf), 같은 사전 ([E0063821](https://encykorea.aks.ac.kr/Article/E0063821)) |
 | 여름밤에 전찻길을 베고 잔 사람들 | [코리아타임스 칼럼](https://www.koreatimes.co.kr/opinion/20180311/seoul-streetcar-becomes-electric-guillotine). 1900년의 일로 적혀 있어요 |
 | 어린이날 전단의 문장(1923년) | 동아일보에 실린 「어른에게 드리는 글」을 옮긴 [이재철 교수의 글](https://brunch.co.kr/@sichunju/1267). 원문은 ‘치어다보아 주시오’예요 |
-| 강주룡(1931년), 조선인이 받은 낮은 품삯, 광주 학생 항일 운동(약 5만 4천 명) | 같은 사전 ([E0079723](https://encykorea.aks.ac.kr/Article/E0079723), [E0005301], [E0047405](https://encykorea.aks.ac.kr/Article/E0047405)(https://encykorea.aks.ac.kr/Article/E0005301)) |
+| 강주룡(1931년), 조선인이 받은 낮은 품삯, 광주 학생 항일 운동(약 5만 4천 명) | 같은 사전 ([E0079723](https://encykorea.aks.ac.kr/Article/E0079723), [E0005301](https://encykorea.aks.ac.kr/Article/E0005301), [E0047405](https://encykorea.aks.ac.kr/Article/E0047405)) |
 | 조선어 학회의 사투리 모으기 | [경북매일 기사](https://kbmaeil.com/article/202410280409169) |
 | 한국광복군과 미국 전략 정보국, 인도와 미얀마 | 같은 사전 ([E0005134](https://encykorea.aks.ac.kr/Article/E0005134), [E0078479](https://encykorea.aks.ac.kr/Article/E0078479)) |
 | 일본군 ‘위안부’ 피해와 1991년 김학순의 첫 공개 증언 | 같은 사전 ‘김학순’ ([E0079000](https://encykorea.aks.ac.kr/Article/E0079000)), 끌려간 방식은 [한국학중앙연구원 자료](http://dh.aks.ac.kr/Korea100/wiki/index.php/%EC%9C%84%EC%95%88%EB%B6%80_%EB%AC%B8%EC%A0%9C%EC%9D%98_%EC%A7%84%EC%8B%A4) |
