@@ -13,6 +13,7 @@ import { topics as joseon0 } from './joseon0.js';
 import { topics as joseon1 } from './joseon1.js';
 import { topics as imjin } from './imjin.js';
 import { topics as joseon2 } from './joseon2.js';
+import { topics as open } from './open.js';
 
 export const TOPICS = [
   // ── 구석기 ──
@@ -78,5 +79,5 @@ export const TOPICS = [
   t('n-trade', 'neo', 'deep', '먼 곳과의 교류', '🛶', '부산 동삼동에서는 일본 규슈의 흑요석이, 내륙의 동굴에서는 바닷가 조개팔찌가 나왔어요.',
     ['부산 동삼동에서 일본 규슈의 흑요석이 나왔어요. 무엇을 알 수 있나요?', ['바다 건너와 물건을 주고받았다', '부산에 흑요석이 나는 산이 있었다', '흑요석을 돈처럼 쓰며 세금을 냈다', '규슈 사람들이 부산을 다스렸다'], '다른 곳에서만 나는 돌이 발견되면 사람과 물건이 오갔다는 증거가 돼요.'],
     ['바닷가에서 만든 조개팔찌가 내륙의 동굴 유적에서도 나왔어요. 가장 알맞은 설명은?', ['바닷가와 내륙이 물건을 주고받았다', '내륙의 강에서 바닷조개를 길렀다', '그 동굴이 신석기 때는 바닷속이었다', '내륙 사람들은 조개팔찌만 만들었다'], '남해 바닷가의 조개팔찌가 정선, 제천, 단양 같은 내륙까지 전해졌어요. 신석기 사람들도 먼 곳과 교류했어요.']),
-  ...bronze, ...gojo, ...three, ...ns, ...goryeo1, ...goryeo2, ...goryeo3, ...joseon0, ...joseon1, ...imjin, ...joseon2,
+  ...bronze, ...gojo, ...three, ...ns, ...goryeo1, ...goryeo2, ...goryeo3, ...joseon0, ...joseon1, ...imjin, ...joseon2, ...open,
 ];
