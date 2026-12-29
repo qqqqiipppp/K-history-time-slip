@@ -36,6 +36,7 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 색, 글꼴 | `src/css/skin.css` |
 | 배치 | `src/css/layout.css` |
 | 시대마다의 이야기, 직업, 선택지, 퀴즈 | `src/js/content/` 안의 시대 파일 (예: `joseon2.js`는 조선 후기) |
+| 하늘에서 내려다보기 | 시대 파일의 `above` (다음 세대로 이어 사는 시대는 `heir`부터 `above2`까지) |
 | 시대 순서 | `src/js/content/index.js` |
 | 구석기와 신석기의 퀴즈 | `src/js/content/quizzes.js` |
 | 기억 카드, 재능 | `src/js/content/index.js` |

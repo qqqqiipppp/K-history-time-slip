@@ -12,8 +12,10 @@ function last(ch) {
   if (/[1378ㄹlL]/.test(ch)) return ch === '3' ? 16 : 8;
   return /[06ㄱ-ㅎbcgkmnptBCGKMNPT]/.test(ch) ? 1 : 0;
 }
-export function fill(text, name) {
-  return text.replace(/\{이름(?:\|([^}]+))?\}/g, (_, pair) => name + (pair ? josa(name, pair) : ''));
+// {어른}은 살림을 물려준 사람을 부르는 말, {나}는 물려받은 사람의 이름이에요.
+export function fill(text, name, heir) {
+  const words = { 이름: name, 어른: heir?.call ?? '어른', 나: heir?.name ?? '나' };
+  return text.replace(/\{(이름|어른|나)(?:\|([^}]+))?\}/g, (_, who, pair) => words[who] + (pair ? josa(words[who], pair) : ''));
 }
 // 이야기 속 퀴즈의 근거: [[주제|글자]]라고 쓰면 굵게 보여요. [[주제.a|글자]]는 그 주제의 첫째 문제, .b는 둘째 문제만의 근거예요.
 const CLUE = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;

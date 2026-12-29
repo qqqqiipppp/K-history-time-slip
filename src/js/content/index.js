@@ -19,9 +19,11 @@ import { colony } from './colony.js';
 export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3, joseon0, joseon1, imjin, joseon2, open, empire, colony };
 export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3', 'joseon0', 'joseon1', 'imjin', 'joseon2', 'open', 'empire', 'colony']; // 스토리 모드 순서
 for (const era of Object.values(ERAS)) {
+  const next = era.flow.indexOf('heir');
+  for (const id of next < 0 ? [] : era.flow.slice(next + 1)) if (era.nodes[id].age || /\d살/.test(era.nodes[id].ages)) era.nodes[id].kin = true; // 물려받은 사람의 나이로 세는 장면
   for (const [id, node] of Object.entries(era.nodes)) {
     node.id = id;
-    if (typeof node.ages === 'string') node.until = Number(node.ages.match(/(\d+)살/)[1]);
+    if (/\d살/.test(node.ages)) node.until = Number(String(node.ages).match(/(\d+)살/)[1]);
   }
 }
 
