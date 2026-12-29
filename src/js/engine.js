@@ -318,7 +318,7 @@ function enterFate(s) {
 export function choices(s) {
   const { life } = s;
   return node(s).choices.filter((c) => (!c.memory || c.memory === life.memory) && (!c.when || c.when(life)))
-    .sort((a, b) => !!b.memory - !!a.memory); // 전생 기억 카드를 맨 위에 보여 줘요
+    .sort((a, b) => !!b.memory - !!a.memory || !!b.shut - !!a.shut); // 전생 기억으로 열린 카드, 상태에 따라 열린 카드를 위에 보여 줘요
 }
 export function odds(life, check) {
   const C = RULES.chance;
