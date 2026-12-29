@@ -3,7 +3,7 @@
 export const ART = {
   // 구석기: camp, river, night, plain, snow, fire
   // 신석기: village, forest, kiln, field, river, snow, night, fire
-  // 그 뒤 시대: dolmen(고인돌), town(초가 마을), wall(성), market(장터), port(포구), room(방 안), school(배움터), temple(절), street(근대 거리)
+  // 그 뒤 시대: dolmen(고인돌), town(초가 마을), wall(성), market(장터), port(포구), sea(바다), room(방 안), school(배움터), temple(절), street(근대 거리)
   // 공통: soul(되돌아보는 길), title(첫 화면)
   // 시대마다 다른 그림을 쓰려면 'paleo.river', 'neo.river'처럼 적어요.
 };
@@ -17,6 +17,7 @@ const PALETTES = {
   dolmen: ['#a9b9c4', '#e9dcc0', '#8b9a74', '#66764f'], town: ['#aecbd3', '#f2e4c2', '#86a06a', '#6b7f48'],
   wall: ['#8fb0c4', '#ead9bb', '#7d8f6b', '#5b6a4a'], market: ['#b7cdd2', '#f4e0b5', '#a08d63', '#8a7347'],
   port: ['#8db7cb', '#e8e0c6', '#6f9095', '#3c6070'], room: ['#3a2a20', '#7a5434', '#5b3f28', '#3b2818'],
+  sea: ['#86b8d2', '#f0e4c4', '#5f94a8', '#4b7d92'],
   school: ['#b3c9cf', '#efe2c0', '#93a176', '#75683f'], temple: ['#9db7c4', '#eddcb6', '#6f8a68', '#4c6448'],
   street: ['#9fb2c0', '#e6d6bd', '#8c8a86', '#6a645c'],
   soul: ['#191433', '#4b3a86', '#2d2358', '#1a1438'], title: ['#0d1a2b', '#8c4a2f', '#22303a', '#121d25'],
@@ -51,6 +52,7 @@ const PROPS = {
   wall: () => '<path d="M0 252v-70h24v-14h24v14h40v-14h24v14h40v-14h24v14h128v-14h24v14h40v-14h24v14h40v-14h24v14h24v70z" fill="#8c877c"/><path d="M204 252v-44q36-34 72 0v44z" fill="#2d2a26"/>' + tile(240, 170, .9) + person(150, 280, .8) + person(330, 282, .85),
   market: (e) => [70, 200, 330].map((x, i) => `<path d="M${x} 250v-54h92v54" fill="none" stroke="#5d4128" stroke-width="5"/><path d="M${x - 12} 200l14-26h88l14 26z" fill="${['#b5533c', '#d8b25a', '#5f7f78'][i]}"/><path d="M${x + 6} 250v-20h80v20z" fill="#8a6a3f"/>`).join('') + person(182, 276, .9) + person(300, 280, .95) + person(420, 276, .85),
   port: () => water + boat(130, 226, 1.1) + boat(340, 244, .9) + person(440, 214, .8),
+  sea: () => water + '<circle cx="386" cy="74" r="26" fill="#fbeec4"/><path d="M0 214q80-40 150-6z" fill="#55786a"/><path d="M120 96q10-10 18 0q8-10 18 0M196 70q8-8 14 0q6-8 14 0" fill="none" stroke="#3a4a52" stroke-width="3"/>' + boat(280, 238, 1.2),
   room: () => '<path d="M0 0h480v300H0z" fill="#5b3f28"/><path d="M40 40h180v150H40z" fill="#efe2c4"/><path d="M85 40v150M130 40v150M175 40v150M40 90h180M40 140h180" stroke="#7b5836" stroke-width="4"/><path d="M0 232h480v68H0z" fill="#caa268"/><path d="M280 236h130v10H280z" fill="#4a3018"/>' + flame(360, 236, .7) + person(230, 286, 1.1),
   school: () => tile(130, 226, 1.2) + person(280, 262, .7) + person(320, 266, .7) + person(362, 262, .7) + person(420, 258, .95) + tree(26, 238, 1, '#5c7a45'),
   temple: () => tile(120, 226, 1.3, '#334a44') + '<path d="M326 252h70v-10h-70zM336 242v-26h50v26zM322 216h78l-10-10h-58zM342 206v-22h38v22zM328 184h66l-10-9h-46zM348 175v-18h26v18zM336 157h50l-12-12h-26zM359 145v-24h4v24z" fill="#a8a196"/>' + person(250, 262, .85),

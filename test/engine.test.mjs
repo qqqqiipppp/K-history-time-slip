@@ -5,6 +5,7 @@ import { josa, fill } from '../src/js/text.js';
 import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
 import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
+import { art } from '../src/js/skin.js';
 import { playLife, rng } from './play.mjs';
 
 // 스토리 모드의 첫 두 생을 이어서 플레이해요.
@@ -37,6 +38,7 @@ test('이야기 자료: 이어지는 장면, 기억, 퀴즈 주제가 모두 있
     for (const id of Object.keys(era.jobs)) assert.ok(era.nodes[`work.${id}`], `${era.name} work.${id}`);
     for (const id of Object.keys(MEMORIES)) assert.ok(era === ERAS.paleo || G.opens(Object.keys(ERAS).find((k) => ERAS[k] === era), id).length, `${era.name} ${id}`);
     for (const n of Object.values(era.nodes)) {
+      if (n.scene) assert.ok(art(n.scene, 'paleo'), n.id);
       if (n.type === 'mini') { assert.equal(n.scores.length, 4); assert.ok(n.skip); }
       (n.topics ?? []).forEach((id) => assert.equal(topic(id)?.level, n.level));
       for (const c of n.choices ?? []) {

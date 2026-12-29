@@ -9,10 +9,12 @@ import { goryeo2 } from './goryeo2.js';
 import { goryeo3 } from './goryeo3.js';
 import { joseon0 } from './joseon0.js';
 import { joseon1 } from './joseon1.js';
+import { imjin } from './imjin.js';
+import { joseon2 } from './joseon2.js';
 
 // 새 시대는 파일을 만들고 여기 두 곳에 더하면 이어져요.
-export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3, joseon0, joseon1 };
-export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3', 'joseon0', 'joseon1']; // 스토리 모드 순서
+export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3, joseon0, joseon1, imjin, joseon2 };
+export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3', 'joseon0', 'joseon1', 'imjin', 'joseon2']; // 스토리 모드 순서
 for (const era of Object.values(ERAS)) {
   for (const [id, node] of Object.entries(era.nodes)) {
     node.id = id;
