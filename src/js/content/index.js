@@ -13,10 +13,11 @@ import { imjin } from './imjin.js';
 import { joseon2 } from './joseon2.js';
 import { open } from './open.js';
 import { empire } from './empire.js';
+import { colony } from './colony.js';
 
 // 새 시대는 파일을 만들고 여기 두 곳에 더하면 이어져요.
-export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3, joseon0, joseon1, imjin, joseon2, open, empire };
-export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3', 'joseon0', 'joseon1', 'imjin', 'joseon2', 'open', 'empire']; // 스토리 모드 순서
+export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3, joseon0, joseon1, imjin, joseon2, open, empire, colony };
+export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3', 'joseon0', 'joseon1', 'imjin', 'joseon2', 'open', 'empire', 'colony']; // 스토리 모드 순서
 for (const era of Object.values(ERAS)) {
   for (const [id, node] of Object.entries(era.nodes)) {
     node.id = id;

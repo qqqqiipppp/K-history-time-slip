@@ -167,7 +167,9 @@ export const comb = {
       c.lineCap = c.lineJoin = 'round';
       c.setLineDash([2, 10]); c.lineWidth = 5; c.strokeStyle = opts.dot ?? '#f4d9b8';
       guides.forEach((g) => { c.beginPath(); g.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); });
-      c.setLineDash([]); c.lineWidth = opts.width ?? 7; c.strokeStyle = opts.ink ?? '#3d1f10';
+      c.setLineDash([]); c.lineCap = 'butt'; c.lineWidth = 9; c.strokeStyle = '#1f2328';
+      (opts.base ?? []).forEach(([x1, y1, x2, y2]) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }); // 미리 찍힌 그림
+      c.lineCap = 'round'; c.lineWidth = opts.width ?? 7; c.strokeStyle = opts.ink ?? '#3d1f10';
       lines.forEach((l) => { c.beginPath(); l.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); });
     };
     const at = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) * 480) / r.width, ((e.clientY - r.top) * 300) / r.height]; };
