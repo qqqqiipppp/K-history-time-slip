@@ -3,7 +3,7 @@
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function loop(step) {
   let id; let last = performance.now();
-  const tick = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; id = requestAnimationFrame(tick); step(dt); };
+  const tick = (now) => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; id = requestAnimationFrame(tick); step(dt); };
   id = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(id);
 }
@@ -13,10 +13,10 @@ const ROUND = [[240, 40], [300, 52], [342, 96], [350, 150], [322, 204], [270, 23
 const POINT = [[240, 16], [262, 70], [278, 122], [284, 176], [258, 196], [252, 246], [228, 246], [222, 196], [196, 176], [202, 122], [218, 70]]; // 슴베찌르개
 const SPOTS = [2, 9, 3, 8, 4]; // 한 번씩 때리는 자리 (ROUND의 번호)
 export const knap = {
-  how: '돌 망치가 강돌에 다가갔다 멀어져요. 두 돌이 맞닿을 때 표시도 막대 한가운데에 와요. 그때 ‘때리기’를 눌러요. 다섯 번 때리고, 한가운데 흰 줄에 딱 맞으면 ‘탁월함’이에요. 탁월할수록 더 좋은 뗀석기가 돼요!',
+  how: '두 돌이 맞닿을 때 ‘때리기’를 눌러요. 막대 한가운데 흰 줄에 딱 맞으면 더 날카로운 뗀석기가 돼요!',
   play(box, done, opts = {}) {
-    let hits = 0; let great = 0; let turn = 0; let x = 0; let dir = 1; let blow = null;
-    const el = h(`<div class="game"><p class="score" aria-live="polite">남은 기회 5번</p>
+    let hits = 0; let great = 0; let turn = 0; let x = 0; let dir = 1; let blow = null; let practice = true;
+    const el = h(`<div class="game"><p class="score" aria-live="polite">연습 한 번 해 볼까요?</p>
       <svg viewBox="0 0 480 300"><polygon class="stone" fill="#8d979b" stroke="#5d676b" stroke-width="4"/><path class="ridge" stroke="#c3cbce" stroke-width="3" fill="none"/>
       <g class="chips" fill="#aab3b6" stroke="#5d676b" stroke-width="2"></g><path class="spark" stroke="#f2b63c" stroke-width="5" stroke-linecap="round"/>
       <path class="hammer" d="M-28 4q-4-24 18-30 26-6 36 14 8 22-10 34-30 14-44-18z" fill="#6b5a4a" stroke="#40352b" stroke-width="4"/>
@@ -50,21 +50,25 @@ export const knap = {
       if (blow) {
         blow.t += dt; strike(blow.t);
         if (blow.t < 0.85) return;
-        blow = null; turn += 1; x = 0; dir = 1; $('.chips').innerHTML = ''; draw();
+        blow = null; x = 0; if (practice) { practice = false; hits = 0; $('.score').textContent = '이제 진짜예요! 남은 기회 5번'; } else turn += 1;
+        dir = 1; $('.chips').innerHTML = ''; draw();
         if (turn === 5) { stop(); done(hits === 5 ? 3 : hits >= 3 ? 2 : hits >= 1 ? 1 : 0, great); return; }
       }
-      x += dir * dt * (0.6 + turn * 0.08);
+      if (practice === 'wait') return; // 연습: 맞닿는 순간에 멈춰 누를 때까지 기다려요
+      x += dir * dt * (practice ? 0.4 : 0.6 + turn * 0.08);
+      if (practice && x >= 0.5) { x = 0.5; practice = 'wait'; $('button').classList.add('tap'); $('.score').textContent = '지금이에요! 눌러 봐요'; }
       if (x > 1) { x = 1; dir = -1; } if (x < 0) { x = 0; dir = 1; }
       $('.mark').setAttribute('transform', `translate(${40 + x * 400} 0)`);
       hammer(Math.abs(x - 0.5) * 150, spot());
     });
     $('button').addEventListener('click', () => {
-      if (blow || turn >= 5) return;
+      if (blow || turn >= 5 || practice === true) return;
+      $('button').classList.remove('tap');
       const off = Math.abs(x - 0.5);
       const kind = off <= BEST + 0.004 ? 'great' : off <= half() + 0.01 ? 'good' : 'miss';
-      great += kind === 'great';
+      great += kind === 'great' && !practice;
       blow = { t: 0, from: off * 150, at: spot(), kind };
-      $('.score').textContent = `${{ great: '탁월해요!', good: '톡! 떨어졌어요.', miss: '빗나갔어요.' }[kind]} 남은 기회 ${4 - turn}번`;
+      $('.score').textContent = `${{ great: '탁월해요!', good: '톡! 떨어졌어요.', miss: '빗나갔어요.' }[kind]} ${practice ? '바로 이때예요' : `남은 기회 ${4 - turn}번`}`;
     });
     draw();
     return stop;
@@ -73,17 +77,17 @@ export const knap = {
 
 // ── 막집 짓기: 가지를 세워 뼈대를 만들고, 바람 드는 틈을 가죽과 풀로 덮어요 ──
 export const hut = {
-  how: '먼저 뼈대를 세워요. 흔들리는 나뭇가지가 점선과 겹칠 때 ‘세우기’를 눌러요. 네 번이에요. 다 세우면 바람이 드는 틈이 하늘색으로 보여요. 그 틈을 눌러 풀과 가죽으로 덮어요.',
+  how: '나뭇가지가 점선과 겹칠 때 ‘세우기’를 눌러요. 뼈대가 서면 바람이 드는 하늘색 틈을 눌러 덮어요.',
   play(box, done, opts = {}) {
     const BASE = [90, 190, 290, 390]; const TOP = [240, 40]; const FLOOR = 250;
     const lean = BASE.map((x) => (Math.atan2(TOP[0] - x, FLOOR - TOP[1]) * 180) / Math.PI);
     const long = BASE.map((x) => Math.hypot(TOP[0] - x, FLOOR - TOP[1]) + 14);
     const edge = (i, k) => [BASE[i] + (TOP[0] - BASE[i]) * k, FLOOR + (TOP[1] - FLOOR) * k];
     const GAPS = [0, 1, 2].flatMap((i) => [[0, 0.36], [0.36, 0.76]].map(([lo, hi]) => [edge(i, lo), edge(i + 1, lo), edge(i + 1, hi), edge(i, hi)].map((p) => p.join()).join(' ')));
-    let pole = 0; let time = 0; let good = 0; let great = 0; let covered = 0; let wait = 0; let open = null; let left = 0; let over = false;
+    let pole = 0; let time = 0; let good = 0; let great = 0; let covered = 0; let wait = 0; let open = null; let left = 0; let over = false; let practice = true;
     const order = GAPS.map((_, i) => i).sort(() => Math.random() - 0.5);
     const line = (i, deg, cls) => `<path class="${cls}" d="M${BASE[i]} ${FLOOR}v${-long[i]}" transform="rotate(${deg} ${BASE[i]} ${FLOOR})"/>`;
-    const el = h(`<div class="game"><p class="score" aria-live="polite">첫 번째 가지예요</p>
+    const el = h(`<div class="game"><p class="score" aria-live="polite">점선과 겹칠 때까지 기다려요</p>
       <svg viewBox="0 0 480 290"><path d="M0 0h480v290H0z" fill="#cfdde2"/><path d="M0 232q240-22 480 0v58H0z" fill="#8f9a68"/>
       <g class="gaps"></g><g class="poles" stroke="#6b4a2a" stroke-width="10" stroke-linecap="round"></g><path class="aim" stroke="#b23a12" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><g class="now" stroke="#8a6238" stroke-width="10" stroke-linecap="round"></g></svg>
       <button type="button" class="btn">세우기</button></div>`);
@@ -101,13 +105,17 @@ export const hut = {
     const stop = loop((dt) => {
       if (over) return;
       if (wait > 0) { wait -= dt; return; }
-      if (pole < 4) { time += dt; $('.now').innerHTML = line(pole, lean[pole] + swing(), ''); return; }
+      if (practice === 'wait') return; // 첫 가지는 점선과 겹친 채 멈춰서 언제 누르는지 보여 줘요
+      if (pole < 4) { time += dt; if (practice && time > 1 && Math.abs(swing()) < 1.5) { practice = 'wait'; $('button').classList.add('tap'); $('.score').textContent = '지금이에요! 눌러 봐요'; }
+        $('.now').innerHTML = line(pole, lean[pole] + swing(), ''); return; }
       if (open === null) { if (order.length) gap(); else { $('.score').textContent = `다 지었어요! 바로 선 가지 ${good}개, 막은 틈 ${covered}곳`; end(); } return; }
       left -= dt;
       if (left <= 0) { const g = $(`[data-gap="${open}"]`); g.setAttribute('fill', '#2d3a42'); g.setAttribute('fill-opacity', '.55'); open = null; wait = 0.3; $('.score').textContent = '휘잉, 틈으로 바람이 들어와요!'; }
     });
     $('button').addEventListener('click', () => {
       if (pole > 3 || wait > 0) return;
+      if (practice === true) return;
+      practice = false; $('button').classList.remove('tap');
       const off = swing(); const ok = Math.abs(off) <= 7; const best = Math.abs(off) <= 2;
       good += ok; great += best;
       $('.poles').insertAdjacentHTML('beforeend', line(pole, lean[pole] + off, ''));
@@ -132,24 +140,25 @@ export const hut = {
 
 // ── 사냥: 사슴이 풀을 뜯을 때만 다가가요 ──
 export const hunt = {
-  how: '‘살금살금’을 누르고 있으면 다가가요. 사슴이 귀를 세우면 곧 고개를 들어요. 고개를 들었을 때 움직이면 들켜요. 세 번 들키면 달아나요.',
+  how: '사슴이 풀을 뜯을 때만 ‘살금살금’을 꾹 눌러요. 고개를 들면 손을 떼요. 세 번 들키면 달아나요.',
   play(box, done, opts = {}) {
     let pos = 0; let seen = 0; let mode = 'eat'; let left = 2; let hold = false; let grace = 0; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">사슴이 풀을 뜯고 있어요</p>
-      <svg viewBox="0 0 480 240"><rect width="480" height="240" fill="#dfe6cf"/><path d="M0 190q120-22 240-6t240-6v62H0z" fill="#93a067"/>
+      <svg viewBox="0 0 480 240"><rect class="sky" width="480" height="240" fill="#dfe6cf"/><path d="M0 190q120-22 240-6t240-6v62H0z" fill="#93a067"/>
       <g class="me"><circle cx="0" cy="146" r="10" fill="#26302a"/><path d="M-14 200l4-42q10-8 20 0l4 42z" fill="#26302a"/><path d="M8 172l46-22" stroke="#6b4a2a" stroke-width="4"/></g>
       <g class="deer" transform="translate(380 200)"><path d="M-34-46q34-14 64 0l4 46h-9l-7-28h-34l-7 28h-9z" fill="#7a5230"/><g class="head" ><path d="M-30-44l-20-24 10-12 24 26z" fill="#7a5230"/><path d="M-44-78l-20 8 4 10 24-4z" fill="#7a5230"/><path class="ear" d="M-42-78l2-14 8 10z" fill="#7a5230"/><path d="M-38-80l2-26M-36-94l10-12M-36-94l-12-10" stroke="#5a3a1e" stroke-width="3" fill="none"/></g></g>
       <text class="mark" x="330" y="70" font-size="34" font-weight="700" fill="#a32a2a"></text></svg>
-      <button type="button" class="btn">살금살금 (누르고 있기)</button></div>`);
+      <button type="button" class="btn tap">살금살금 (꾹 누르기)</button></div>`);
     box.replaceChildren(el);
     const $ = (q) => el.querySelector(q);
     const btn = $('button');
-    const press = (v) => (e) => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type !== 'blur' && e.type !== 'pointerleave') e.preventDefault(); hold = v; };
+    const press = (v) => (e) => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type !== 'blur' && e.type !== 'pointerleave') e.preventDefault(); hold = v; if (v) btn.classList.remove('tap'); };
     btn.addEventListener('pointerdown', press(true)); btn.addEventListener('keydown', press(true));
     ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((t) => btn.addEventListener(t, press(false)));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
     const show = () => {
       $('.head').setAttribute('transform', mode === 'eat' ? 'rotate(-68 -30 -46)' : '');
+      $('.sky').setAttribute('fill', { eat: '#cfe8c4', warn: '#f7e3a1', look: '#f3b9ae' }[mode]); // 가도 될 때는 초록, 멈출 때는 빨강
       $('.mark').textContent = mode === 'warn' ? '?' : mode === 'look' ? '!' : '';
       $('.score').textContent = `${{ eat: '사슴이 풀을 뜯고 있어요', warn: '귀를 세웠어요. 멈출 준비!', look: '고개를 들었어요. 멈춰요!' }[mode]} · 들킨 횟수 ${seen}`;
     };
@@ -175,9 +184,9 @@ export const hunt = {
 
 // ── 조밭 돌보기: 알맞은 도구를 고르고 밭을 눌러요 ──
 const TROUBLE = { weed: ['🌿', '잡초', 'hoe'], dry: ['🟤', '마른 흙', 'water'], bird: ['🐦', '새', 'shout'] };
-const TOOLS = { hoe: '🪨 돌괭이', water: '💧 물 주기', shout: '📣 쫓기' };
+const TOOLS = { hoe: '돌괭이<br>🌿 잡초', water: '물 주기<br>🟤 마른 흙', shout: '쫓기<br>🐦 새' };
 export const farm = {
-  how: '잡초에는 돌괭이, 마른 흙에는 물, 새에게는 쫓기! 도구를 고른 다음 문제가 생긴 밭을 눌러요. 40초 동안 아홉 칸을 지켜요.',
+  how: '아래에서 도구를 고르고, 말썽이 생긴 밭을 눌러요. 40초 동안 지켜요.',
   play(box, done, opts = {}) {
     let tool = 'hoe'; let time = 40; let nextUp = 1; let over = false;
     const plots = Array.from({ length: 9 }, () => ({ bad: null, wait: 0, lost: false }));
@@ -234,7 +243,7 @@ export function combScore(drawn, guides = GUIDES) { // 점선을 얼마나 덮�
   return cover >= 0.9 && stray < 0.12 ? 3 : cover >= 0.7 && stray < 0.35 ? 2 : cover >= 0.35 ? 1 : 0;
 }
 export const comb = {
-  how: '손가락이나 마우스로 점선 세 줄을 따라 그어요. 다 그으면 ‘굽기’를 눌러요.',
+  how: '점선 세 줄을 손가락으로 따라 그어요. 다 그으면 ‘굽기’를 눌러요.',
   play(box, done, opts = {}) {
     const el = h(`<div class="game"><canvas width="480" height="300"></canvas><div class="row"><button type="button" class="btn quiet">다시 하기</button><button type="button" class="btn">${opts.end ?? '굽기'}</button></div></div>`);
     box.replaceChildren(el);
@@ -262,17 +271,25 @@ export const comb = {
     again.addEventListener('click', () => { lines = []; draw(); });
     bake.addEventListener('click', () => { bake.disabled = true; done(combScore(lines.flatMap((l) => (l.length > 1 ? along(l) : l)), guides)); });
     draw();
-    return () => {};
+    const path = along(guides[0], 3); let at0 = 0;
+    const stop = loop((dt) => { // 그리기 시작할 때까지 손가락이 첫 줄을 따라가며 보여 줘요
+      if (lines.length) { stop(); return; }
+      at0 = (at0 + dt * 55) % (path.length + 30); draw();
+      const p = path[Math.min(path.length - 1, Math.floor(at0))];
+      c.strokeStyle = opts.ink ?? '#3d1f10'; c.globalAlpha = 0.35; c.beginPath(); path.slice(0, Math.floor(at0) + 1).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.globalAlpha = 1;
+      c.font = '44px sans-serif'; c.fillText('👆', p[0] - 20, p[1] + 44);
+    });
+    return stop;
   },
 };
 // ── 골라 따기: 다 익은 것(또는 맞는 것)만 골라 눌러요 ──
 export const reap = {
-  how: '누렇게 익은 이삭만 눌러요. 덜 익은 푸른 이삭을 누르면 한 번 틀린 것으로 세요. 30초 동안 열두 번 나와요.',
+  how: '누렇게 익은 이삭만 눌러요. 푸른 이삭은 그냥 둬요.',
   play(box, done, opts = {}) {
     const [yes, no] = opts.pair ?? [['🌾', '익었어요'], ['🌱', '덜 익었어요']];
     let time = 30; let gap = 0.8; let left = 12; let got = 0; let miss = 0; let over = false;
     const cells = Array.from({ length: 9 }, () => ({ kind: null, wait: 0 }));
-    const el = h(`<div class="game"><p class="score"></p><div class="plots">${cells.map((_, i) => `<button type="button" class="plot" data-i="${i}"></button>`).join('')}</div></div>`);
+    const el = h(`<div class="game"><p class="which"><b>눌러요 ${yes[0]} ${yes[1]}</b> <span>그냥 둬요 ${no[0]} ${no[1]}</span></p><p class="score"></p><div class="plots">${cells.map((_, i) => `<button type="button" class="plot" data-i="${i}"></button>`).join('')}</div></div>`);
     box.replaceChildren(el);
     const btns = [...el.querySelectorAll('.plot')];
     const draw = () => {
@@ -299,17 +316,19 @@ export const reap = {
 };
 
 // ── 붓기: 누르고 있다가 표시한 높이에서 손을 떼요 ──
+const MOLD = 'M240 26q10 30 14 62 4 18 26 34 14 14 0 34-14 22-22 34l-4 40h-28l-4-40q-8-12-22-34-14-20 0-34 22-16 26-34 4-32 14-62z'; // 비파를 닮은 칼 모양
 export const cast = {
-  how: '단추를 누르고 있으면 쇳물이 차올라요. 밝은 칸에 왔을 때 손을 떼요. 칸 한가운데 줄에 딱 맞으면 ‘탁월함’이에요. 세 번 부어요.',
+  how: '단추를 꾹 누르면 쇳물이 차올라요. 노란 칸까지 차면 손을 떼요. 한가운데 흰 줄이면 더 좋아요. 세 번 부어요.',
   play(box, done, opts = {}) {
     let level = 0; let hold = false; let turn = 0; let hit = 0; let great = 0; let wait = 0; let goal = 0.7; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">첫 번째예요</p>
-      <svg viewBox="0 0 480 260"><path d="M170 20h140v220h-140z" fill="#6f685f"/><path d="M190 30h100v200h-100z" fill="#2d2a26"/><rect class="fill" x="190" width="100" fill="${opts.color ?? '#f0742c'}"/><rect class="goal" x="180" width="120" fill="none" stroke="#f2b63c" stroke-width="6"/><rect class="best" x="176" width="128" height="4" fill="#fff"/></svg>
-      <button type="button" class="btn">${opts.verb ?? '붓기'} (누르고 있기)</button></div>`);
+      <svg viewBox="0 0 480 260"><path d="M150 14h180v232h-180z" fill="#8a7f72"/><clipPath id="mold"><path d="${MOLD}"/></clipPath><path d="${MOLD}" fill="#2d2a26"/><rect class="fill" x="170" width="140" clip-path="url(#mold)" fill="${opts.color ?? '#f0742c'}"/><g class="pot" transform="translate(350 24)"><path d="M-34-14h58v26q0 16-16 16h-26q-16 0-16-16z" fill="#4d565c"/></g><path class="flow" d="M314 24Q250 10 240 60V228" stroke="${opts.color ?? '#f0742c'}" stroke-width="9" fill="none" clip-path="url(#mold)" opacity="0"/><rect class="goal" x="180" width="120" fill="none" stroke="#f2b63c" stroke-width="6"/><rect class="best" x="176" width="128" height="4" fill="#fff"/></svg>
+      <button type="button" class="btn tap">${opts.verb ?? '붓기'} (꾹 누르기)</button></div>`);
     box.replaceChildren(el);
     const $ = (q) => el.querySelector(q); const btn = $('button');
     const size = () => 0.16 - turn * 0.025;
     const draw = () => {
+      $('.pot').setAttribute('transform', `translate(350 24) rotate(${hold ? -38 : 0})`); $('.flow').setAttribute('opacity', hold ? 1 : 0);
       $('.fill').setAttribute('y', 230 - level * 200); $('.fill').setAttribute('height', level * 200);
       $('.goal').setAttribute('y', 230 - (goal + size()) * 200); $('.goal').setAttribute('height', size() * 200); $('.best').setAttribute('y', 228 - (goal + size() / 2) * 200);
     };
@@ -321,7 +340,7 @@ export const cast = {
       const best = Math.abs(level - goal - s / 2) <= 0.02; hit += ok; great += best; wait = 0.9;
       $('.score').textContent = best ? '탁월해요! 한가운데예요.' : ok ? '딱 맞았어요!' : level < goal ? '조금 모자라요.' : '넘쳤어요!';
     };
-    const press = (e) => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (wait <= 0 && !over) hold = true; };
+    const press = (e) => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (wait <= 0 && !over) { hold = true; btn.classList.remove('tap'); } };
     btn.addEventListener('pointerdown', press); btn.addEventListener('keydown', press);
     ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((x) => btn.addEventListener(x, release));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -336,30 +355,135 @@ export const cast = {
   },
 };
 
-// ── 박자 맞추기: 동그라미가 겹칠 때 눌러요 ──
+// ── 장단 맞추기: 표시가 한가운데 올 때 눌러요. 누르면 하는 일(노 젓기, 메 치기…)이 그대로 보여요 ──
+const line = (x1, y1, x2, y2, c, w) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+const folk = (x, y, lean = 0, k = 1, c = '#26302a') => `<g transform="translate(${x} ${y}) rotate(${lean}) scale(${k})"><circle cx="0" cy="-50" r="9" fill="${c}"/><path d="M-12 0l4-38q8-7 16 0l4 38z" fill="${c}"/></g>`;
+const rope = (x1, y1, x2, y2, jam) => (jam ? `<path d="M${x1} ${y1}Q${x1 + 26} ${(y1 + y2) / 2 - 24} ${(x1 + x2) / 2} ${(y1 + y2) / 2}T${x2} ${y2}" stroke="#b3261a" stroke-width="5" fill="none"/><path d="M${(x1 + x2) / 2 - 14} ${(y1 + y2) / 2}q14-24 24 0t-24 6" stroke="#b3261a" stroke-width="5" fill="none"/>` : line(x1, y1, x2, y2, '#8a6238', 4));
+// d: 때가 될 때까지 남은 정도(0이면 지금), k: 해낸 만큼(0~1), hit: 방금 맞힘, jam: 엉킴
+const ACTS = {
+  crane: ({ d, k, hit, jam }) => { // 거중기: 줄을 당길 때마다 돌이 올라가요
+    const y = 150 - k * 88 + (jam ? Math.sin(d * 60) * 3 : 0); const lean = hit ? 24 : 6 + d * 8;
+    return `<path d="M0 214h480v26H0z" fill="#8b9a74"/><path d="M286 62h110v152H286z" fill="#b7ada0" opacity=".35"/>
+      ${line(140, 214, 176, 24, '#6b4a2a', 11)}${line(340, 214, 304, 24, '#6b4a2a', 11)}${line(160, 22, 320, 22, '#6b4a2a', 13)}
+      ${[196, 224, 256, 284].map((x) => `${line(x, 40, x, y - 20, '#8a6238', 3)}<circle cx="${x}" cy="38" r="10" fill="#3d3228"/><circle cx="${x}" cy="${y - 20}" r="9" fill="#3d3228"/>`).join('')}
+      ${line(186, y - 10, 294, y - 10, '#6b4a2a', 8)}<rect x="196" y="${y}" width="88" height="46" rx="4" fill="#a59c90" stroke="#6f675d" stroke-width="3"/>
+      <path d="M150 62h36M294 62h36" stroke="#b23a12" stroke-width="4" stroke-dasharray="4 6"/>
+      ${rope(188, 32, 72, 176, jam)}${rope(292, 32, 408, 176, jam)}${folk(62, 216, -lean)}${folk(30, 216, -lean, 0.9)}${folk(418, 216, lean)}${folk(450, 216, lean, 0.9)}`;
+  },
+  row: ({ d, side, k, hit, jam }) => { // 노 젓기: 맞을 때마다 배가 섬으로 다가가요
+    const x = 70 + k * 210; const a = jam ? 0 : side * d * 34;
+    return `<path d="M0 0h480v150H0z" fill="#cfe3ea"/><path d="M380 150q46-70 100-46v46z" fill="#6f8a5a"/><path d="M0 146h480v94H0z" fill="#4b7d92"/>
+      <g transform="translate(${x} 160) rotate(${jam ? Math.sin(d * 14) * 14 : 0})">${[-34, 0, 34].map((q, i) => folk(q, -4, a / 3, 0.75)).join('')}<path d="M-78-10h156q-16 40-50 40h-60q-34 0-46-40z" fill="#5d4128"/>
+      ${[-34, 0, 34].map((q, i) => `<g transform="translate(${q} 2) rotate(${jam ? (i - 1) * 40 : a})">${line(0, 0, 0, 52, '#c99a5f', 6)}<path d="M-6 44h12v18h-12z" fill="#c99a5f"/></g>`).join('')}</g>
+      ${hit ? [-40, 0, 40].map((q) => `<path d="M${x + q - 12} 214q-8-18-18-20M${x + q + 8} 214q6-20 16-22" stroke="#fff" stroke-width="4" fill="none"/>`).join('') : ''}`;
+  },
+  pound: ({ d, k, hit, jam }) => { // 땅 다지기: 줄에 매단 무거운 돌이 쿵 떨어져요
+    const top = 208 - k * 34; const y = top - 34 - (jam ? 40 : d * 74); const tilt = jam ? 16 : 0;
+    return `<path d="M0 214h480v26H0z" fill="#8b7a55"/>${Array.from({ length: Math.round(k * 10) }, (_, i) => `<rect x="150" y="${210 - i * 3.6}" width="180" height="4" fill="${i % 2 ? '#a5835a' : '#8a6b45'}"/>`).join('')}
+      ${rope(214, y + 8, 92, 172, jam)}${rope(266, y + 8, 388, 172, jam)}<g transform="rotate(${tilt} 240 ${y})"><rect x="208" y="${y}" width="64" height="34" rx="8" fill="#8f877f" stroke="#5d5750" stroke-width="3"/></g>
+      ${[34, 78].map((x) => folk(x, 216, -4 - d * 18, 0.8)).join('')}${[402, 446].map((x) => folk(x, 216, 4 + d * 18, 0.8)).join('')}
+      ${hit ? '<path d="M196 206l-26-14M190 212l-34-2M284 206l26-14M290 212l34-2" stroke="#e6dcc4" stroke-width="5" stroke-linecap="round"/>' : ''}`;
+  },
+  forge: ({ d, k, hit, jam }) => { // 메 치기: 맞을 때마다 쇳덩이가 괭이 모양이 되어 가요
+    const w = 34 + k * 52; const hgt = 34 - k * 20;
+    return `<path d="M0 214h480v26H0z" fill="#4a3a30"/><path d="M190 214l16-44h-22v-20h134v20h-24l16 44z" fill="#4d565c"/>
+      <path d="M${240 - w} ${150}v${-hgt}h${w * 1.3}l${w * 0.7} ${hgt * 0.3}v${hgt * 0.7}z" fill="${hit ? '#ffb347' : '#e8622a'}"/>
+      ${folk(372, 216, jam ? 12 : 0, 1.3)}<g transform="translate(352 150) rotate(${jam ? 62 : d * 58})">${line(0, 0, -104, -16, '#8a6238', 8)}<rect x="-126" y="-38" width="32" height="42" rx="4" fill="#33393d"/></g>
+      ${hit ? [-50, -25, 0, 25, 50].map((q) => line(240 + q * 0.6, 112, 240 + q * 1.5, 84 - (q % 2) * 6, '#ffd36b', 5)).join('') : ''}`;
+  },
+  drum: ({ d, k, hit, jam }) => { // 북 치기: 맞을 때마다 등이 하나씩 켜져요
+    const lit = Math.round(k * 10);
+    return `<path d="M0 0h480v240H0z" fill="#26364a"/><path d="M0 214h480v26H0z" fill="#3b4a3a"/>${line(20, 26, 460, 26, '#8a6238', 3)}
+      ${Array.from({ length: 10 }, (_, i) => `<ellipse cx="${42 + i * 44}" cy="46" rx="14" ry="17" fill="${i < lit ? '#ffcf5c' : '#55606c'}"/>`).join('')}
+      ${line(196, 214, 218, 180, '#6b4a2a', 9)}${line(284, 214, 262, 180, '#6b4a2a', 9)}<circle cx="240" cy="144" r="52" fill="#a5303a"/><circle cx="240" cy="144" r="42" fill="#efe0c0"/>
+      ${folk(368, 216, 0, 1.3)}<g transform="translate(346 150) rotate(${jam ? 60 : d * 52})">${line(0, 0, -78, 0, '#c99a5f', 8)}<circle cx="-82" cy="0" r="10" fill="#8a3a2a"/></g>
+      ${hit ? '<path d="M176 104q-24 40 0 80M158 92q-34 52 0 104" stroke="#ffe9b0" stroke-width="5" fill="none" stroke-linecap="round"/>' : ''}`;
+  },
+};
 export const rhythm = {
-  how: '큰 동그라미가 줄어들어 가운데 동그라미와 겹칠 때 눌러요. 꼭 겹친 순간이면 ‘탁월함’이에요. 열 번이에요.',
+  how: '표시가 막대 한가운데 올 때마다 한 번씩 눌러요. 마구 누르면 엉켜서 그 장단은 쉬어요.',
   play(box, done, opts = {}) {
-    let r = 1; let turn = 0; let hit = 0; let great = 0; let tapped = false; let over = false;
-    const el = h(`<div class="game"><p class="score" aria-live="polite">준비!</p>
-      <svg viewBox="0 0 480 240"><circle cx="240" cy="120" r="34" fill="#f2b63c"/><circle class="ring" cx="240" cy="120" fill="none" stroke="#b23a12" stroke-width="7"/><text x="240" y="132" font-size="34" text-anchor="middle">${opts.icon ?? '🛶'}</text></svg>
+    const N = 10; const HALF = 0.13; const BEST = 0.032;
+    let x = 0; let dir = 1; let turn = 0; let hit = 0; let great = 0; let used = false; let jam = false; let flash = 0; let practice = true; let over = false;
+    const el = h(`<div class="game"><p class="score" aria-live="polite">연습 한 번 해 볼까요?</p>
+      <svg viewBox="0 0 480 290"><path d="M0 0h480v240H0z" fill="#dfe8ea"/><g class="act"></g><rect y="240" width="480" height="50" fill="#e6ebea"/>
+      <rect x="40" y="260" width="400" height="20" rx="10" fill="#5d676b"/><rect x="${40 + (0.5 - HALF) * 400}" y="260" width="${HALF * 800}" height="20" rx="6" fill="#f2b63c"/><rect x="${40 + (0.5 - BEST) * 400}" y="256" width="${BEST * 800}" height="28" rx="3" fill="#fff" stroke="#b23a12" stroke-width="2"/><path class="mark" d="M0 258l-12-17h24z" fill="#b23a12"/></svg>
       <button type="button" class="btn">${opts.verb ?? '젓기'}</button></div>`);
     box.replaceChildren(el);
-    const $ = (q) => el.querySelector(q);
+    const $ = (q) => el.querySelector(q); const btn = $('button'); const say = (v) => { $('.score').textContent = v; };
+    const draw = () => {
+      $('.mark').setAttribute('transform', `translate(${40 + x * 400} 0)`);
+      $('.act').innerHTML = ACTS[opts.act ?? 'row']({ d: Math.min(1, Math.abs(x - 0.5) * 2), side: x < 0.5 ? -1 : 1, k: hit / N, hit: flash > 0, jam });
+    };
     const stop = loop((dt) => {
       if (over) return;
-      r -= dt * (0.62 + turn * 0.03);
-      if (r <= -0.12) { if (!tapped) $('.score').textContent = `놓쳤어요 · 맞음 ${hit}번`; turn += 1; r = 1; tapped = false; if (turn === 10) { over = true; stop(); setTimeout(() => done(hit >= 9 ? 3 : hit >= 6 ? 2 : hit >= 3 ? 1 : 0, great), 700); } }
-      $('.ring').setAttribute('r', 34 + Math.max(0, r) * 76);
+      flash -= dt;
+      if (practice === 'wait') { draw(); return; } // 연습: 한가운데서 멈춰 누를 때까지 기다려요
+      const was = x;
+      x += dir * dt * (practice ? 0.5 : 0.72 + turn * 0.025);
+      if (practice === true && was < 0.5 && x >= 0.5) { x = 0.5; practice = 'wait'; btn.classList.add('tap'); say('지금이에요! 눌러 봐요'); }
+      if (x > 1 || x < 0) {
+        x = x > 1 ? 1 : 0; dir = -dir;
+        if (practice === 'go') { practice = false; say(`시작! 남은 장단 ${N}번`); } else if (!practice) {
+          turn += 1;
+          if (!used) say(`놓쳤어요. 남은 장단 ${N - turn}번`);
+          if (turn === N) { over = true; stop(); say(`다 했어요! ${hit}번 맞았어요`); setTimeout(() => done(hit >= 9 ? 3 : hit >= 6 ? 2 : hit >= 3 ? 1 : 0, great), 900); }
+        }
+        used = false; jam = false;
+      }
+      draw();
     });
-    $('button').addEventListener('click', () => { if (tapped || over) return; tapped = true; const ok = Math.abs(r) <= 0.13; const best = Math.abs(r) <= 0.04; hit += ok; great += best; $('.score').textContent = `${best ? '탁월해요!' : ok ? '딱 맞았어요!' : r > 0 ? '조금 빨랐어요.' : '조금 늦었어요.'} 맞음 ${hit}번`; });
+    btn.addEventListener('click', () => {
+      if (over || jam) return;
+      const off = Math.abs(x - 0.5);
+      if (practice) { if (practice !== 'go' && off <= HALF) { practice = 'go'; used = true; flash = 0.25; btn.classList.remove('tap'); say('좋아요! 바로 이때예요'); } else if (!used) say('아직이에요. 한가운데 올 때까지 기다려요'); return; }
+      if (used && flash > 0) return; // 한 번 누르려다 두 번 눌린 것은 봐줘요
+      if (!used && off <= HALF + 0.01) {
+        used = true; hit += 1; flash = 0.25; const best = off <= BEST + 0.004; great += best;
+        say(`${best ? '탁월해요!' : '딱 맞았어요!'} 남은 장단 ${N - turn - 1}번`);
+      } else { used = true; jam = true; say(opts.jam ?? '너무 서둘러서 엉켰어요!'); }
+    });
+    draw();
     return () => { over = true; stop(); };
+  },
+};
+
+// ── 봉수: 바다에서 벌어진 일을 보고, 정해진 개수만큼 불을 피워요 ──
+const FIRES = ['평안해요', '적의 배가 나타났어요', '바닷가 가까이 왔어요', '뭍에 올라왔어요', '싸움이 벌어졌어요'];
+const ship = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34 0h68l-12 18h-44z" fill="#3d2f27"/><path d="M-3-44h30v38h-30z" fill="#b3463a"/><path d="M-5-48v48" stroke="#3d2f27" stroke-width="4"/></g>`;
+export const beacon = {
+  how: '바다를 살펴보고, 알맞은 개수만큼 봉수대에 불을 피워요.',
+  play(box, done) {
+    const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5); let n = 0; let right = 0; let lit = 0; let busy = false; let timer;
+    const el = h(`<div class="game"><p class="score" aria-live="polite"></p><svg viewBox="0 0 480 210"></svg>
+      <ol class="fires">${FIRES.map((x, i) => `<li>${'🔥'.repeat(i + 1)} <span>${x}</span></li>`).join('')}</ol>
+      <div class="signals">${FIRES.map((_, i) => `<button type="button" class="sig" data-i="${i}" aria-label="불 ${i + 1}개">🔥</button>`).join('')}</div><button type="button" class="btn">신호 보내기</button></div>`);
+    box.replaceChildren(el);
+    const $ = (q) => el.querySelector(q); const say = (x) => { $('.score').textContent = x; };
+    const draw = () => el.querySelectorAll('.sig').forEach((b, i) => b.classList.toggle('lit', i < lit));
+    const start = () => {
+      lit = 0; busy = false; draw(); const k = order[n];
+      say(`${n + 1}번째 · 불을 몇 개 피울까요?`);
+      $('.fires').classList.toggle('hide', n > 2); // 네 번째부터는 외운 대로 해요
+      $('svg').innerHTML = `<path d="M0 0h480v84H0z" fill="#cfe3ea"/><path d="M0 84h480v126H0z" fill="#4b7d92"/><path d="M0 210V120q90-6 150 40 30 26 40 50z" fill="#d9c79a"/><path d="M0 210v-70q50 0 84 70z" fill="#6f8a5a"/>
+        ${[() => `<g transform="translate(330 140)"><path d="M-30 0h60l-10 14h-40z" fill="#8a6238"/>${folk(0, 0, 0, 0.6)}</g>`, () => ship(330, 80, 0.45) + ship(392, 82, 0.45), () => ship(236, 138, 1) + ship(330, 128, 0.9), () => ship(214, 170, 1.1) + [110, 136, 162].map((x) => folk(x, 178, 0, 0.7, '#b3463a')).join(''), () => ship(236, 170, 1.1) + [126, 154].map((x) => folk(x, 182, -10, 0.7, '#b3463a')).join('') + [62, 90].map((x) => folk(x, 186, 10, 0.7)).join('') + '<text x="96" y="132" font-size="34">💥</text>'][k]()}`;
+    };
+    el.addEventListener('click', (e) => { const b = e.target.closest('.sig'); if (!b || busy) return; const i = Number(b.dataset.i) + 1; lit = lit === i ? i - 1 : i; draw(); });
+    $('.btn').addEventListener('click', () => {
+      if (busy) return;
+      if (!lit) { say('불을 눌러서 피워요'); return; }
+      busy = true; const k = order[n]; const ok = lit === k + 1; right += ok; n += 1;
+      say(ok ? `맞았어요! ${FIRES[k]}, 불 ${k + 1}개` : `불 ${k + 1}개가 맞아요. ‘${FIRES[k]}’`);
+      timer = setTimeout(() => (n === 5 ? done(right === 5 ? 3 : right >= 3 ? 2 : right >= 1 ? 1 : 0) : start()), 2000);
+    });
+    start();
+    return () => clearTimeout(timer);
   },
 };
 
 // ── 신호 외우기: 켜진 차례대로 눌러요 ──
 export const signal = {
-  how: '불이 켜지는 차례를 잘 보고, 똑같은 차례로 눌러요. 세 번이고, 갈수록 길어져요.',
+  how: '불이 켜지는 차례를 보고 똑같이 눌러요. 갈수록 길어져요.',
   play(box, done, opts = {}) {
     const icons = opts.icons ?? ['🔥', '🔥', '🔥', '🔥', '🔥'];
     let round = 0; let win = 0; let seq = []; let at = 0; let ready = false; let timers = [];
@@ -368,9 +492,9 @@ export const signal = {
     const btns = [...el.querySelectorAll('.sig')]; const say = (x) => { el.querySelector('.score').textContent = x; };
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const start = () => {
-      ready = false; at = 0; seq = Array.from({ length: 3 + round }, () => Math.floor(Math.random() * icons.length)); say(`${round + 1}번째 신호예요. 잘 보세요`);
+      ready = false; at = 0; seq = Array.from({ length: 3 + round }, () => Math.floor(Math.random() * icons.length)); say(`👀 ${round + 1}번째 신호예요. 눈으로 봐요`);
       seq.forEach((x, i) => { later(() => btns[x].classList.add('lit'), 700 + i * 750); later(() => btns[x].classList.remove('lit'), 1200 + i * 750); });
-      later(() => { ready = true; say('이제 차례대로 눌러요'); }, 800 + seq.length * 750);
+      later(() => { ready = true; say('👆 이제 똑같이 눌러요'); }, 800 + seq.length * 750);
     };
     el.addEventListener('click', (e) => {
       const b = e.target.closest('.sig'); if (!b || !ready) return;
@@ -392,12 +516,14 @@ export const sums = {
     let n = 0; let right = 0; let over = false; let timer;
     const unit = opts.unit ?? '냥'; const goods = opts.goods ?? ['베', '소금', '그릇'];
     const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-    const el = h('<div class="game"><p class="score"></p><p class="ask"></p><div class="cards"></div></div>');
+    const el = h('<div class="game"><p class="score"></p><div class="wares"></div><p class="ask"></p><div class="cards"></div></div>');
     box.replaceChildren(el);
     const start = () => {
       const g = goods[n % goods.length]; const [a, b] = [R(3, 9), R(3, 8)]; const kind = n % 3;
       const paid = Math.ceil((a * b) / 10) * 10 + 10;
       const [ask, ans] = kind === 0 ? [`${g} 하나에 ${a}${unit}이에요. ${b}개를 사면 모두 얼마일까요?`, a * b] : kind === 1 ? [`${g} ${b}개 값이 ${a * b}${unit}이에요. 하나에 얼마일까요?`, a] : [`${g} 값 ${a * b}${unit}을 내려고 ${paid}${unit}을 주었어요. 얼마를 돌려받을까요?`, paid - a * b];
+      const ware = (x) => `<span>${g}<b>${x}</b></span>`; const coin = (x) => `<span class="coin">${x}${unit}</span>`; // 물건과 돈을 그림으로 늘어놓아요
+      el.querySelector('.wares').innerHTML = kind === 0 ? ware(a + unit).repeat(b) : kind === 1 ? `${ware('?').repeat(b)} = ${coin(a * b)}` : `낸 돈 ${coin(paid)} 값 ${coin(a * b)} 거스름돈 ${coin('?')}`;
       const set = new Set([ans]); while (set.size < 4) { const x = ans + R(-6, 6); if (x > 0) set.add(x); }
       el.querySelector('.score').textContent = `${n + 1}번째 · 맞음 ${right}`; el.querySelector('.ask').textContent = ask;
       const list = el.querySelector('.cards'); list.innerHTML = [...set].sort((x, y) => x - y).map((x) => `<button type="button" class="option" data-v="${x}">${x}${unit}</button>`).join('');
@@ -407,4 +533,4 @@ export const sums = {
     return () => clearTimeout(timer);
   },
 };
-export const GAMES = { knap, hut, hunt, farm, comb, reap, cast, rhythm, signal, sums };
+export const GAMES = { knap, hut, hunt, farm, comb, reap, cast, rhythm, signal, beacon, sums };

@@ -341,3 +341,7 @@ test('힌트에 정답이 그대로 나오지 않아요', () => {
   const s = G.newGame(1); G.beginBirth(s, 'paleo');
   for (const t of TOPICS) for (const variant of [0, 1]) { s.life.quiz = { topic: t.id, variant, kind: 'new', order: [0, 1, 2, 3] }; const v = G.quizView(s); assert.ok(v.hint && !v.hint.includes(t.q[variant].options[0]), t.id); }
 });
+
+test('미니게임 두 개가 바로 이어지지 않아요', () => {
+  for (const e of Object.values(ERAS)) e.flow.forEach((id, i) => assert.ok(!(i && e.nodes[id]?.game && e.nodes[e.flow[i - 1]]?.game), `${e.name} ${id}`));
+});

@@ -40,4 +40,4 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 확률, 처음 상태값, 직업 점수 | `src/js/rules.js` |
 | 미니게임 | `src/js/minigames.js` |
 
-역사 근거와 아직 확인하지 못한 점은 `docs/history-notes.md`에 있어요.
+장면, 문구, 미니게임을 고치기 전에 `docs/making-guide.md`의 만드는 기준을 먼저 읽어 주세요. 역사 근거와 아직 확인하지 못한 점은 `docs/history-notes.md`에 있어요.

@@ -119,7 +119,7 @@ function fastForward(s) {
     advance(s, true);
   }
   life.stats.food = Math.max(life.stats.food, food);
-  s.screen = 'past';
+  if (life.log.length) s.screen = 'past'; else enter(s); // 지나온 일이 없으면 바로 시작해요
 }
 export function startNow(s) { enter(s); }
 
