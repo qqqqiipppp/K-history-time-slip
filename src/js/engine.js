@@ -398,7 +398,7 @@ export function choose(s, id, again = false) {
     life.roads.push({
       title: n.title, took: c.label,
       others: n.choices.filter((x) => x !== c && x.road).map((x) => ({
-        label: list.includes(x) ? x.label : '전생 기억이 있어야 열리는 길', road: list.includes(x) ? say(s, x.road) : null,
+        label: list.includes(x) ? x.label : x.shut ?? '전생 기억이 있어야 열리는 길', road: list.includes(x) ? say(s, x.road) : null,
       })),
     });
   }

@@ -184,6 +184,27 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
   assert.ok(met.every((id) => s.soul.codex[id] === 1));
 });
 
+test('시대마다 상태가 높을 때와 낮을 때만 열리는 선택지가 있고, 고르면 뒤에서 돌아와요', () => {
+  for (const [id, era] of Object.entries(ERAS)) {
+    const s = G.newGame(1); G.beginBirth(s, id);
+    const life = { ...s.life, path: Object.keys(era.jobs)[0], writes: [] };
+    const later = (flags) => Object.values(era.nodes).flatMap((n) => [n.text, n.lines].map((x) => (typeof x === 'function' ? [x({ ...life, flags })].flat().join(' ') : ''))).join(' ');
+    const opened = Object.values(era.nodes).flatMap((n) => (n.choices ?? []).filter((c) => c.shut).map((c) => [n, c]));
+    assert.ok(opened.some(([, c]) => c.shut.includes('열렸을')) && opened.some(([, c]) => c.shut.includes('보였을')) && opened.length >= 4, id);
+    for (const [n, c] of opened) assert.notEqual(later({ [n.id]: c.id, ...G.outcomesOf(life, c)[0].flags }), later({}), `${id} ${n.id}.${c.id} 뒷이야기`);
+  }
+});
+
+test('결과 표시가 장면 이름과 겹치지 않아요 (겹치면 하지 않은 일도 한 것으로 나와요)', () => {
+  for (const [id, era] of Object.entries(ERAS)) {
+    const s = G.newGame(1); G.beginBirth(s, id);
+    const life = { ...s.life, path: Object.keys(era.jobs)[0], writes: [] };
+    for (const n of Object.values(era.nodes)) for (const c of n.choices ?? []) for (const o of G.outcomesOf(life, c)) {
+      for (const f of Object.keys(o.flags ?? {})) assert.ok(!era.nodes[f], `${id} ${n.id}.${c.id} ${f}`);
+    }
+  }
+});
+
 test('선사 시대 이야기에는 따옴표 대사가 없고, 퀴즈마다 근거가 되는 이야기가 있어요', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (id) => readFileSync(new URL(`../src/js/content/${id}.js`, import.meta.url), 'utf8');
