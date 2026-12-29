@@ -4,10 +4,13 @@ import { bronze } from './bronze.js';
 import { gojo } from './gojo.js';
 import { three } from './three.js';
 import { ns } from './ns.js';
+import { goryeo1 } from './goryeo1.js';
+import { goryeo2 } from './goryeo2.js';
+import { goryeo3 } from './goryeo3.js';
 
 // 새 시대는 파일을 만들고 여기 두 곳에 더하면 이어져요.
-export const ERAS = { paleo, neo, bronze, gojo, three, ns };
-export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns']; // 스토리 모드 순서
+export const ERAS = { paleo, neo, bronze, gojo, three, ns, goryeo1, goryeo2, goryeo3 };
+export const ERA_ORDER = ['paleo', 'neo', 'bronze', 'gojo', 'three', 'ns', 'goryeo1', 'goryeo2', 'goryeo3']; // 스토리 모드 순서
 for (const era of Object.values(ERAS)) {
   for (const [id, node] of Object.entries(era.nodes)) {
     node.id = id;
