@@ -38,7 +38,7 @@ export const paleo = {
     },
   },
   jobs: {
-    stone: { name: '돌을 다루는 사람', desc: '찌르개와 긁개를 만들어 온 무리의 손이 되어요.', lean: { craft: 1 }, talent: 'hand', home: ['stone'], fx: { skill: 2, food: -1 }, text: '돌을 가장 잘 다루는 할머니 곁에서 종일 돌을 떼고 또 뗐어요. 손끝에 작은 상처가 늘었어요. 사냥을 못 나가 고기 몫은 줄었어요.', log: '할머니에게 돌 다루는 법을 배웠어요.' },
+    stone: { name: '돌을 다루는 사람', desc: '찌르개와 긁개를 만들어 온 무리가 쓰게 해요.', lean: { craft: 1 }, talent: 'hand', home: ['stone'], fx: { skill: 2, food: -1 }, text: '돌을 가장 잘 다루는 할머니 곁에서 종일 돌을 떼고 또 뗐어요. 손끝에 작은 상처가 늘었어요. 사냥을 못 나가 고기 몫은 줄었어요.', log: '할머니에게 돌 다루는 법을 배웠어요.' },
     hunt: { name: '사냥꾼', desc: '발자국을 읽고 길목을 지켜 무리를 먹여요.', lean: { guard: 1, road: 0.5 }, talent: 'body', home: ['hunt'], fx: { food: 2, skill: 1, health: -4 }, text: '냄새가 가지 않게 바람을 안고 걷는 법부터 배웠어요. 온종일 걸어 발이 퉁퉁 부었어요.', log: '어른들을 따라다니며 사냥길을 익혔어요.' },
     gather: { name: '먹을거리를 찾는 사람', desc: '철마다 어디에 무엇이 열리는지 훤히 알아요.', lean: { mind: 1, field: 1 }, talent: 'eye', home: ['gather'], fx: { food: 1, trust: 3, skill: 1, health: -3 }, text: '비슷하게 생긴 잎도 맛과 냄새가 달라요. 배가 아픈 날도 있었지만, 따 온 열매는 모두가 반겼어요.', log: '먹을 수 있는 풀과 열매를 익혔어요.' },
     heal: { name: '아픈 이를 돌보는 사람', desc: '다친 곳을 싸매고, 불과 물로 사람을 살펴요.', lean: { care: 1, mind: 0.3 }, talent: 'talk', stat: 'trust', fx: { trust: 5, skill: 1, food: -1 }, text: '할머니에게 상처를 씻고 싸매는 법을 배웠어요. 아픈 사람은 말을 들어 주기만 해도 숨이 편해져요.', log: '다치고 아픈 사람을 돌보는 법을 배웠어요.' },

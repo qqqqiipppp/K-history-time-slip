@@ -18,7 +18,7 @@ export const empire = {
     voice: { name: '내 목소리로 말하기', desc: '사람들 앞에서 할 말을 하면 이루어져요.',
       done: (l) => { const n = [l.flags.spoke, l.flags.told, l.flags.night].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['하고 싶은 말이 목까지 찼는데 “날씨가 좋네요.” 하고 말았어요.', '떨리는 목소리였지만 맨 뒷줄까지 들렸대요.', '한 사람의 목소리가 골목이 되고 거리가 되었어요. 목표를 이루었어요.'] },
-    light: { name: '배움의 등불 켜기', desc: '배우고 가르치면 이루어져요.',
+    light: { name: '배우고 가르치기', desc: '학교에서 배우고 아이들과 이웃을 가르치면 이루어져요.',
       done: (l) => { const n = [l.flags.school, l.flags.taught, l.flags.read].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['책을 베고 자면 글이 스민다는 말은 거짓말이었어요.', '등불 하나를 켰어요. 그 불로 옆 등불도 켜졌고요.', '밤에도 글 읽는 소리가 끊이지 않았어요. 목표를 이루었어요.'] },
     land: { name: '빼앗기는 나라를 돕기', desc: '나라를 지키려는 사람들에게 힘을 보태면 이루어져요.',

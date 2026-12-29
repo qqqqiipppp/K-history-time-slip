@@ -1,5 +1,7 @@
 // 미니게임. play(box, done, opts)를 부르면 box 안에 게임을 그리고, 끝나면 done(0~3점, 탁월하게 해낸 횟수)를 불러요.
 // 돌려주는 함수를 부르면 게임을 멈춰요. opts로 시대에 맞게 말과 모양을 바꿔요.
+import { josa } from './text.js';
+
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 function loop(step) {
   let id; let last = performance.now();
@@ -7,6 +9,9 @@ function loop(step) {
   id = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(id);
 }
+
+// 잘못 누른 것을 흔들어 알려 줘요
+const shake = (el) => el.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 160, iterations: 2 });
 
 // ── 돌 떼기: 돌 망치가 강돌에 맞닿는 순간에 때려요 ──
 const ROUND = [[240, 40], [300, 52], [342, 96], [350, 150], [322, 204], [270, 232], [210, 232], [158, 204], [130, 150], [138, 96], [180, 52]];
@@ -62,7 +67,8 @@ export const knap = {
       hammer(Math.abs(x - 0.5) * 150, spot());
     });
     $('button').addEventListener('click', () => {
-      if (blow || turn >= 5 || practice === true) return;
+      if (blow || turn >= 5) return;
+      if (practice === true && Math.abs(x - 0.5) > half()) { $('.score').textContent = '아직이에요. 두 돌이 맞닿을 때까지 기다려요'; return; }
       $('button').classList.remove('tap');
       const off = Math.abs(x - 0.5);
       const kind = off <= BEST + 0.004 ? 'great' : off <= half() + 0.01 ? 'good' : 'miss';
@@ -114,7 +120,7 @@ export const hut = {
     });
     $('button').addEventListener('click', () => {
       if (pole > 3 || wait > 0) return;
-      if (practice === true) return;
+      if (practice === true) { $('.score').textContent = '아직이에요. 점선과 겹칠 때까지 기다려요'; return; }
       practice = false; $('button').classList.remove('tap');
       const off = swing(); const ok = Math.abs(off) <= 7; const best = Math.abs(off) <= 2;
       good += ok; great += best;
@@ -131,6 +137,7 @@ export const hut = {
       if (open === null) return;
       const area = $(`[data-gap="${open}"]`).getBoundingClientRect();
       if (Math.abs(e.clientX - area.x - area.width / 2) < Math.max(28, area.width / 2) && Math.abs(e.clientY - area.y - area.height / 2) < area.height / 2 + 8) cover(open);
+      else $('.score').textContent = '거기는 괜찮아요. 하늘색으로 빛나는 틈을 눌러요';
     });
     $('.gaps').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cover(Number(e.target.dataset.gap)); } });
     aim();
@@ -142,7 +149,7 @@ export const hut = {
 export const hunt = {
   how: '사슴이 풀을 뜯을 때만 ‘살금살금’을 꾹 눌러요. 고개를 들면 손을 떼요. 세 번 들키면 달아나요.',
   play(box, done, opts = {}) {
-    let pos = 0; let seen = 0; let mode = 'eat'; let left = 2; let hold = false; let grace = 0; let over = false;
+    let pos = 0; let seen = 0; let mode = 'eat'; let left = 2; let hold = false; let held = 0; let grace = 0; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">사슴이 풀을 뜯고 있어요</p>
       <svg viewBox="0 0 480 240"><rect class="sky" width="480" height="240" fill="#dfe6cf"/><path d="M0 190q120-22 240-6t240-6v62H0z" fill="#93a067"/>
       <g class="me"><circle cx="0" cy="146" r="10" fill="#26302a"/><path d="M-14 200l4-42q10-8 20 0l4 42z" fill="#26302a"/><path d="M8 172l46-22" stroke="#6b4a2a" stroke-width="4"/></g>
@@ -152,7 +159,7 @@ export const hunt = {
     box.replaceChildren(el);
     const $ = (q) => el.querySelector(q);
     const btn = $('button');
-    const press = (v) => (e) => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type !== 'blur' && e.type !== 'pointerleave') e.preventDefault(); hold = v; if (v) btn.classList.remove('tap'); };
+    const press = (v) => (e) => { if (e.type.startsWith('key') && e.key !== ' ' && e.key !== 'Enter') return; if (e.type !== 'blur' && e.type !== 'pointerleave') e.preventDefault(); if (hold && !v && held < 0.25 && !over) $('.score').textContent = '톡톡 누르지 말고 꾹 누르고 있어요'; if (v && !hold) held = 0; hold = v; if (v) btn.classList.remove('tap'); };
     btn.addEventListener('pointerdown', press(true)); btn.addEventListener('keydown', press(true));
     ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((t) => btn.addEventListener(t, press(false)));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -165,7 +172,7 @@ export const hunt = {
     const finish = (score, text) => { over = true; stop(); $('.score').textContent = text; setTimeout(() => done(score), 1000); };
     const stop = loop((dt) => {
       if (over) return;
-      left -= dt; grace -= dt;
+      left -= dt; grace -= dt; held += dt;
       if (left <= 0) {
         mode = { eat: 'warn', warn: 'look', look: 'eat' }[mode];
         left = { eat: 1.4 + Math.random() * 1.8, warn: 0.8, look: 1.3 + Math.random() * 0.8 }[mode];
@@ -220,7 +227,7 @@ export const farm = {
       const b = e.target.closest('button');
       if (!b || over) return;
       if (b.dataset.tool) tool = b.dataset.tool;
-      else { const p = plots[b.dataset.i]; if (p.bad && TROUBLE[p.bad][2] === tool) p.bad = null; else if (p.bad) p.wait -= 1; }
+      else { const p = plots[b.dataset.i]; if (p.bad && TROUBLE[p.bad][2] === tool) p.bad = null; else if (p.bad) { p.wait -= 1; shake(b); shake(el.querySelector(`[data-tool="${TROUBLE[p.bad][2]}"]`)); } } // 도구가 다르면 밭과 알맞은 도구가 함께 흔들려요
       draw();
     });
     draw();
@@ -235,21 +242,26 @@ const GUIDES = [[70, 90, 18], [84, 140, 18], [108, 190, 16]].map(([x0, y, amp]) 
   return pts;
 });
 const along = (pts, step = 8) => pts.slice(1).flatMap(([x, y], i) => { const [a, b] = pts[i]; const k = Math.ceil(Math.hypot(x - a, y - b) / step); return Array.from({ length: k }, (_, j) => [a + ((x - a) * j) / k, b + ((y - b) * j) / k]); });
-export function combScore(drawn, guides = GUIDES) { // 점선을 얼마나 덮었는지, 얼마나 벗어났는지로 점수를 매겨요
+export function combFit(drawn, guides = GUIDES) { // 점선을 얼마나 덮었는지, 얼마나 벗어났는지
   const dots = guides.flatMap((g) => along(g));
   const near = (p, list, d) => list.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= d);
   const cover = dots.filter((p) => near(p, drawn, 13)).length / dots.length;
-  const stray = drawn.length ? drawn.filter((p) => !near(p, dots, 22)).length / drawn.length : 1;
+  return { cover, stray: drawn.length ? drawn.filter((p) => !near(p, dots, 22)).length / drawn.length : 1 };
+}
+export function combScore(drawn, guides) {
+  const { cover, stray } = combFit(drawn, guides);
   return cover >= 0.9 && stray < 0.12 ? 3 : cover >= 0.7 && stray < 0.35 ? 2 : cover >= 0.35 ? 1 : 0;
 }
 export const comb = {
   how: '점선 세 줄을 손가락으로 따라 그어요. 다 그으면 ‘굽기’를 눌러요.',
   play(box, done, opts = {}) {
-    const el = h(`<div class="game"><canvas width="480" height="300"></canvas><div class="row"><button type="button" class="btn quiet">다시 하기</button><button type="button" class="btn">${opts.end ?? '굽기'}</button></div></div>`);
+    const el = h(`<div class="game"><p class="score" aria-live="polite">점선을 손가락으로 따라 그려요</p><canvas width="480" height="300"></canvas><div class="row"><button type="button" class="btn quiet">다시 하기</button><button type="button" class="btn">${opts.end ?? '굽기'}</button></div></div>`);
     box.replaceChildren(el);
     const guides = opts.guides ?? GUIDES;
     const cv = el.querySelector('canvas'); const c = cv.getContext('2d');
-    let lines = []; let on = false;
+    let lines = []; let on = false; const end = opts.end ?? '굽기';
+    const say = (x) => { el.querySelector('.score').textContent = x; };
+    const drawn = () => lines.flatMap((l) => (l.length > 1 ? along(l) : l));
     const draw = () => {
       c.fillStyle = '#e6ebea'; c.fillRect(0, 0, 480, 300);
       c.beginPath();
@@ -266,10 +278,14 @@ export const comb = {
     const at = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) * 480) / r.width, ((e.clientY - r.top) * 300) / r.height]; };
     cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); on = true; lines.push([at(e)]); draw(); });
     cv.addEventListener('pointermove', (e) => { if (on) { lines.at(-1).push(at(e)); draw(); } });
-    ['pointerup', 'pointercancel'].forEach((t) => cv.addEventListener(t, () => { on = false; }));
+    ['pointerup', 'pointercancel'].forEach((t) => cv.addEventListener(t, () => {
+      if (!on) return;
+      on = false; const { cover, stray } = combFit(drawn(), guides);
+      say(stray >= 0.12 ? '점선에서 벗어났어요. 다시 해도 돼요' : cover >= 0.9 ? `점선을 모두 덮었어요! 이제 ‘${end}’${josa(end, '을/를')} 눌러요` : `점선을 ${Math.round(cover * 100)}% 덮었어요`);
+    }));
     const [again, bake] = el.querySelectorAll('button');
-    again.addEventListener('click', () => { lines = []; draw(); });
-    bake.addEventListener('click', () => { bake.disabled = true; done(combScore(lines.flatMap((l) => (l.length > 1 ? along(l) : l)), guides)); });
+    again.addEventListener('click', () => { lines = []; draw(); say('점선을 손가락으로 따라 그려요'); });
+    bake.addEventListener('click', () => { if (!lines.length) { say('먼저 점선을 따라 그려요'); return; } bake.disabled = true; done(combScore(drawn(), guides)); });
     draw();
     const path = along(guides[0], 3); let at0 = 0;
     const stop = loop((dt) => { // 그리기 시작할 때까지 손가락이 첫 줄을 따라가며 보여 줘요
@@ -309,7 +325,7 @@ export const reap = {
       draw();
       if (time <= 0) { over = true; stop(); const n = got - miss; setTimeout(() => done(n >= 9 ? 3 : n >= 6 ? 2 : n >= 2 ? 1 : 0), 700); }
     });
-    el.addEventListener('click', (e) => { const b = e.target.closest('.plot'); if (!b || over) return; const x = cells[b.dataset.i]; if (x.kind === 'yes') got += 1; else if (x.kind === 'no') miss += 1; x.kind = null; draw(); });
+    el.addEventListener('click', (e) => { const b = e.target.closest('.plot'); if (!b || over) return; const x = cells[b.dataset.i]; if (x.kind === 'yes') got += 1; else if (x.kind === 'no') { miss += 1; shake(b); } x.kind = null; draw(); });
     draw();
     return () => { over = true; stop(); };
   },
@@ -320,7 +336,7 @@ const MOLD = 'M240 26q10 30 14 62 4 18 26 34 14 14 0 34-14 22-22 34l-4 40h-28l-4
 export const cast = {
   how: '단추를 꾹 누르면 쇳물이 차올라요. 노란 칸까지 차면 손을 떼요. 한가운데 흰 줄이면 더 좋아요. 세 번 부어요.',
   play(box, done, opts = {}) {
-    let level = 0; let hold = false; let turn = 0; let hit = 0; let great = 0; let wait = 0; let goal = 0.7; let over = false;
+    let level = 0; let hold = false; let down = false; let turn = 0; let hit = 0; let great = 0; let wait = 0; let goal = 0.7; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">첫 번째예요</p>
       <svg viewBox="0 0 480 260"><path d="M150 14h180v232h-180z" fill="#8a7f72"/><clipPath id="mold"><path d="${MOLD}"/></clipPath><path d="${MOLD}" fill="#2d2a26"/><rect class="fill" x="170" width="140" clip-path="url(#mold)" fill="${opts.color ?? '#f0742c'}"/><g class="pot" transform="translate(350 24)"><path d="M-34-14h58v26q0 16-16 16h-26q-16 0-16-16z" fill="#4d565c"/></g><path class="flow" d="M314 24Q250 10 240 60V228" stroke="${opts.color ?? '#f0742c'}" stroke-width="9" fill="none" clip-path="url(#mold)" opacity="0"/><rect class="goal" x="180" width="120" fill="none" stroke="#f2b63c" stroke-width="6"/><rect class="best" x="176" width="128" height="4" fill="#fff"/></svg>
       <button type="button" class="btn tap">${opts.verb ?? '붓기'} (꾹 누르기)</button></div>`);
@@ -333,20 +349,22 @@ export const cast = {
       $('.goal').setAttribute('y', 230 - (goal + size()) * 200); $('.goal').setAttribute('height', size() * 200); $('.best').setAttribute('y', 228 - (goal + size() / 2) * 200);
     };
     const release = () => {
-      if (!hold || over) return;
-      hold = false; turn += 1;
+      down = false; if (!hold || over) return;
+      hold = false;
+      if (level < 0.08) { level = 0; $('.score').textContent = '손을 떼지 말고 꾹 누르고 있어요'; return; }
+      turn += 1;
       const s = 0.16 - (turn - 1) * 0.025;
       const ok = level >= goal - 0.015 && level <= goal + s + 0.015;
       const best = Math.abs(level - goal - s / 2) <= 0.02; hit += ok; great += best; wait = 0.9;
       $('.score').textContent = best ? '탁월해요! 한가운데예요.' : ok ? '딱 맞았어요!' : level < goal ? '조금 모자라요.' : '넘쳤어요!';
     };
-    const press = (e) => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (wait <= 0 && !over) { hold = true; btn.classList.remove('tap'); } };
+    const press = (e) => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); down = true; if (wait <= 0 && !over) { hold = true; btn.classList.remove('tap'); } };
     btn.addEventListener('pointerdown', press); btn.addEventListener('keydown', press);
     ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach((x) => btn.addEventListener(x, release));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
     const stop = loop((dt) => {
       if (over) return;
-      if (wait > 0) { wait -= dt; if (wait <= 0) { if (turn === 3) { over = true; stop(); done(hit, great); return; } level = 0; goal = 0.45 + Math.random() * 0.35; $('.score').textContent = `${turn + 1}번째예요`; } }
+      if (wait > 0) { wait -= dt; if (wait <= 0) { if (turn === 3) { over = true; stop(); done(hit, great); return; } level = 0; hold = down; goal = 0.45 + Math.random() * 0.35; $('.score').textContent = `${turn + 1}번째예요`; } }
       if (hold) { level += dt * (0.3 + turn * 0.08 + level * 0.25); if (level >= 1) { level = 1; release(); } }
       draw();
     });
@@ -441,7 +459,7 @@ export const rhythm = {
       if (!used && off <= HALF + 0.01) {
         used = true; hit += 1; flash = 0.25; const best = off <= BEST + 0.004; great += best;
         say(`${best ? '탁월해요!' : '딱 맞았어요!'} 남은 장단 ${N - turn - 1}번`);
-      } else { used = true; jam = true; say(opts.jam ?? '너무 서둘러서 엉켰어요!'); }
+      } else { const late = !used && (x - 0.5) * dir > 0; used = true; jam = true; say(late ? '조금 늦었어요! 다음 장단을 기다려요' : opts.jam ?? '너무 서둘러서 엉켰어요!'); }
     });
     draw();
     return () => { over = true; stop(); };
@@ -486,18 +504,19 @@ export const signal = {
   how: '불이 켜지는 차례를 보고 똑같이 눌러요. 갈수록 길어져요.',
   play(box, done, opts = {}) {
     const icons = opts.icons ?? ['🔥', '🔥', '🔥', '🔥', '🔥'];
-    let round = 0; let win = 0; let seq = []; let at = 0; let ready = false; let timers = [];
+    let round = 0; let win = 0; let seq = []; let at = 0; let ready = false; let shown = false; let timers = [];
     const el = h(`<div class="game"><p class="score" aria-live="polite">잘 보세요</p><div class="signals">${icons.map((x, i) => `<button type="button" class="sig" data-i="${i}" aria-label="${i + 1}번">${x}</button>`).join('')}</div></div>`);
     box.replaceChildren(el);
     const btns = [...el.querySelectorAll('.sig')]; const say = (x) => { el.querySelector('.score').textContent = x; };
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const start = () => {
-      ready = false; at = 0; seq = Array.from({ length: 3 + round }, () => Math.floor(Math.random() * icons.length)); say(`👀 ${round + 1}번째 신호예요. 눈으로 봐요`);
+      ready = shown = false; at = 0; seq = Array.from({ length: 3 + round }, () => Math.floor(Math.random() * icons.length)); say(`👀 ${round + 1}번째 신호예요. 눈으로 봐요`);
       seq.forEach((x, i) => { later(() => btns[x].classList.add('lit'), 700 + i * 750); later(() => btns[x].classList.remove('lit'), 1200 + i * 750); });
-      later(() => { ready = true; say('👆 이제 똑같이 눌러요'); }, 800 + seq.length * 750);
+      later(() => { ready = shown = true; say('👆 이제 똑같이 눌러요'); }, 800 + seq.length * 750);
     };
     el.addEventListener('click', (e) => {
-      const b = e.target.closest('.sig'); if (!b || !ready) return;
+      const b = e.target.closest('.sig'); if (!b) return;
+      if (!ready) { if (at < seq.length && !shown) say('아직이에요. 끝까지 보고 눌러요'); return; }
       b.classList.add('lit'); later(() => b.classList.remove('lit'), 200);
       const ok = seq[at] === Number(b.dataset.i); at += 1;
       if (ok && at < seq.length) return;
