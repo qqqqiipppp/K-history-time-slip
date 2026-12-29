@@ -2,7 +2,7 @@
 import * as G from './engine.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
-import { photoAt } from './content/photos.js';
+import { photosAt } from './content/photos.js';
 import { GAMES } from './minigames.js';
 import { art } from './skin.js';
 import { saveBook } from './share.js';
@@ -61,11 +61,9 @@ const chips = (fx) => {
   const list = Object.entries(fx ?? {}).filter(([, v]) => v);
   return list.length ? `<div class="chips">${list.map(([k, v]) => `<span class="chip ${v > 0 ? 'up' : 'down'}">${NAMES[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}</div>` : '';
 };
-const photo = (id) => { // 유물·유적 사진과 출처
-  const p = photoAt(id);
-  return p ? `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
-    <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>` : '';
-};
+const photo = (id, all) => photosAt(id).slice(0, all ? 9 : 1).map((p) => // 유물·유적 사진과 출처. 도감에서는 모두, 다른 곳에서는 한 장만
+  `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
+    <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>`).join('');
 const picture = (scene) => `<div class="art">${art(scene, s?.life?.era ?? 'paleo')}</div>`;
 function side(scene, slim) { // slim: 고르는 장면에서는 그림과 상태를 얇게 보여 줘요 (좁은 화면만)
   const { life } = s;
@@ -387,7 +385,7 @@ const DIALOGS = {
       const list = TOPICS.filter((t) => t.era === id); const n = list.filter((t) => codex[t.id]).length; const full = G.codexDone(codex, id);
       return `<h3>${ERAS[id].name} ${n}/${list.length}${full ? ` · 칭호 ‘${ERAS[id].name} 이야기꾼’` : ''}</h3>
         ${full ? '<p>모두 채웠어요! 금빛 테두리와 칭호를 얻었어요.</p>' : ''}
-        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>`;
+        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>`;
     }).join('')];
   },
   books: () => ['지난 생', s && [...s.soul.archive, ...s.soul.books].length ? [...s.soul.archive, ...s.soul.books].reverse().map((b) => `<details class="past"><summary><strong>${b.name}</strong> ${bookHead(b)}</summary>${bookHtml(b)}</details>`).join('') : '<p>아직 끝난 생이 없어요. 첫 번째 생을 마치면 여기에 남아요.</p>'],
