@@ -1,0 +1,19 @@
+/* 교사용 화면(teacher.html)에서만 써요. */
+.top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--on-page); }
+.teacher { display: grid; gap: 20px; }
+.teacher label { font-weight: 700; }
+.teacher select { width: 100%; min-height: 52px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font: inherit; color: inherit; }
+.qr { display: block; width: 100%; max-width: 260px; margin: 0 auto; padding: 0; border: 2px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+.qr svg, .big svg { display: block; width: 100%; height: auto; }
+.url { font-size: 1rem; text-align: center; word-break: break-all; }
+.answers h2 { margin-top: 8px; }
+.answers article { display: grid; gap: 10px; padding: 16px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.answers article section { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.answers ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.answers .option { min-height: 0; padding: 6px 12px; font-size: 1rem; }
+.big { width: min(100%, calc(100dvh - 220px)); margin: 0 auto; }
+@media (min-width: 860px) {
+  .teacher { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
+  .teacher .tools { position: sticky; top: 64px; padding: 20px; }
+}
+dialog::backdrop { background: var(--page); } /* 큰 QR을 비출 때 뒤의 정답이 보이지 않게 가려요 */

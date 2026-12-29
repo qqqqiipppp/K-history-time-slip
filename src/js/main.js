@@ -88,28 +88,34 @@ const works = (x) => G.worksOf(s, x).map((w) => `<aside class="work"><h3>${w.ico
 
 // ── 화면 ──
 const ORDER = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱'];
+const linked = ERA_ORDER.find((id) => id === new URLSearchParams(location.search).get('era')); // 교사용 화면의 시대 링크로 들어왔을 때
 const ready = (mode) => { const x = s && (s.mode === mode ? s : s.parked); return x && !['prologue', 'pick'].includes(x.screen) ? x : null; };
 function title() {
   const story = ready('story'); const free = ready('free');
+  const here = linked && free?.life?.era === linked;
   const at = (x) => (x.life ? `${ERAS[x.life.era].name}, ${x.life.name}` : '영혼 이야기');
   show(`<div class="art">${art('title', 'paleo')}</div><div class="panel">
     <h1>70만 년째 환생 중이지만 매번 새롭습니다</h1>
     <p>구석기부터 다시 태어나며 역사 속 보통 사람의 삶을 살아요. 전생에서 한 일이 다음 생의 새 선택지를 열어요.</p>
     <div class="cards">
+      ${linked ? `<div class="card best"><button type="button" class="pick" data-linked><span class="label">${ERAS[linked].name} ${here ? '이어서 하기' : '바로 살아 보기'}</span><span class="meta">${here ? at(free) : ERAS[linked].when}</span></button></div>` : ''}
       <div class="card"><button type="button" class="pick" data-id="story"><span class="label">스토리 모드${story ? ' 이어서 하기' : ''}</span><span class="meta">${story ? at(story) : `구석기부터 ${ERAS[ERA_ORDER.at(-1)].name}까지 차례로 환생해요. 기억이 쌓여요.`}</span></button></div>
       <div class="card"><button type="button" class="pick" data-id="free"><span class="label">자유 모드${free ? ' 이어서 하기' : ''}</span><span class="meta">${free ? at(free) : '원하는 시대를 골라 한 생만 살아요. 나이도 고를 수 있어요.'}</span></button></div>
     </div>
     <p class="soft">하던 이야기는 이 기기에만 저장돼요. 언제든 멈췄다가 이어서 할 수 있어요.</p></div>`, { era: 'soul' });
   on('[data-id]', (id) => { atTitle = false; s ??= G.newGame(); act(() => G.switchMode(s, id)); });
+  on('[data-linked]', () => { if (here) { atTitle = false; act(() => G.switchMode(s, 'free')); } else pick(linked); });
 }
-function pick() { // 자유 모드: 시대, 성별, 나이를 골라요
-  let [era, gender, age] = [null, 'f', 10];
+function pick(chosen = null) { // 자유 모드: 시대, 성별, 나이를 골라요
+  let [era, gender, age] = [chosen, 'f', 10];
+  const lost = chosen && ready('free')?.life; // 태어나기 전까지는 하던 생을 그대로 둬요
   const seg = (name, list) => `<div class="speed" role="group">${list.map(([v, l]) => `<button type="button" data-${name}="${v}">${l}</button>`).join('')}</div>`;
   show(`<div class="panel"><h2>어느 시대에 태어날까요?</h2>
     <div class="eras">${ERA_ORDER.map((id) => `<button type="button" class="option" data-era-id="${id}"><strong>${ERAS[id].name}</strong><br><span class="soft">${ERAS[id].when}</span></button>`).join('')}</div>
     <h3>성별</h3>${seg('gender', [['f', '여자'], ['m', '남자']])}
     <h3>시작하는 나이</h3>${seg('age', [[10, '10대'], [20, '20대'], [30, '30대']])}
     <p class="soft">나이가 많을수록 이야기가 짧아요. 그 전에 있었던 일은 줄거리로 보여 줘요. 어떤 집에서 어떤 재능을 타고날지는 태어나 봐야 알아요.</p>
+    ${lost ? `<p class="gain">새로 태어나면 자유 모드에서 하던 ‘${ERAS[lost.era].name}’ 이야기는 지워져요.</p>` : ''}
     <div class="row"><button class="btn" data-go disabled>태어나기</button><button class="btn quiet" data-back>첫 화면으로</button></div></div>`, { era: 'soul' });
   const go = app.querySelector('[data-go]');
   const mark = () => {
@@ -119,7 +125,7 @@ function pick() { // 자유 모드: 시대, 성별, 나이를 골라요
     go.disabled = !era;
   };
   app.querySelectorAll('[data-era-id], [data-gender], [data-age]').forEach((b) => b.addEventListener('click', () => { era = b.dataset.eraId ?? era; gender = b.dataset.gender ?? gender; age = Number(b.dataset.age ?? age); mark(); }));
-  go.addEventListener('click', () => act(() => G.beginFree(s, era, gender, age)));
+  go.addEventListener('click', () => { atTitle = false; s ??= G.newGame(); act(() => { G.switchMode(s, 'free'); G.beginFree(s, era, gender, age); }); });
   app.querySelector('[data-back]').addEventListener('click', () => { atTitle = true; render(); });
   mark();
 }

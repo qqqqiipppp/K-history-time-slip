@@ -9,6 +9,7 @@
 직업은 어릴 때의 선택, 재능, 태어난 집, 전생의 버릇을 더해 셋을 권해요.
 
 - 게임 주소: https://qqqqiipppp.github.io/K-history-time-slip/
+- 교사용 화면: 게임 주소 뒤에 `teacher.html`을 붙여요. 퀴즈 정답과 시대별 QR이 있어요. 비밀번호가 없으니 학생에게는 게임 주소만 알려 주세요.
 - 서버와 회원 가입이 없어요. 진행과 한 줄 쓰기는 쓰는 기기의 브라우저에만 저장돼요.
 
 ## 내 컴퓨터에서 실행하기
@@ -40,5 +41,6 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 기억 카드, 재능 | `src/js/content/index.js` |
 | 확률, 처음 상태값, 직업 점수 | `src/js/rules.js` |
 | 미니게임 | `src/js/minigames.js` |
+| 교사용 화면 | `src/js/teacher.js`, `src/css/teacher.css` (QR 만들기: `src/js/vendor/qrcode.js`, MIT 라이선스) |
 
 장면, 문구, 미니게임을 고치기 전에 `docs/making-guide.md`의 만드는 기준을 먼저 읽어 주세요. 역사 근거와 아직 확인하지 못한 점은 `docs/history-notes.md`에 있어요.
