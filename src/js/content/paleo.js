@@ -122,7 +122,7 @@ export const paleo = {
         { id: 'watch', lean: { mind: 2, field: 1 }, label: '새들이 먹는지 지켜봐요', result: { text: '한참을 엎드려 지켜봤어요. 새들이 쪼아 먹는 것을 보고 어른에게도 물어봤어요. 먹어도 되는 열매예요! 다리는 저렸지만요.', fx: { food: 1, skill: 1, morale: -2 }, log: '새들을 지켜보고 먹어도 되는 열매를 알아냈어요.' } },
         { id: 'call', lean: { care: 2, lead: 1 }, label: '친구부터 말리고 어른을 불러요', result: { text: '친구의 손을 꼭 잡고 어른을 불렀어요. “잘했다. 배앓이로 고생할 뻔했구나.” 친구는 입을 삐죽였어요.', fx: { trust: 5, morale: -3 }, log: '친구를 말리고 어른에게 열매를 물어봤어요.' } },
         { id: 'climb', lean: { guard: 2, road: 1 }, label: '더 위쪽에 아는 열매가 있나 올라가요', check: { base: 0.45, talent: 'body' },
-          good: { text: '비탈을 기어올라 늘 먹던 열매를 찾았어요! 옷은 찢어졌지만 바구니는 찼어요.', fx: { food: 3, health: -2 }, log: '비탈을 올라 아는 열매를 따 왔어요.' },
+          good: { text: '비탈을 기어올라 늘 먹던 열매를 찾았어요! 옷은 찢어졌지만 가죽 자루는 찼어요.', fx: { food: 3, health: -2 }, log: '비탈을 올라 아는 열매를 따 왔어요.' },
           mid: { text: '미끄러지며 겨우 한 줌을 땄어요. 친구가 아래에서 등을 받쳐 주었어요.', fx: { food: 1, health: -4 }, log: '비탈에서 미끄러지며 열매를 땄어요.' },
           bad: { text: '발을 헛디뎌 데굴데굴 굴렀어요. 친구가 업고 내려왔어요.', fx: { health: -8, trust: 2 }, log: '비탈에서 굴러 친구에게 업혀 내려왔어요.' } },
       ],
@@ -201,7 +201,7 @@ export const paleo = {
           bad: { text: '숨긴 고기가 모두 앞에서 드러났어요. 고기는 다시 나누었고, 한동안 아무도 먼저 말을 걸지 않았어요.', fx: { food: -2, trust: -16, morale: -4 }, memory: 'broken', log: '숨긴 고기가 드러나 무리의 믿음을 잃었어요.' },
         },
         {
-          id: 'dry', label: '말려서 겨울 식량으로 모아 둬요', check: { base: 0.45, talent: 'hand', skill: true, tool: true }, road: '당장은 배고팠겠지만, 겨울 창고가 든든했을 거예요.',
+          id: 'dry', label: '말려서 겨울 식량으로 모아 둬요', check: { base: 0.45, talent: 'hand', skill: true, tool: true }, road: '당장은 배고팠겠지만, 겨울 먹을거리가 든든했을 거예요.',
           good: { text: '얇게 저며 연기에 말렸어요. “지금 다 먹고 싶다…” 하는 소리도 들렸지만, 든든한 겨울 식량이 생겼어요.', fx: { food: 3, trust: 4, morale: -3 }, memory: 'share', memoryScene: '{이름|이/가} 온 무리의 겨울을 위해 밤새 고기를 말리던 날', log: '사슴 고기를 말려 무리의 겨울 식량을 마련했어요.' },
           mid: { text: '반은 잘 말랐고 반은 상했어요. 친구네에는 얼마 주지 못했어요.', fx: { food: 1, morale: -4 }, log: '사슴 고기를 말렸지만 반은 상하고 말았어요.' },
           bad: { text: '밤새 비가 내려 고기가 다 젖었어요. 배고픈 사람들이 한숨을 쉬었어요.', fx: { food: -2, trust: -4, morale: -5 }, log: '말리던 고기가 비에 젖어 상했어요.' },
@@ -310,7 +310,7 @@ export const paleo = {
       why: '아는 것을 나누면 믿음이 쌓이고, 숨기면 내 몫이 커져요.',
       choices: [
         { id: 'tell', label: '온 무리에게 알려요', result: { text: '모두 달려가 한나절 만에 다 땄어요. 내 몫은 줄었지만 저녁 불가가 떠들썩했어요.', fx: { food: 2, trust: 7, morale: 2 }, log: '아무도 모르던 열매밭을 온 무리에게 알려 주었어요.' } },
-        { id: 'secret', label: '우리 식구만 조금씩 따요', check: { base: 0.45, talent: 'eye' }, good: { text: '겨우내 말린 열매가 떨어지지 않았어요. 어디서 났냐는 말에는 얼버무렸어요.', fx: { food: 5, morale: -4 }, log: '혼자 아는 열매밭에서 겨울 먹을거리를 모았어요.' }, mid: { text: '새들이 먼저 다녀가 반은 비어 있었어요.', fx: { food: 2 }, log: '숨겨 둔 열매밭에서 조금 땄어요.' }, bad: { text: '바구니를 든 모습을 아기 엄마에게 들켰어요. “우리한테도 말해 주지.”', fx: { food: 2, trust: -8 }, log: '열매밭을 숨긴 것을 들켰어요.' } },
+        { id: 'secret', label: '우리 식구만 조금씩 따요', check: { base: 0.45, talent: 'eye' }, good: { text: '겨우내 말린 열매가 떨어지지 않았어요. 어디서 났냐는 말에는 얼버무렸어요.', fx: { food: 5, morale: -4 }, log: '혼자 아는 열매밭에서 겨울 먹을거리를 모았어요.' }, mid: { text: '새들이 먼저 다녀가 반은 비어 있었어요.', fx: { food: 2 }, log: '숨겨 둔 열매밭에서 조금 땄어요.' }, bad: { text: '자루를 든 모습을 아기 엄마에게 들켰어요. “우리한테도 말해 주지.”', fx: { food: 2, trust: -8 }, log: '열매밭을 숨긴 것을 들켰어요.' } },
         { id: 'leave', label: '반은 남겨 두고 와요', result: { text: '낯선 무리가 먹을 만큼은 남겨 두었어요. 며칠 뒤, 그 자리에 예쁜 돌 하나가 놓여 있었어요.', fx: { food: 2, morale: 5 }, flags: { friend: true }, log: '낯선 무리를 위해 열매를 반 남겨 두었어요.' } },
       ],
     },
@@ -360,7 +360,7 @@ export const paleo = {
       why: '건강이 낮을수록 병으로 목숨을 잃기 쉬워요.',
       choices: [
         { id: 'rest', label: '일을 쉬고 몸을 돌봐요', result: { text: '따뜻한 물을 마시고 불가에서 며칠을 잤어요. 다들 바쁜데 누워 있자니 마음이 무거웠어요.', fx: { health: 12, food: -2, trust: -3 }, log: '기침이 나자 일을 쉬고 몸을 돌봤어요.' } },
-        { id: 'work', label: '참고 함께 나가요', result: { text: '기침을 삼키며 열매와 뿌리를 캤어요. 바구니는 찼지만 돌아오는 길에 다리가 풀렸어요.', fx: { food: 3, trust: 3, health: -12 }, log: '기침을 참으며 겨울 먹을거리를 모았어요.' } },
+        { id: 'work', label: '참고 함께 나가요', result: { text: '기침을 삼키며 열매와 뿌리를 캤어요. 자루는 찼지만 돌아오는 길에 다리가 풀렸어요.', fx: { food: 3, trust: 3, health: -12 }, log: '기침을 참으며 겨울 먹을거리를 모았어요.' } },
         {
           id: 'lean', label: '친구에게 도와 달라고 해요', check: { base: 0.42, trust: true, bonus: [{ when: (l) => l.flags.fever === 'nurse', v: 0.2, text: '친구가 밤새 돌봐 준 일을 기억해요.' }, { when: (l) => l.flags.deer === 'hide', v: -0.15, text: '친구가 지난 약속을 잊지 않았어요.' }] },
           good: { text: '친구가 두 사람 몫을 짊어지고 나갔어요. “너는 누워 있어.” 푹 자고 나니 숨쉬기가 편해졌어요.', fx: { health: 12, morale: 4 }, log: '친구가 두 사람 몫을 해 준 덕분에 푹 쉬었어요.' },
@@ -386,7 +386,7 @@ export const paleo = {
         },
         {
           id: 'chase', label: '사슴 떼를 따라가요', check: { base: 0.42, path: 'hunt', talent: 'body', health: true }, road: '숨이 턱까지 차도록 달렸을 거예요. 고기 냄새와 함께 돌아왔을지도 몰라요.',
-          good: { text: '예전 같지 않은 다리로도 길목을 정확히 짚었어요. 젊은 사냥꾼들이 엄지를 세웠어요.', fx: { food: 6, morale: 4 }, log: '사슴 떼의 길목을 짚어 큰 사냥을 이끌었어요.' },
+          good: { text: '예전 같지 않은 다리로도 길목을 정확히 짚었어요. 젊은 사냥꾼들이 입을 딱 벌렸어요.', fx: { food: 6, morale: 4 }, log: '사슴 떼의 길목을 짚어 큰 사냥을 이끌었어요.' },
           mid: { text: '한 마리를 잡았지만 무릎이 시큰거려요. 아이는 혼자 돌을 두드리다 잠들어 있었어요.', fx: { food: 3, health: -6 }, log: '무릎이 아프도록 달려 사슴을 잡았어요.' },
           bad: { text: '비탈에서 굴러 크게 다쳤어요. 아이가 울면서 약풀을 가져왔어요.', fx: { health: -12 }, log: '사슴을 쫓다 비탈에서 굴러 다쳤어요.' },
         },
@@ -421,7 +421,7 @@ export const paleo = {
         {
           id: 'rest', label: '볕 드는 곳에서 쉬었다 뒤따라가요',
           result: (l) => (l.flags.taught
-            ? { text: '아이가 옆에 털썩 앉았어요. “저도 쉬었다 갈래요.” 둘은 돌을 떼며 저녁까지 이야기했어요.', fx: { health: 4, morale: 8, food: -1 }, log: '아이와 볕을 쬐며 쉬었다 무리를 따라갔어요.' }
+            ? { text: '어느새 다 자란 아이가 옆에 털썩 앉았어요. “저도 쉬었다 갈래요.” 둘은 돌을 떼며 저녁까지 이야기했어요.', fx: { health: 4, morale: 8, food: -1 }, log: '아이와 볕을 쬐며 쉬었다 무리를 따라갔어요.' }
             : { text: '혼자 볕을 쬐며 강을 보았어요. 조용하고, 조금 쓸쓸했어요. 해 지기 전에 무리를 따라잡았어요.', fx: { health: 5, morale: -3 }, log: '홀로 강을 바라보다 무리를 따라갔어요.' }),
         },
       ],

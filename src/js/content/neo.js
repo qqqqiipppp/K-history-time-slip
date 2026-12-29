@@ -25,7 +25,7 @@ export const neo = {
         const n = [l.flags.fed, l.flags.gave || l.flags.kept, l.flags.stored].filter(Boolean).length;
         return n >= 2 && !is(l, 'visitor', 'refuse') ? 2 : n ? 1 : 0;
       },
-      ends: ['창고는 자주 비었어요. 그래도 빈 그릇을 함께 들여다보며 버텼어요.', '넉넉하지는 않아도, 굶는 날은 줄어들었어요.', '힘든 해에도 마을 화덕에서는 함께 끓인 죽 냄새가 났어요. 목표를 이루었어요.'],
+      ends: ['곡식 토기는 자주 비었어요. 그래도 빈 그릇을 함께 들여다보며 버텼어요.', '넉넉하지는 않아도, 굶는 날은 줄어들었어요.', '힘든 해에도 마을 화덕에서는 함께 끓인 죽 냄새가 났어요. 목표를 이루었어요.'],
     },
     best: {
       name: '손꼽히는 솜씨 갖기', desc: '기술을 높이 쌓으면 이루어져요.',
@@ -44,12 +44,12 @@ export const neo = {
   },
   either: [['land', 'blaze']], // 한 생에 둘 중 하나는 일어나지 않아요
   jobs: {
-    pot: { name: '토기 빚는 사람', desc: '흙과 불을 다뤄 온 마을의 그릇을 만들어요.', lean: { craft: 1 }, talent: 'hand', home: ['pot'], fx: { skill: 2, food: -1 }, text: '흙을 길게 말아 쌓아 올렸어요. 첫 토기는 옆으로 픽 쓰러졌지만, 토기 빚는 할아버지는 말없이 흙을 더 건네주었어요.', log: '할아버지에게 토기 빚는 법을 배웠어요.' },
+    pot: { name: '토기 빚는 사람', desc: '흙과 불을 다뤄 온 마을의 그릇을 만들어요.', lean: { craft: 1 }, talent: 'hand', home: ['pot'], fx: { skill: 2, food: -1 }, text: '흙을 길게 말아 쌓아 올렸어요. 첫 그릇은 옆으로 픽 쓰러졌지만, 토기를 잘 빚는 할아버지는 말없이 흙을 더 건네주었어요.', log: '할아버지에게 토기 빚는 법을 배웠어요.' },
     farm: { name: '밭을 가꾸는 사람', desc: '조와 기장을 길러 마을의 가을을 채워요.', lean: { field: 1 }, talent: 'body', home: ['farm'], fx: { food: 2, skill: 1, health: -3 }, text: '돌괭이로 땅을 파고 조와 기장 씨를 뿌렸어요. 싹인 줄 알고 잡초를 정성껏 키우기도 했지 뭐예요.', log: '조와 기장 기르는 법을 배웠어요.' },
     net: { name: '고기 잡는 사람', desc: '그물과 물때를 알아 강에서 먹을 것을 건져요.', lean: { road: 0.5, mind: 1 }, talent: 'eye', home: ['net'], fx: { food: 2, skill: 1, health: -3 }, text: '가락바퀴로 실을 뽑아 그물을 엮고, 돌 그물추를 달았어요. 찬 물에 오래 서 있어 몸이 떨렸어요.', log: '그물을 엮어 물고기 잡는 법을 배웠어요.' },
     cloth: { name: '옷 짓는 사람', desc: '실을 뽑고 뼈바늘을 놀려 마을을 따뜻하게 해요.', lean: { craft: 0.6, care: 0.6 }, talent: 'hand', fx: { skill: 2, trust: 2, morale: -2 }, text: '가락바퀴를 돌려 실을 뽑고 뼈바늘로 한 땀씩 이었어요. 손끝은 따가웠지만, 내가 지은 옷을 입은 아이가 뛰어갔어요.', log: '실을 뽑아 옷 짓는 법을 배웠어요.' },
     boat: { name: '배 타는 사람', desc: '통나무배로 강을 오르내리며 먼 마을과 물건을 바꿔요.', lean: { road: 1, lead: 0.7 }, talent: 'talk', home: ['net'], fx: { morale: 5, skill: 1, food: -1, health: -2 }, text: '통나무 속을 파낸 배에 처음 올랐어요. 강은 생각보다 넓고, 가는 마을마다 냄새가 달랐어요.', log: '통나무배를 저어 먼 마을을 다니기 시작했어요.' },
-    heal: { name: '아픈 이를 돌보는 사람', desc: '풀과 불을 써서 다치고 아픈 이웃을 살펴요.', lean: { care: 1 }, talent: 'talk', stat: 'trust', fx: { trust: 5, skill: 1, food: -1 }, text: '어느 풀을 달여야 배가 편한지, 언제 가만히 손만 잡아야 하는지 배웠어요. 밤중에 문 두드리는 소리가 잦아졌어요.', log: '아픈 이웃을 돌보는 법을 배웠어요.' },
+    heal: { name: '아픈 이를 돌보는 사람', desc: '풀과 불을 써서 다치고 아픈 이웃을 살펴요.', lean: { care: 1 }, talent: 'talk', stat: 'trust', fx: { trust: 5, skill: 1, food: -1 }, text: '어느 풀을 달여야 배가 편한지, 언제 가만히 손만 잡아야 하는지 배웠어요. 밤중에 나를 부르는 소리가 잦아졌어요.', log: '아픈 이웃을 돌보는 법을 배웠어요.' },
   },
   voice: (l) => {
     if (l.flags.taught) return '이웃집 젊은이: “곡식을 고르게 나누는 법, 곁에서 하나하나 가르쳐 주셨어요. 이제 제가 할게요.”';
@@ -235,7 +235,7 @@ export const neo = {
           id: 'share', memory: 'share', label: '윗마을과 식량을 나누자고 해요', note: '봄에 윗마을 일을 돕기로 약속해요', check: { base: 0.5, trust: true, talent: 'talk' },
           good: { text: '남은 곡식을 먼저 들고 윗마을로 갔어요. 윗마을 어른이 한참 보더니 말린 물고기를 꺼냈어요. “먼저 내미는 손은 처음 보오.” 두 마을은 서로 다른 것을 채워 주며 겨울을 넘겼어요.', fx: { food: 3, trust: 8, morale: 7, health: -3 }, flags: { pact: true, fed: true }, log: '윗마을과 식량을 나누어 두 마을이 함께 흉년을 넘겼어요.' },
           mid: { text: '우리 곡식을 내놓자 윗마을도 조금 내주었어요. “봄에 일손을 보내 주면 더 믿겠소.”', fx: { food: 2, trust: 4, health: -5 }, flags: { pact: true, fed: true }, log: '윗마을과 조금씩 식량을 나누며 봄 일손을 약속했어요.' },
-          bad: { text: '먼저 곡식을 내놓았지만, 윗마을은 문을 닫았어요. “당신을 어떻게 믿소?” 아직 쌓은 믿음이 모자랐어요.', fx: { food: -2, morale: -7 }, log: '윗마을에 식량을 나누자고 했지만 믿음을 얻지 못했어요.', next: 'famine2' },
+          bad: { text: '먼저 곡식을 내놓았지만, 윗마을 사람들은 고개를 저었어요. “당신을 어떻게 믿소?” 아직 쌓은 믿음이 모자랐어요.', fx: { food: -2, morale: -7 }, log: '윗마을에 식량을 나누자고 했지만 믿음을 얻지 못했어요.', next: 'famine2' },
         },
         {
           id: 'honest', memory: 'broken', label: '윗마을에 모든 사정을 털어놓아요', note: '봄에 윗마을 일을 돕기로 약속해요', check: { base: 0.55, trust: true },
@@ -252,21 +252,21 @@ export const neo = {
         {
           id: 'weak', memory: 'care', label: '약한 사람부터 먹이자고 해요', note: '내 몫은 맨 나중이에요', check: { base: 0.5, trust: true, talent: 'talk' },
           good: { text: '아이와 노인, 아픈 사람부터 그릇을 채웠어요. 누가 먼저랄 것 없이 남은 곡식을 꺼내 왔어요. 그 겨울, 마을에서는 아무도 떠나지 않았어요.', fx: { trust: 9, morale: 6, food: 1, health: -7 }, flags: { fed: true }, log: '약한 사람부터 먹이며 온 마을이 흉년을 넘겼어요.' },
-          mid: { text: '고개를 끄덕이는 집도, 문을 닫는 집도 있었어요. 모인 만큼 끓여 어린아이부터 먹였어요.', fx: { trust: 4, food: -1, health: -7 }, flags: { fed: true }, log: '모인 곡식으로 어린아이부터 먹이며 겨울을 났어요.' },
+          mid: { text: '고개를 끄덕이는 집도, 고개를 젓는 집도 있었어요. 모인 만큼 끓여 어린아이부터 먹였어요.', fx: { trust: 4, food: -1, health: -7 }, flags: { fed: true }, log: '모인 곡식으로 어린아이부터 먹이며 겨울을 났어요.' },
           bad: { text: '“우리 집도 약한 사람뿐이오.” 아무도 곡식을 내놓지 않았어요. 내 몫만 나눠 주고 돌아왔어요.', fx: { food: -2, health: -6, trust: 2 }, log: '약한 사람부터 먹이자고 했지만 뜻이 모이지 않았어요.', next: 'famine2' },
         },
       ],
     },
     famine2: {
       type: 'choice', scene: 'snow', age: 27, title: '빈 바구니를 들고',
-      text: '겨울은 아직 한 달이나 남았어요. 친구가 문 앞에서 기다리고 있었어요. “이제 어떻게 하지?”',
+      text: '겨울은 아직 한 달이나 남았어요. 친구가 움집 앞에서 기다리고 있었어요. “이제 어떻게 하지?”',
       why: '아직 먹을 것을 구할 방법이 남아 있어요.',
       choices: [
         {
           id: 'again', label: '친구와 함께 강으로 나가요', check: { base: 0.45, health: true, bonus: [{ when: (l) => l.flags.mate, v: 0.15, text: '친구와는 어려울 때 서로 도와 온 사이예요.' }] },
           good: { text: '친구가 얼음을 깨고 {이름|이/가} 그물을 당겼어요. 팔뚝만 한 물고기가 올라왔어요!', fx: { food: 5, trust: 4 }, flags: { fed: true }, log: '친구와 함께 언 강에서 물고기를 잡았어요.' },
           mid: { text: '작은 물고기 몇 마리뿐이었지만, 꼬마네까지 나눠 먹었어요.', fx: { food: 2, trust: 3, health: -4 }, log: '친구와 잡은 작은 물고기를 나눠 먹었어요.' },
-          bad: { text: '온종일 떨다가 빈손으로 돌아왔어요. 친구가 마지막 도토리묵을 반으로 갈라 주었어요.', fx: { health: -9 }, log: '빈손으로 돌아와 친구의 도토리를 나눠 먹었어요.' },
+          bad: { text: '온종일 떨다가 빈손으로 돌아왔어요. 친구가 마지막 도토리 가루로 죽을 끓여 반을 덜어 주었어요.', fx: { health: -9 }, log: '빈손으로 돌아와 친구의 도토리를 나눠 먹었어요.' },
         },
         { id: 'meet', label: '마을 사람들과 남은 것을 모아요', result: { text: '집집마다 남은 것을 화덕가에 모았어요. 적은 양이지만 함께 끓이니 모두 한 그릇씩 돌아갔어요.', fx: { trust: 6, food: -2, health: -4 }, flags: { fed: true }, log: '마을의 남은 식량을 모아 함께 버텼어요.' } },
         { id: 'rest', label: '움집에서 힘을 아껴요', result: { text: '화덕 곁에 모여 옛이야기를 들으며 겨울을 났어요. 많이 야위었지만 봄은 왔어요.', fx: { health: -5, morale: 5, food: -1 }, log: '움집에서 힘을 아끼며 겨울을 났어요.' } },
@@ -280,7 +280,7 @@ export const neo = {
         { id: 'keep', label: '약속대로 윗마을로 가요', result: (l) => (l.flags.mate
           ? { text: '윗마을 밭에 온종일 씨를 뿌렸어요. 돌아와 보니 친구가 우리 밭 반을 대신 심어 놓았어요. “약속 지키러 간 거 알아.” 그래도 나머지 반은 비에 놓쳤어요.', fx: { trust: 9, morale: 5, food: -3 }, flags: { kept: true }, log: '씨 뿌릴 날에도 윗마을과 한 약속을 지켰어요.' }
           : { text: '윗마을 밭에 온종일 씨를 뿌렸어요. 우리 밭은 비가 그친 뒤에야 심어 수확이 줄었어요. 윗마을 어른이 깊이 고개를 숙였어요.', fx: { trust: 9, food: -5 }, flags: { kept: true }, log: '우리 밭을 미루고 윗마을과 한 약속을 지켰어요.' }) },
-        { id: 'own', label: '우리 밭부터 씨를 뿌려요', result: { text: '비가 오기 전에 씨를 다 뿌렸어요. 가을 수확은 넉넉했어요. 하지만 윗마을에서는 그 뒤로 연기 신호에 답하지 않아요.', fx: { food: 5, trust: -12, morale: -5 }, flags: { broke: true }, memory: 'broken', memoryScene: '{이름|이/가} 윗마을과 한 약속을 지키지 못한 봄날', log: '우리 밭을 돌보느라 윗마을과 한 약속을 어겼어요.' } },
+        { id: 'own', label: '우리 밭부터 씨를 뿌려요', result: { text: '비가 오기 전에 씨를 다 뿌렸어요. 가을 수확은 넉넉했어요. 하지만 그 뒤로 윗마을 사람들은 강가에서 마주쳐도 고개를 돌려요.', fx: { food: 5, trust: -12, morale: -5 }, flags: { broke: true }, memory: 'broken', memoryScene: '{이름|이/가} 윗마을과 한 약속을 지키지 못한 봄날', log: '우리 밭을 돌보느라 윗마을과 한 약속을 어겼어요.' } },
         {
           id: 'split', label: '친구에게 반을 맡기고 둘 다 해요', check: { base: 0.4, trust: true, talent: 'talk', bonus: [{ when: (l) => l.flags.mate, v: 0.15, text: '친구와는 어려울 때 서로 도와 온 사이예요.' }] },
           good: { text: '아침에는 윗마을, 저녁에는 우리 밭! 친구와 달빛 아래에서 마지막 씨를 뿌리고 벌렁 누웠어요.', fx: { trust: 9, food: 2, health: -4 }, flags: { kept: true }, log: '친구와 힘을 합쳐 약속도 밭도 지켰어요.' },
@@ -391,7 +391,7 @@ export const neo = {
       ],
     },
     'work.pot': {
-      type: 'choice', scene: 'kiln', age: 31, title: '비 오는 날의 가마',
+      type: 'choice', scene: 'kiln', age: 31, title: '토기 굽는 날의 먹구름',
       text: '온 마을의 겨울 토기를 한꺼번에 굽는 날이에요. 불을 막 붙였는데 먹구름이 몰려와요!',
       why: '이 시대의 토기는 지붕 없는 곳에서 장작을 쌓아 구운 것으로 보여요.',
       choices: [
@@ -456,7 +456,7 @@ export const neo = {
       why: '건강이 낮을수록 병으로 목숨을 잃기 쉬워요.',
       choices: [
         { id: 'rest', label: '화덕 곁에서 푹 쉬어요', result: { text: '따뜻한 죽을 먹고 며칠을 내리 잤어요. 숨은 편해졌지만 곡식 토기가 눈에 띄게 줄었어요.', fx: { health: 12, food: -3 }, log: '겨울 기침이 들자 화덕 곁에서 몸을 돌봤어요.' } },
-        { id: 'work', label: '참고 겨울 준비를 해요', result: { text: '콜록거리며 물고기를 말리고 땔감을 날랐어요. 겨울 준비는 끝났지만 온몸이 물먹은 솜 같아요.', fx: { food: 3, trust: 2, health: -12 }, log: '기침을 참으며 겨울 준비를 마쳤어요.' } },
+        { id: 'work', label: '참고 겨울 준비를 해요', result: { text: '콜록거리며 물고기를 말리고 땔감을 날랐어요. 겨울 준비는 끝났지만 온몸이 젖은 가죽처럼 무거웠어요.', fx: { food: 3, trust: 2, health: -12 }, log: '기침을 참으며 겨울 준비를 마쳤어요.' } },
         {
           id: 'lean', label: '친구에게 일을 부탁해요', check: { base: 0.42, trust: true, bonus: [{ when: (l) => l.flags.mate, v: 0.15, text: '친구와는 어려울 때 서로 도와 온 사이예요.' }, { when: (l) => is(l, 'land', 'refuse'), v: -0.1, text: '친구가 움집 자리를 거절당한 일을 기억해요.' }] },
           good: { text: '친구네 식구가 땔감까지 날라 주었어요. “아프면 말을 해야지!” 핀잔에 웃다가 기침이 나왔어요.', fx: { health: 12, morale: 4, food: -1 }, log: '친구네 도움으로 겨울 기침을 이겨 냈어요.' },
@@ -503,7 +503,7 @@ export const neo = {
           bad: { text: '밭을 어떻게 나눌지를 두고 말이 길어졌어요. 결국 다음 세대에 맡기기로 했어요.', fx: { trust: -3, morale: -5 }, log: '두 마을을 합치려 했지만 뜻을 모으지 못했어요.' },
         },
         { id: 'meet', label: '따로 살되 가을마다 모여요', result: (l) => ({ text: '해마다 도토리가 떨어질 때 강가에 모이기로 했어요. ' + (is(l, 'acorn', 'pair') ? '친구가 벌써 바구니를 챙기며 말했어요. “우리 여덟 살 때처럼 갈아 볼까?”' : '첫해에는 서먹했지만, 아이들은 하루 만에 친구가 되었어요.'), fx: { trust: 6, morale: 4, food: -1 }, log: '해마다 가을에 두 마을이 모이는 날을 만들었어요.' }) },
-        { id: 'apart', label: '우리 마을은 우리끼리 살아요', result: { text: '윗마을 어른은 고개를 끄덕이고 돌아갔어요. 익숙한 하루가 이어졌어요. 창고는 든든하고, 강 건너는 조용해요.', fx: { food: 3, trust: -3 }, log: '윗마을의 제안을 거절하고 우리 마을을 지켰어요.' } },
+        { id: 'apart', label: '우리 마을은 우리끼리 살아요', result: { text: '윗마을 어른은 고개를 끄덕이고 돌아갔어요. 익숙한 하루가 이어졌어요. 토기는 그득하고, 강 건너는 조용해요.', fx: { food: 3, trust: -3 }, log: '윗마을의 제안을 거절하고 우리 마을을 지켰어요.' } },
       ],
     },
     write2: { type: 'write', scene: 'night', age: 55, title: '남기고 싶은 말', text: '화덕 불이 낮게 타올라요. 다음에 태어날 나에게, 또는 남은 사람들에게 하고 싶은 말을 적어 볼까요?' },
