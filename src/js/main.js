@@ -157,12 +157,12 @@ function prologue() {
 function birth() {
   const { life } = s; const era = G.eraOf(s); const role = era.roles[life.role]; const talent = TALENTS[life.talent];
   show(`${picture(era.home)}<div class="panel"><p class="when">${era.name} · ${era.when}</p>
-    <h2>${s.mode === 'free' ? '새로운 생' : `${ORDER[s.soul.books.length]} 번째 생`}</h2><p>${era.birth}</p>
+    <h2>${s.mode === 'free' ? '새로운 생' : `${ORDER[s.soul.books.length]} 번째 생`}</h2>${s.mode === 'story' && era.since ? `<p class="gain">${era.since}</p>` : ''}<p>${era.birth}</p>
     <label for="name"><strong>이름을 지어 주세요</strong></label>
     <input id="name" type="text" maxlength="8" autocomplete="off" placeholder="${life.name}">
     <p class="soft">여덟 글자까지 쓸 수 있어요. 비워 두면 이 시대에 어울리는 ‘${life.name}’${josa(life.name, '이/가')} 돼요.</p>
     <ul class="why"><li><strong>${era.roleTitle}:</strong> ${role.name}. ${role.desc}</li><li><strong>타고난 재능:</strong> ${talent.name}. ${talent.desc}</li></ul>
-    <p class="soft">${era.birthNote}</p>
+    <p class="soft"><b>${G.yearText(s)}에 태어나요.</b> ${era.birthNote}</p>
     ${life.gender ? '<div class="row"><button class="btn" data-id="go">계속하기</button></div>' : `<h3>어떤 아이로 태어날까요?</h3>
     <div class="row"><button class="btn" data-id="f">여자아이</button><button class="btn" data-id="m">남자아이</button></div>`}</div>`);
   on('[data-id]', (id) => { const name = app.querySelector('#name').value; act(() => { G.setName(s, name); if (id === 'go') G.afterBirth(s); else G.setGender(s, id); }); });

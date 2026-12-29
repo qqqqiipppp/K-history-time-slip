@@ -17,7 +17,8 @@ export const open = {
     bound: { name: '남의 집 노비 집', rank: 0, weight: 3, fx: { food: -1, skill: 1, health: 2 }, desc: '주인집 문간방에서 태어났어요. 어머니가 귓속말했어요. “세상은 늘 바뀌어 왔단다.”' },
   },
   birth: '뿌우우! 낯선 소리가 바다에서 들려요. 고래일까요? 아니에요. 연기를 뿜는 까만 배예요. 이 생은 처음부터 궁금한 것투성이네요.',
-  birthNote: '서양의 배들이 조선 바다에 자꾸 나타났어요. 어린 고종 대신 아버지 흥선 대원군이 나라를 이끌며 문을 굳게 닫았어요.',
+  birthNote: '서양의 배들이 조선 바다에 자꾸 나타나던 때예요. 여덟 살이 되면 고종이 어린 나이에 임금이 되고, 아버지 흥선 대원군이 나라를 이끌며 문을 굳게 닫아요.',
+  since: '정조 임금이 세상을 떠난 뒤 힘센 몇몇 집안이 나랏일을 쥐고 흔들었어요. 세금이 무거워 고향을 떠나는 백성이 많았고, 1811년 평안도에서는 홍경래와 백성들이 들고일어났어요.',
   lastAge: 50, earlyAge: 30,
   wishes: {
     see: { name: '새로운 것을 두 눈으로 보기', desc: '낯선 것 앞에서 달아나지 않으면 이루어져요.',
@@ -33,11 +34,11 @@ export const open = {
   jobs: {
     mat: { name: '화문석 엮는 장인', desc: '왕골로 꽃무늬 돗자리를 엮어요.', lean: { craft: 1 }, talent: 'hand', fx: { skill: 3, wealth: 2 }, text: '왕골 한 올에 꽃잎 반쪽. 서양 상인이 물었어요. “이걸 밟는다고요? 벽에 걸겠소!”', log: '왕골로 화문석을 엮는 장인이 되었어요.' },
     farm: { name: '인삼 키우는 농부', desc: '강 건너 개성의 밭에서 여섯 해를 기다려 인삼을 캐요.', lean: { field: 1 }, talent: 'eye', home: ['common'], fx: { food: 3, wealth: 2, morale: -1 }, text: '인삼은 여섯 해가 걸려요. 성질 급한 사람은 못 해요. 나는 다섯 해째에 한 번 울었어요.', log: '여섯 해를 기다려 인삼을 키웠어요.' },
-    porter: { name: '제물포 부두 일꾼', desc: '세계에서 온 짐을 어깨로 날라요.', lean: { guard: 0.8, field: 0.5 }, talent: 'body', home: ['bound'], fx: { health: 2, wealth: 2, food: 1 }, text: '짐마다 꼬부랑 글씨가 적혀 있어요. 냄새로 맞혀요. 이건 비누, 이건 커피, 이건… 동료 버선이네요.', log: '제물포 부두에서 짐을 나르는 일꾼이 되었어요.' },
-    talk: { name: '말을 옮기는 통변', desc: '외국 사람과 조선 사람 사이에서 말을 이어요.', lean: { mind: 1, road: 0.4 }, talent: 'talk', fx: { skill: 2, wealth: 2, trust: 1 }, text: '한성에 영어를 가르치는 동문학이 생겼대요. 나는 부두에서 배웠어요. 욕부터 배운 게 문제지만요.', log: '부두에서 외국말을 배워 통변이 되었어요.' },
+    porter: { name: '제물포 부두 일꾼', desc: '세계에서 온 짐을 어깨로 날라요.', need: (l) => l.gender === 'm', lean: { guard: 0.8, field: 0.5 }, talent: 'body', home: ['bound'], fx: { health: 2, wealth: 2, food: 1 }, text: '짐마다 꼬부랑 글씨가 적혀 있어요. 냄새로 맞혀요. 이건 비누, 이건 커피, 이건… 동료 버선이네요.', log: '제물포 부두에서 짐을 나르는 일꾼이 되었어요.' },
+    talk: { name: '말을 옮기는 통변', desc: '외국 사람과 조선 사람 사이에서 말을 이어요.', need: (l) => l.gender === 'm', lean: { mind: 1, road: 0.4 }, talent: 'talk', fx: { skill: 2, wealth: 2, trust: 1 }, text: '한성에 영어를 가르치는 동문학이 생겼대요. 나는 부두에서 배웠어요. 욕부터 배운 게 문제지만요.', log: '부두에서 외국말을 배워 통변이 되었어요.' },
     shot: { name: '우두 놓는 사람', desc: '천연두를 막는 우두를 아이들에게 놓아요.', lean: { care: 1, mind: 0.4 }, talent: 'eye', stat: 'trust', fx: { trust: 3, skill: 2 }, text: '지석영 선생에게 우두를 배웠어요. 아이들은 나만 보면 달아나요. 천연두도 나만 보면 달아나면 좋겠어요.', log: '아이들에게 우두 놓는 법을 배웠어요.' },
     trade: { name: '개항장의 장사꾼', desc: '쌀과 콩, 성냥과 옷감을 사고팔아요.', lean: { road: 1, lead: 0.3 }, talent: 'count', fx: { wealth: 5, trust: -1 }, text: '성냥, 석유, 서양 옷감이 들어오고 쌀과 콩이 나가요. 장부를 볼수록 이상해요. 나가는 게 전부 밥이에요.', log: '제물포에서 외국 물건을 사고파는 장사꾼이 되었어요.' },
-    photo: { name: '사진 찍는 사람', desc: '빛을 상자에 담아 얼굴을 남겨요.', lean: { craft: 0.6, mind: 0.6, road: 0.3 }, talent: 'eye', fx: { skill: 3, morale: 2, wealth: -1 }, text: '사진을 찍으면 혼이 빠진다는 소문이 있어요. 하루에 스무 번 거울을 보며 확인했어요. 혼은 잘 있어요.', log: '사진 찍는 법을 배웠어요.' },
+    photo: { name: '사진 찍는 사람', desc: '빛을 상자에 담아 얼굴을 남겨요.', need: (l) => l.gender === 'm', lean: { craft: 0.6, mind: 0.6, road: 0.3 }, talent: 'eye', fx: { skill: 3, morale: 2, wealth: -1 }, text: '사진을 찍으면 혼이 빠진다는 소문이 있어요. 하루에 스무 번 거울을 보며 확인했어요. 혼은 잘 있어요.', log: '사진 찍는 법을 배웠어요.' },
     hotel: { name: '여관과 찻집 주인', desc: '세계의 손님에게 밥과 잠자리를 내줘요.', lean: { lead: 1, care: 0.5 }, talent: 'talk', fx: { trust: 3, wealth: 2, food: 1 }, text: '서양 손님은 숟가락 옆에 칼을 놔 달래요. 밥상에서 칼을 휘두르다니! 첫날에는 문 뒤에 숨어서 봤어요.', log: '제물포에 손님을 재우는 여관을 열었어요.' },
   },
   voice: (l) => {
