@@ -7,7 +7,7 @@ const FLOWER = [ // 화문석 꽃무늬
 ];
 
 export const open = {
-  name: '개항기', when: '19세기 · 강화와 제물포', home: 'port', wealth: true,
+  name: '개항기', when: '19세기 · 강화와 제물포', zero: 1856, home: 'port', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
   names: ['갯벌', '노을', '도요', '새길', '포말', '봄눈', '산들', '이든'],
   roleTitle: '태어난 신분',
@@ -26,7 +26,7 @@ export const open = {
     equal: { name: '사람 위에 사람 없는 날 보기', desc: '눌린 이들의 편에 서면 이루어져요.',
       done: (l) => { const n = [l.flags.stood, l.flags.paper, l.flags.shared].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['그날이 왔다는 소식은 들었는데, 우리 골목까지는 아직이래요.', '이름 뒤에 붙은 말이 조금 바뀌었어요. 발음이 어색해서 좋아요.', '서로 “여보시오.” 하고 불렀어요. 누구에게나 똑같이요. 소망을 이루었어요.'] },
-    keep: { name: '소중한 것을 지키기', desc: '빼앗기고 버려지는 것을 지키면 이루어져요.',
+    keep: { name: '아끼는 것을 지키기', desc: '빼앗기고 버려지는 것을 지키면 이루어져요.',
       done: (l) => { const n = [l.flags.book, l.flags.kept, l.flags.friend].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['지키고 싶은 것이 너무 많아 손이 모자랐어요.', '하나는 끝까지 지켰어요. 그 하나가 꽤 컸어요.', '세상이 다 바뀌어도 품속의 것은 그대로예요. 소망을 이루었어요.'] },
   },

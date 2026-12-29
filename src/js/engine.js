@@ -1,6 +1,6 @@
 // 화면과 상관없는 게임 규칙이에요. 상태(state)는 그대로 저장할 수 있는 값만 담아요.
 import { RULES } from './rules.js';
-import { fill } from './text.js';
+import { fill, josa } from './text.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES, LEANS } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
 
@@ -46,11 +46,16 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
     era: eraId, gender: null, name: pick(s, era.names), talent: pick(s, era.talents ?? ['hand', 'body', 'eye', 'talk']),
     role: pickRole(s, era), wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
-    quizzes: [], pending: [], quiz: null, retried: false, reviewed: 0, result: null, early: false,
+    quizzes: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
     gained: [], leanFrom: [], out: (era.either ?? []).map((pair) => pick(s, pair)), startAge: 0, decisions: 0,
   };
   addFx(s.life, era.roles[s.life.role].fx);
   s.screen = 'birth';
+}
+// 비워 두면 시대에 어울리게 뽑아 둔 이름을 그대로 써요. 글자와 숫자만 남겨서 화면에 안전하게 넣어요.
+export function setName(s, text) {
+  const name = [...text.normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim()].slice(0, 8).join('').trim();
+  if (name) s.life.name = name;
 }
 export function setGender(s, gender) {
   s.life.gender = gender;
@@ -61,6 +66,21 @@ export function setMemory(s, id) {
   s.life.memoryFrom = s.soul.memories.find((m) => m.id === id) ?? null;
   if (id) addFx(s.life, MEMORIES[id].carry);
   s.screen = 'wish';
+}
+// 지금 몇 년인지: 태어난 해(zero)를 아는 시대는 나이에 맞춰 세고, 먼 옛날은 '약 2만 년 전'처럼 말해요.
+export function yearText(s) {
+  const era = eraOf(s);
+  if (era.zero === undefined) return era.when.split(' · ')[0];
+  let ages = [0];
+  if (s.life.idx >= 0) {
+    for (let i = s.life.idx + 1, n = node(s); ; n = at(era, s.life, era.flow[--i])) { // 나이가 없는 장면은 바로 앞 장면의 나이로 봐요
+      const text = n?.ages ? say(s, n.ages) : String(n?.age ?? '');
+      if (/\d/.test(text)) { ages = text.match(/\d+/g).map(Number); break; }
+      if (i <= 0) break;
+    }
+  }
+  const years = [...new Set(ages.map((a) => era.zero + a))];
+  return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년`;
 }
 export function setWish(s, id) {
   s.life.wish = id;
@@ -106,8 +126,9 @@ export function jobs(s) {
   const J = RULES.job;
   return Object.entries(eraOf(s).jobs).filter(([, j]) => !j.need || j.need(life)).map(([id, j]) => {
     const why = [];
-    const add = (v, text) => { if (v) why.push({ v, text }); };
-    for (const { k, v, text } of life.leanFrom) add(v * (j.lean[k] ?? 0), text);
+    const add = (v, text) => { const old = why.find((w) => w.text === text); if (old) old.v += v; else if (v) why.push({ v, text }); }; // 같은 까닭은 하나로 합쳐요
+    const wide = Object.values(j.lean).reduce((sum, v) => sum + v, 0) ** 0.5; // 여러 성향에 걸친 일이 늘 앞서지 않게 해요
+    for (const { k, v, text } of life.leanFrom) add((v * (j.lean[k] ?? 0)) / wide, text);
     if (j.talent === life.talent) add(J.talent, `타고난 재능이 ‘${TALENTS[life.talent].name}’이에요.`);
     if (j.home?.includes(life.role)) add(J.home, '우리 집에서 보고 자란 일과 가까워요.');
     if (j.stat) { const v = (life.stats[j.stat] - 50) / J.stat; add(v, v > 0 ? { trust: '사람들이 나를 믿어 줘요.', health: '몸이 튼튼해요.' }[j.stat] : { trust: '아직 사람들의 믿음이 모자라요.', health: '몸이 지쳐 있어요.' }[j.stat]); }
@@ -124,6 +145,7 @@ export function setJob(s, id) {
   const j = eraOf(s).jobs[id];
   life.path = id;
   life.decisions += 1;
+  life.jobAge = n.age;
   life.flags.job = id;
   const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}));
   const text = say(s, j.text) + (best ? ' 처음인데도 몸에 꼭 맞는 옷을 입은 것 같았어요.' : '');
@@ -157,10 +179,17 @@ export function advance(s, quiet) {
   const era = eraOf(s);
   life.result = null;
   if (life.next) { life.detour = life.next; life.next = null; } else {
-    life.detour = null;
-    do { life.idx++; } while (life.out.includes(era.flow[life.idx]) || at(era, life, era.flow[life.idx]).when?.(life) === false);
+    let to = life.idx;
+    do { to++; } while (life.out.includes(era.flow[to]) || at(era, life, era.flow[to]).when?.(life) === false);
+    if (canRecall(s, at(era, life, era.flow[to]))) life.detour = 'recall';
+    else { life.detour = null; life.idx = to; }
   }
   if (quiet) { const n = node(s); if (n.type === 'passage' && n.until < life.startAge) enterPassage(s, n); } else enter(s);
+}
+// 틀린 문제는 다른 장면을 하나 이상 겪은 뒤, 퀴즈가 잇달아 나오지 않는 자리에서 다시 물어요.
+function canRecall(s, after) {
+  const { life } = s;
+  return life.pending.length > 0 && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
 }
 function enter(s) {
   s.screen = 'node';
@@ -175,14 +204,21 @@ function enterPassage(s, n) {
   const fx = addFx(life, lazy(n.fx, life));
   let hungry = 0;
   if (n.eat) {
-    if (life.path && eraOf(s).wealth) merge(fx, addFx(life, { food: RULES.earn }));
+    if (life.path) { const k = earns(s); merge(fx, addFx(life, { [k]: RULES.earn[k] })); }
     hungry = Math.max(0, n.eat - life.stats.food);
     const bought = Math.min(hungry, life.stats.wealth); // 모자란 식량은 재산으로 사요
     hungry -= bought;
     merge(fx, addFx(life, { wealth: -bought }));
-    merge(fx, addFx(life, { food: -n.eat, health: -hungry * RULES.hunger, trust: life.stats.trust > 50 ? -RULES.fade : 0 }));
+    merge(fx, addFx(life, { food: -n.eat, health: -hungry * RULES.hunger, trust: life.stats.trust > 50 ? -RULES.fade : 0, morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }));
   }
-  life.result = { fx, hungry };
+  life.result = { fx, hungry, earned: n.eat && life.path ? earns(s) : null };
+}
+// 하는 일이 해마다 가져다주는 것. 직업의 fx에서 가장 두드러진 것 하나예요. 솜씨만 느는 일은 만든 것을 바꿔 써요.
+export function earns(s) {
+  const era = eraOf(s);
+  const { fx } = era.jobs[s.life.path];
+  const top = Object.keys(RULES.earn).filter((k) => fx[k] > 0).sort((a, b) => fx[b] / RULES.earn[b] - fx[a] / RULES.earn[a])[0];
+  return top ?? (era.wealth ? 'wealth' : 'food');
 }
 export function deathRisk(life) {
   const d = RULES.earlyDeath;
@@ -207,34 +243,57 @@ export function odds(life, check) {
   const C = RULES.chance;
   const reasons = [];
   let p = check.base;
-  const add = (v, text) => { if (v) { p += v; reasons.push({ up: v > 0, text }); } };
+  const add = (v, text) => { if (v) { p += v; reasons.push({ up: v > 0, step: Math.max(1, Math.round(Math.abs(v) / 0.05)), text }); } }; // 온도계 한 칸은 0.05예요
   const role = ERAS[life.era].roles[life.role];
-  if (check.talent === life.talent) add(C.talent, `타고난 재능 '${TALENTS[life.talent].name}' 덕분이에요.`);
+  if (check.talent === life.talent) add(C.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고났어요.`);
   const paths = [check.path].flat();
-  if (check.path && paths.includes(role.path)) add(C.role, '우리 집에서 어릴 때부터 보아 온 일이에요.');
-  if (check.path && paths.includes(life.path)) add(C.path, '이 일을 배워 두었어요.');
-  if (check.skill && life.stats.skill > 0) add(life.stats.skill * C.skill, `지금까지 쌓은 기술(${life.stats.skill})이 도와줘요.`);
+  if (check.path && paths.includes(role.path)) add(C.role, '우리 집에서 하던 일이라 어릴 때부터 봤어요.');
+  const job = ERAS[life.era].jobs[life.path];
+  const worked = job && `${life.jobAge ? `${life.jobAge}살부터 ` : ''}‘${job.name}’${josa(job.name, '으로/로')} 일해서 손에 익었어요.`;
+  if (check.path && paths.includes(life.path)) add(C.path, worked);
+  else if (job && check.talent === job.talent) add(C.path, worked);
+  if (check.tool && life.tool) add(Math.min(RULES.toolMax, life.tool * RULES.tool), '10살 때 만든 날카로운 뗀석기가 있어요.');
+  if (check.skill && life.stats.skill > 0) add(life.stats.skill * C.skill, `기술 ${life.stats.skill}, 만드는 솜씨가 늘었어요.`);
   if (check.trust) {
     const v = (life.stats.trust - 50) * C.trust;
-    if (Math.abs(v) >= 0.02) add(v, v > 0 ? '사람들이 나를 믿어 줘요.' : '사람들이 아직 나를 믿지 못해요.');
+    if (Math.abs(v) >= 0.02) add(v, `신뢰 ${life.stats.trust}, ${v > 0 ? '사람들이 내 말을 믿어 줘요.' : '사람들이 내 말을 잘 안 믿어요.'}`);
   }
   if (check.health) {
     const v = (life.stats.health - 60) * 0.004;
-    if (Math.abs(v) >= 0.02) add(v, v > 0 ? '몸이 튼튼해요.' : '몸이 지쳐 있어요.');
+    if (Math.abs(v) >= 0.02) add(v, `건강 ${life.stats.health}, ${v > 0 ? '몸이 가뿐해요.' : '몸이 무거워요.'}`);
   }
-  if (check.rank && role.rank !== undefined) add((role.rank - 1) * C.rank, role.rank > 1 ? '높은 신분 덕분에 말이 쉽게 통해요.' : '낮은 신분이라 말을 들어 주지 않아요.');
-  if (life.stats.morale >= 70) add(C.highMorale, '사기가 높아 힘이 나요.');
-  if (life.stats.morale <= 30) add(C.lowMorale, '사기가 낮아 마음이 무거워요.');
+  if (check.rank && role.rank !== undefined) add((role.rank - 1) * C.rank, role.rank > 1 ? '신분이 높아서 다들 말을 들어줘요.' : '신분이 낮아서 말을 잘 안 들어줘요.');
+  if (life.stats.morale >= 70) add(C.highMorale, `사기 ${life.stats.morale}, 기운이 넘쳐요.`);
+  if (life.stats.morale <= 30) add(C.lowMorale, `사기 ${life.stats.morale}, 자꾸 힘이 빠져요.`);
   for (const b of check.bonus ?? []) if (b.when(life)) add(b.v, b.text);
   p = clamp(p, C.min, C.max);
   const word = (v) => (v >= C.good ? '유리함' : v >= C.even ? '반반' : '불리함');
-  return { p, word: word(p), from: word(check.base), reasons };
+  return { p, word: word(p), reasons };
 }
 export function outcomesOf(life, c) {
   return c.check ? ['good', 'mid', 'bad'].map((k) => lazy(c[k], life)) : [lazy(c.result, life)];
 }
-export function choose(s, id) {
+// 이번 생의 목표에 얼마나 다가갔는지: 단계(0~2)와, 목표가 살피는 일 가운데 해낸 것
+export function goal(s) {
   const { life } = s;
+  const met = new Set();
+  const flags = new Proxy(life.flags, { get: (f, k) => { if (f[k] === true) met.add(k); return f[k]; } });
+  return { stage: eraOf(s).wishes[life.wish].done({ ...life, flags }), met: met.size };
+}
+const closer = (a, b) => b.stage > a.stage || b.met > a.met;
+// 슬기: 퀴즈를 맞히면 얻고, 일이 잘 안됐을 때 한 번 다시 해 봐요. 다시 하면 적어도 반쯤은 돼요.
+export function redo(s) {
+  const { before, id } = s.life.redo;
+  const old = JSON.parse(before);
+  s.life = old.life;
+  s.soul.memories = old.memories;
+  s.life.wit -= 1;
+  choose(s, id, true);
+}
+export function choose(s, id, again = false) {
+  const { life } = s;
+  const before = life.wit ? JSON.stringify({ life, memories: s.soul.memories }) : null;
+  const was = goal(s);
   const n = node(s);
   const list = choices(s);
   const c = list.find((x) => x.id === id);
@@ -244,13 +303,13 @@ export function choose(s, id) {
   if (c.check) {
     const { p } = odds(life, c.check);
     const r = rand(s);
-    grade = r < p ? 'good' : r < p + (1 - p) / 2 ? 'mid' : 'bad';
+    grade = r < p ? 'good' : again || r < p + (1 - p) / 2 ? 'mid' : 'bad';
     o = lazy(c[grade], life);
   } else o = lazy(c.result, life);
   const text = say(s, o.text);
   const log = o.log && say(s, o.log);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
-  leanTo(life, c.lean, 1, `${n.age}살에 ‘${c.label}’ 쪽을 골랐어요.`);
+  leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 골랐어요.`);
   const fx = addFx(life, o.fx);
   if (log) life.log.push({ age: n.age, text: log, key: !!n.key });
   if (n.key) {
@@ -270,19 +329,33 @@ export function choose(s, id) {
     s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
-  life.result = { label: c.label, grade, text, fx, gained };
+  life.result = { label: c.label, grade, text, fx, gained, again, closer: closer(was, goal(s)) };
+  if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';
 }
 
-// ── 미니게임: 0~3점, 이야기로 넘기면 null ──
-export function finishMini(s, score) {
+// ── 미니게임: 0~3점, 이야기로 넘기면 null. great는 탁월하게 해낸 횟수예요 ──
+export function finishMini(s, score, great = 0) {
   const { life } = s;
   const n = node(s);
+  const was = goal(s);
   const o = score === null ? n.skip : n.scores[score];
   life.flags[n.id] = score ?? 1;
   leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보였어요.`);
   if (o.log) life.log.push({ age: n.age, text: say(s, o.log) });
-  life.result = { label: n.title, text: say(s, o.text), fx: addFx(life, o.fx), score };
+  const fx = addFx(life, o.fx);
+  let more = null;
+  if (n.makesTool && great) {
+    life.tool = great;
+    more = `탁월한 솜씨가 ${great}번 나와 ${great >= 3 ? '아주 ' : ''}날카로운 뗀석기를 얻었어요. 앞으로 사냥과 고기 손질이 더 잘돼요.`;
+  } else if (n.usesTool && life.tool) {
+    merge(fx, addFx(life, { food: life.tool >= 3 ? 2 : 1 }));
+    more = '탁월하게 뗀 뗀석기를 창끝에 달아 고기를 더 얻었어요.';
+  } else if (great >= RULES.great[n.game]) {
+    merge(fx, addFx(life, { skill: 1 }));
+    more = `탁월한 순간이 ${great}번이나 있었어요! 손이 그 느낌을 기억해요.`;
+  }
+  life.result = { label: n.title, text: say(s, o.text), fx, score, more, closer: closer(was, goal(s)) };
   s.screen = 'result';
 }
 
@@ -299,12 +372,10 @@ function enterQuiz(s, n) {
   const { life } = s;
   if (n.review) {
     if (s.soul.review.length) startQuiz(s, s.soul.review.shift(), 'review'); else advance(s);
-  } else if (life.pending.length && !life.retried) {
-    life.retried = !n.retryAll;
+  } else if (n.recall || (n.retryAll && life.pending.length)) {
     startQuiz(s, life.pending.shift(), 'retry');
   } else if (n.retryAll) advance(s);
   else {
-    life.retried = false;
     const asked = life.quizzes.map((q) => q.topic);
     const free = TOPICS.filter((t) => t.era === life.era && t.level === n.level && !asked.includes(t.id));
     const near = free.filter((t) => n.topics?.includes(t.id));
@@ -339,6 +410,7 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
       entry.lost = life.stats.wealth >= R.wealth ? { wealth: R.wealth } : life.stats.food >= R.food ? { food: R.food } : { morale: R.morale };
       fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, -v])));
       life.pending.push(topic);
+      life.missedAt = life.idx;
     } else fx = addFx(life, { morale: R.right });
     life.quizzes.push(entry);
   } else if (kind === 'retry') {
@@ -349,17 +421,19 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
     if (!right) soul.review.push(topic);
   } else fx = addFx(life, { morale: right ? R.right : -R.right });
   if (right) soul.codex[topic] = 1;
-  life.result = { quiz: true, picked: i, right, fx };
+  const wit = right && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
+  if (wit) life.wit = (life.wit ?? 0) + 1;
+  life.result = { quiz: true, picked: i, right, fx, wit };
   s.screen = 'result';
 }
 export function next(s) {
   const n = node(s);
-  if (n.type === 'quiz' && hasMoreQuiz(s, n)) { s.life.result = null; enterQuiz(s, n); } else { s.life.retried = false; advance(s); }
+  s.life.redo = null;
+  if (n.type === 'quiz' && hasMoreQuiz(s, n)) { s.life.result = null; enterQuiz(s, n); } else advance(s);
 }
 function hasMoreQuiz(s, n) {
   if (n.review) return s.soul.review.length > 0 && !s.life.reviewed++; // 한 생에 두 문제까지
-  // 다시 풀기를 마쳤으면 새 문제로, 마지막 되짚기에서는 남은 문제가 없을 때까지
-  return n.retryAll ? s.life.pending.length > 0 : s.life.quiz.kind === 'retry';
+  return !!n.retryAll && s.life.pending.length > 0; // 마지막 되짚기에서는 남은 문제가 없을 때까지
 }
 
 // ── 생애록 ──

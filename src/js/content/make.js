@@ -11,13 +11,14 @@ export const pass = (scene, ages, title, lines, extra = {}) => ({ type: 'passage
 export const mini = (scene, age, game, title, text, why, scores, skip, extra = {}) => ({ type: 'mini', scene, age, game, title, text, why, scores, skip, ...extra });
 export const quiz = (scene, level, topics, title, text) => ({ type: 'quiz', scene, level, topics, title, text });
 export const write = (scene, age, title, text) => ({ type: 'write', scene, age, title, text });
-export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지의 선택과 재능, 태어난 집을 더해 나온 길이에요. 맡은 일에 맞는 선택은 앞으로 더 유리해져요.' });
+export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지의 선택과 재능, 태어난 집을 더해 나온 길이에요. 고른 일과 관계있는 선택은 성공하기 쉬워져요.' });
 export const is = (life, id, v) => life.flags[id] === v;
 // 모든 시대에 똑같이 들어가는 장면
 export const END = {
   fate: { type: 'fate' },
   review: { type: 'quiz', review: true, scene: 'night', title: '꿈속의 물음', text: '이상한 꿈을 꾸었어요. 처음 보는 옷을 입은 내가 물어요. 어쩐지 전에도 헷갈렸던 것 같아요.' },
   retry: { type: 'quiz', scene: 'soul', end: true, retryAll: true, title: '다시 떠오른 물음', text: '아까 헷갈린 것이 다른 모습으로 다시 떠올라요. 맞히면 도감이 열려요.' },
+  recall: { type: 'quiz', recall: true, scene: 'night', title: '다시 떠오른 물음', text: '' }, // 틀린 문제는 다른 일을 겪은 뒤에 다시 만나요
   book: { type: 'book' },
 };
 // 퀴즈 주제: a와 b는 [물음, [정답, 오답 셋], 해설]

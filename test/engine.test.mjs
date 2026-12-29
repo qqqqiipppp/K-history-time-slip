@@ -29,6 +29,8 @@ test('조사는 받침에 맞게 붙어요', () => {
   assert.equal(josa('아라', '을/를'), '를');
   assert.equal(josa('별', '으로/로'), '로');
   assert.equal(fill('{이름|이/가} {이름}에게', '솔'), '솔이 솔에게');
+  for (const [name, want] of [['민준', '민준이'], ['지우', '지우가'], ['Tom', 'Tom이'], ['Minsu', 'Minsu가'], ['별7', '별7이'], ['별2', '별2가']]) assert.equal(fill('{이름|이/가}', name), want);
+  assert.equal(josa('하늘', '으로/로'), '로');
 });
 
 test('이야기 자료: 이어지는 장면, 기억, 퀴즈 주제가 모두 있어요', () => {
@@ -89,7 +91,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       jobs.set(b.job + eraId, true);
     }
     assert.ok(early / N > 0.03 && early / N < 0.2, `${eraId} 이른 죽음 ${early / N}`);
-    for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type) && !n.review) assert.ok(seen.has(`${eraId}.${id}`), `${eraId}.${id} 장면이 한 번도 안 나왔어요`);
+    for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type) && !n.review && !n.retryAll) assert.ok(seen.has(`${eraId}.${id}`), `${eraId}.${id} 장면이 한 번도 안 나왔어요`);
     for (const j of Object.values(era.jobs)) assert.ok(jobs.has(j.name + eraId), `${eraId} ${j.name} 직업이 한 번도 안 나왔어요`);
   }
   function check(s) {
@@ -248,4 +250,69 @@ test('도감을 다 채우면 알아차리고, 처음부터 해도 도감과 생
   const again = G.restart({ soul: { codex, review: [], archive: [], books: [{ name: '솔' }] } });
   assert.deepEqual(again.soul.codex, codex);
   assert.equal(again.soul.archive[0].name, '솔');
+});
+
+test('이름은 직접 쓰고, 비워 두면 시대에 어울리는 이름이 돼요', () => {
+  const s = G.newGame(1); G.beginBirth(s, 'joseon2');
+  const given = s.life.name;
+  G.setName(s, '   '); assert.equal(s.life.name, given);
+  G.setName(s, '<img src=x onerror=1>'); assert.ok(!/[<>=]/.test(s.life.name));
+  G.setName(s, ' 민준 '); assert.equal(s.life.name, '민준');
+  G.setName(s, '가나다라마바사아자차'); assert.equal(s.life.name, '가나다라마바사아');
+});
+
+test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 잇달아 나오지 않아요', () => {
+  for (const era of ERA_ORDER) for (let i = 1; i < 30; i++) {
+    const s = G.newGame(i); let run = 0; let again = 0;
+    playLife(s, { rand: rng(i * 31), era, quiz: () => false, onStep: (g) => {
+      if (g.screen !== 'node') return;
+      const n = G.node(g);
+      run = n.type === 'quiz' && !n.review && !n.retryAll ? run + 1 : 0;
+      again += !!n.recall;
+      assert.ok(run <= 1, `${era} 퀴즈가 ${run}번 잇달아 나와요`);
+    } });
+    if (!s.soul.books[0].early) assert.ok(again >= 2, `${era} 다시 만난 문제 ${again}`);
+  }
+});
+
+test('슬기를 쓰면 안된 일을 되돌려 다시 하고, 적어도 반쯤은 돼요', () => {
+  let tried = 0;
+  for (let i = 1; i < 80 && tried < 10; i++) {
+    const s = G.newGame(i); G.beginBirth(s, 'paleo'); G.setGender(s, 'f'); G.setWish(s, 'keep'); s.life.idx = ERAS.paleo.flow.indexOf('move');
+    s.life.wit = 1;
+    const before = JSON.stringify(s.life.stats);
+    G.choose(s, 'cave');
+    if (s.life.result.grade !== 'bad') { assert.equal(s.life.redo, null); continue; }
+    tried += 1;
+    G.redo(s);
+    assert.equal(JSON.stringify(s.life.stats) === before, false);
+    assert.ok(['good', 'mid'].includes(s.life.result.grade));
+    assert.equal(s.life.wit, 0); assert.equal(s.life.redo, null); assert.equal(s.life.decisions, 1); assert.equal(s.life.log.length, 1);
+  }
+  assert.equal(tried, 10);
+});
+
+test('탁월하게 뗀 뗀석기는 사냥에서 도움이 돼요', () => {
+  const at = (great) => { const s = G.newGame(1); G.beginBirth(s, 'paleo'); s.life.wish = 'keep'; const go = (id) => { s.life.idx = ERAS.paleo.flow.indexOf(id); }; go('knap'); G.finishMini(s, 3, great); go('hunt'); const { food } = s.life.stats; G.finishMini(s, 3); return { food: s.life.stats.food - food, p: G.odds(s.life, ERAS.paleo.nodes.deer.choices.find((c) => c.id === 'dry').check).p }; };
+  assert.equal(at(1).food, at(0).food + 1);
+  assert.equal(at(3).food, at(0).food + 2);
+  assert.ok(at(3).p > at(1).p && at(1).p > at(0).p);
+});
+
+test('연도는 나이에 맞춰 흐르고, 글에 나온 해와 어긋나지 않아요', () => {
+  const life = (era) => { const s = G.newGame(1); G.beginBirth(s, era); return s; };
+  assert.equal(G.yearText(life('paleo')), '약 2만 년 전');
+  for (const id of ERA_ORDER) {
+    const era = ERAS[id]; const s = life(id);
+    if (era.zero === undefined) continue;
+    era.flow.forEach((x, i) => {
+      const n = era.nodes[x];
+      if (!n || !['choice', 'mini', 'quiz', 'passage'].includes(n.type)) return;
+      s.life.idx = i;
+      const [from, to = from] = G.yearText(s).match(/\d+/g).map(Number);
+      const text = [n.title, G.say(s, n.text), ...(n.type === 'passage' ? [typeof n.lines === 'function' ? n.lines(s.life) : n.lines].flat() : [])].join(' ');
+      const said = [...text.matchAll(/(\d{3,4})년/g)].map((m) => Number(m[1]));
+      if (said.length) assert.ok(said.some((y) => y >= Math.min(from, to) && y <= Math.max(from, to)) || Math.max(...said) < from /* 지난 일 이야기 */, `${id}.${x} ${G.yearText(s)} / ${said}`);
+    });
+  }
 });

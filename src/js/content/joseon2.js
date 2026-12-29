@@ -2,7 +2,7 @@
 import { c, o, choice, pass, mini, quiz, write, job, is, END, topic } from './make.js';
 
 export const joseon2 = {
-  name: '조선 후기', when: '18세기 · 수원', home: 'market', wealth: true,
+  name: '조선 후기', when: '18세기 · 수원', zero: 1750, home: 'market', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
   names: ['마루', '다람', '여울', '도담', '맹꽁', '은방울', '차돌', '나비'],
   roleTitle: '태어난 신분',
@@ -42,7 +42,7 @@ export const joseon2 = {
     if (l.flags.shared) return '이웃: “그 집 쌀독 바닥 긁는 소리를 들었어요. 그런데도 우리 집에 한 되를 주고 갔지요.”';
     return '부풀이: “{이름|은/는} 키가 구 척에… 아니야. 그냥 내 친구였어. 제일 좋은.”';
   },
-  flow: ['birth', 'coin', 'review', 'tiger', 'mask', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'paint', 'q3', 'q3b', 'cough', 'fate', 'move0', 'q4', 'crane', 'signed', 'q5', 'hunger', 'q6', 'freed', 'last', 'q8', 'write2', 'death', 'retry', 'book'],
+  flow: ['birth', 'coin', 'review', 'tiger', 'mask', 'job', 'teen', 'q1', 'write1', 'q3b', 'work', 'q2', 'paint', 'q3', 'cough', 'fate', 'move0', 'q4', 'crane', 'signed', 'q5', 'hunger', 'q6', 'freed', 'last', 'q8', 'write2', 'death', 'retry', 'book'],
   nodes: {
     birth: pass('field', '0~7살', '허풍쟁이의 호랑이', (l) => [
       '내가 태어난 해에 나라에서 군대 대신 내는 옷감을 두 필에서 한 필로 줄여 줬대요. 어른들은 나를 복덩이라고 불러요.',
@@ -60,10 +60,10 @@ export const joseon2 = {
       c('mark', '산길에 줄과 방울을 매어 둬요', o('s1 h-1', '밤새 방울이 딸랑거렸어요. 호랑이 한 번, 바람 열두 번, 부풀이 세 번이요.', '호랑이를 알리는 방울 줄을 만들었어요.'), { lean: { craft: 2, field: 1 } }),
     ]),
     mask: choice('market', 13, '탈을 쓰면 할 수 있는 말', '장터에 탈놀이패가 왔어요! 탈을 쓴 말뚝이가 양반을 놀려요. “개잘량이라는 양 자에 개다리소반이라는 반 자 쓰는 양반이 나오신다!” 구경꾼이 배를 잡아요. 놀이패가 손짓해요. “꼬마도 한판 놀아 볼래?”', '탈놀이는 양반의 잘못을 익살스럽게 꼬집었어요. 백성들은 웃으며 답답한 마음을 풀었어요.', [
-      c('yang', '양반탈을 쓰고 거드름을 피워요', (l) => (l.role === 'noble' ? o('m7 t3', '양반 아이가 양반을 흉내 내니 웃음이 두 배였어요. 구석에서 아버지도 웃다가 이를 쑤셨어요.', '양반탈을 쓰고 양반을 흉내 냈어요.', { flags: { laugh: true, stage: true } }) : o('m6 t2', '팔자걸음 세 걸음에 장터가 뒤집어졌어요. 탈을 벗으니 다리가 덜덜 떨렸어요.', '양반탈을 쓰고 장터를 웃겼어요.', { flags: { laugh: true, stage: true } })), { lean: { lead: 2, road: 1 } }),
+      c('yang', '양반탈을 쓰고 거드름을 피워요', (l) => (l.role === 'noble' ? o('m7 t3', '양반 아이가 양반을 흉내 내니 웃음이 두 배였어요. 구석에서 아버지도 웃다가 이를 쑤셨어요.', '양반탈을 쓰고 양반을 흉내 냈어요.', { flags: { laugh: true, stage: true } }) : o('m8 t-2', '팔자걸음 세 걸음에 장터가 뒤집어졌어요. 구경하던 양반은 헛기침을 하고 가 버렸어요. 탈을 벗으니 다리가 덜덜 떨렸어요.', '양반탈을 쓰고 장터를 웃겼어요.', { flags: { laugh: true, stage: true } })), { lean: { lead: 2, road: 1 } }),
       c('drum', '뒤에서 장구를 쳐요', o('s1 m4', '덩기덕 쿵덕! 웃음이 터질 자리에 딱 맞게 쳤어요.', '탈놀이판에서 장구를 쳤어요.', { flags: { laugh: true } }), { lean: { craft: 1, guard: 1, field: 1 } }),
       c('mend', '부서진 탈을 고쳐 줘요', o('s2 w1', '할미탈의 코가 떨어졌길래 풀로 붙였어요. 전보다 코가 높아져 할미가 도도해졌어요.', '부서진 탈을 고쳐 줬어요.'), { lean: { craft: 2, care: 1 } }),
-      c('write', '재담을 몰래 받아 적어요', o('s1 m2', '집에 와서 읽어 보니 하나도 안 웃겼어요. 웃음은 종이에 잘 안 붙나 봐요.', '탈놀이의 재담을 받아 적었어요.'), { lean: { mind: 2 } }),
+      c('write', '재담을 몰래 받아 적어요', o('s1 m-1', '집에 와서 읽어 보니 하나도 안 웃겼어요. 웃음은 종이에 잘 안 붙나 봐요.', '탈놀이의 재담을 받아 적었어요.'), { lean: { mind: 2 } }),
     ]),
     job: job('market', 17, '장날에 정한 앞날', '열일곱 살 장날이에요. 시장에는 온갖 일이 다 있어요. 부풀이가 말해요. “나는 네가 정승이 되는 꿈을 구백 번 꿨어!” 한 번쯤은 꿨겠지요.'),
     teen: pass('field', '17~20살', '모내기와 떠나는 사람들', ['모내기 덕에 김매는 일손이 줄고, 벼를 벤 논에 보리까지 심어요. 한 사람이 넓은 땅을 짓게 되었어요.', '그래서 부자 농부가 생겼어요. 땅을 잃고 장터나 광산으로 떠난 이웃도 생겼고요. 좋은 일에는 그림자가 같이 와요.', '임금 영조는 신하들의 편 가르기를 줄이려고 여러 무리에서 고루 사람을 뽑았어요.'], { eat: 2 }),

@@ -13,7 +13,7 @@ const gwae = (cx, cy, dir, rows) => rows.flatMap((full, i) => {
 const GWAE = [...gwae(108, 70, -1, [1, 1, 1]), ...gwae(372, 230, -1, [0, 0, 0]), ...gwae(372, 70, 1, [0, 1, 0]), ...gwae(108, 230, 1, [1, 0, 1])];
 
 export const colony = {
-  name: '일제강점기', when: '20세기 · 영산강 마을', home: 'town', wealth: true,
+  name: '일제강점기', when: '20세기 · 영산강 마을', zero: 1900, home: 'town', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
   names: ['봄날', '한글', '누리', '새날', '겨레', '아리', '들꽃', '온새'],
   roleTitle: '태어난 형편',
