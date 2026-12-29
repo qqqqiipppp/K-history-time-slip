@@ -26,7 +26,7 @@ function all() {
         if (lend) { if (!s3.grain) { if (R.doors(s3).find((d) => d.id === 'buy').open) R.knock(s3, 'buy'); else R.knock(s3, 'borrow'); } R.knock(s3, 'lend'); }
         winter(s3, ['buy', 'borrow']); R.endWinter(s3);
         for (const c of options(s3)) { const s4 = copy(s3); go(s4, c);
-          for (const d of options(s4)) { const s5 = copy(s4); go(s5, d);
+          { const s5 = s4;
             for (const list of [['calf', 'well', 'letters'], ['well', 'letters', 'calf'], ['letters', 'well'], []]) { const s6 = copy(s5);
               while (s6.debt && s6.cash >= 5) R.buy(s6, 'debt');
               while (s6.debt && s6.grain) { R.buy(s6, 'sell'); R.buy(s6, 'debt'); }
@@ -34,16 +34,16 @@ function all() {
               let best = null;
               for (const e of options(s6)) for (const sd of ['memil', 'rice']) { const s7 = copy(s6); go(s7, e); R.seed(s7, sd); winter(s7, CHILD); R.endWinter(s7);
                 const v = s7.grain - s7.debt - (s7.lost ? 5 : 0) + (s7.calf ? 2 : 0); if (!best || v > best.v) best = { s: s7, v }; }
-              ends.push({ ...best, path: [a, b, c, d].map((x) => Object.values(x).join('+')).join(' / ') + (lend ? ' +꿔줌' : '') + ' [' + list + ']' });
+              ends.push({ ...best, path: [a, b, c].map((x) => Object.values(x).join('+')).join(' / ') + (lend ? ' +꿔줌' : '') + ' [' + list + ']' });
             } } } } } }
   return ends;
 }
 const ends = all();
 
 test('어떤 길로 가도 막히지 않고 끝나고, 까닭이 기록에 있다', () => {
-  assert.ok(ends.length > 5000);
+  assert.ok(ends.length > 1000);
   for (const { s } of ends) {
-    assert.equal(s.phase, 'end');
+    assert.equal(s.phase, 'tie');
     for (const r of R.record(s)) assert.ok(r.why.every(Boolean), JSON.stringify(r));
     const t = R.ties(s); assert.equal(t.length, 2);
     for (const q of t) { assert.equal(new Set(q.options.map((o) => o.id)).size, 3, JSON.stringify(q)); assert.ok(q.options.some((o) => o.id === q.a)); }
@@ -53,7 +53,16 @@ test('앞 세대의 선택이 뒤 세대의 결과를 바꾼다', () => {
   const vs = ends.map((e) => e.v); assert.ok(Math.max(...vs) - Math.min(...vs) >= 8);
   assert.ok(ends.some((e) => e.s.deokGone) && ends.some((e) => !e.s.deokGone) && ends.some((e) => e.s.lost) && ends.some((e) => e.s.half));
 });
+// 남길 것을 가장 알맞게 골랐을 때끼리, 이웃을 도운 집과 살림에 힘쓴 집을 견줘요
+const key = (e) => e.path.replace(/ \[.*/, ''), bestShop = {};
+for (const e of ends) if (!(bestShop[key(e)]?.v >= e.v)) bestShop[key(e)] = e;
+const mean = (f) => { const l = Object.values(bestShop).filter((e) => f(e.s)); return l.reduce((a, e) => a + e.v, 0) / l.length; };
+test('덕이네를 돕는 길만 유리하지 않다', () => {
+  const gap = mean((s) => !s.deokGone) - mean((s) => s.deokGone);
+  assert.ok(Math.abs(gap) < 0.75, `차이 ${gap}`);
+});
 if (process.env.REPORT) {
+  console.log('알맞게 남겼을 때: 남음', mean((s) => !s.deokGone).toFixed(2), '떠남', mean((s) => s.deokGone).toFixed(2), '꿔줌', mean((s) => R.did(s, 'lend')).toFixed(2), '안 꿔줌', mean((s) => !R.did(s, 'lend')).toFixed(2));
   const has = { '논': (s) => s.paddy, '우물': (s) => s.well, '송아지': (s) => R.did(s, 'calf'), '글': (s) => s.letters, '덕이네 꿔줌': (s) => R.did(s, 'lend'), '이사 도움': (s) => R.did(s, 'move'), '물 긷기': (s) => R.did(s, 'water'), '밭 반쪽': (s) => s.half, '덕이네 떠남': (s) => s.deokGone };
   const avg = (l) => (l.reduce((a, e) => a + e.v, 0) / l.length).toFixed(2);
   console.log('길', ends.length, '평균', avg(ends), '밭 잃음', ends.filter((e) => e.s.lost).length, '빚 없음', ends.filter((e) => !e.s.debt).length);

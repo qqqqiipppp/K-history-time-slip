@@ -95,7 +95,7 @@ function water(turnNo, mine, dry) {
 }
 const ox = (x, y, small) => `<g class="bob idle" transform="translate(${x} ${y}) scale(${small ? 0.6 : 1})"><path d="M-34 -40q34-10 62 0l3 14q-3 12-8 12v14h-7v-14h-32v14h-7V-14q-9-6-11-26z" fill="#a9713c"/><path d="M26 -42q12-10 22 0l4 13q-3 8-12 7l-14-8z" fill="#b67d45"/><path d="M30 -47q-4-9 3-12M42 -47q6-7 2-12" stroke="#e6dcc4" stroke-width="3" fill="none"/><circle cx="40" cy="-34" r="1.900" fill="#231a16"/><path class="tail" d="M-34 -38q-9 9-6 22" stroke="#8a5a2c" stroke-width="3" fill="none"/></g>`;
 const SPOT = { field: [96, 512, 214], site: [306, 252, 178], move: [570, 292], water: [386, 424], dig: [614, 402, 120], newpaddy: [512, 528, 236], paddy: [512, 528, 236], thatch: [470, 380], market: [372, 306, 64], ditch: [650, 436] };
-export const PIN = { field: [204, 484], site: [400, 150], move: [640, 168], water: [330, 292], dig: [676, 292], newpaddy: [630, 492], paddy: [630, 492], thatch: [560, 266], market: [400, 186], ditch: [706, 330] };
+export const PIN = { field: [204, 484], site: [400, 150], move: [640, 168], water: [330, 292], dig: [714, 314], newpaddy: [630, 492], paddy: [630, 492], thatch: [520, 244], market: [400, 186], ditch: [706, 330] };
 const ACT = { field: 'hoe', site: 'carry', move: 'build', water: 'water', dig: 'carry', newpaddy: 'hoe', paddy: 'hoe', thatch: 'build', market: 'carry', ditch: 'hoe' };
 
 export function village(s, workers, view) {

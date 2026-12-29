@@ -3,17 +3,17 @@
 // 곡식 양과 물건값은 놀이에 맞춘 숫자예요. 하루 품삯 2전 5푼과 쌀 한 가마 5냥만 자료에서 가져왔어요.
 export const N = {
   eat: 3, wage: 10, market: 4,
-  price: { 1794: 10, 1796: 5, 1809: 12 },
-  winter: { 1794: 3, 1809: 7 },
+  price: { 1794: 10, 1796: 5, 1809: 10 },
+  winter: { 1794: 3, 1809: 6 },
   shop: { calf: 20, well: 10, letters: 5 },
-  loseField: 4, // 빚이 이만큼이면 밭을 넘겨요
+  loseField: 3, // 빚이 이만큼이면 밭을 넘겨요
 };
 export const HEIRS = { dal: '달래', bau: '바우' };
 export const TRUST = ['서먹해요', '알고 지내요', '믿고 지내요', '한식구 같아요'];
 export const trustWord = (n) => TRUST[Math.min(n, 3)];
 
 export const newGame = () => ({
-  v: 1, turn: 0, phase: 'intro', grain: 3, cash: 0, debt: 0, trust: { deok: 1, sun: 1 }, deokGone: false,
+  v: 2, turn: 0, phase: 'intro', grain: 3, cash: 0, debt: 0, trust: { deok: 1, sun: 1 }, deokGone: false,
   paddy: 0, calf: false, well: false, letters: false, half: false,
   at: {}, log: [], lines: [], neighbors: [], used: [], seeded: null, news: null, lost: false, heir: null, tie: 0,
 });
@@ -57,35 +57,24 @@ export const TURNS = [
       if (n.site) note(s, 'site', 1794, '성 공사장에 나가 품삯을 벌었어요');
       s.neighbors = [['덕이네', n.water ? '텃밭의 무가 살아남았어요. 공사장 품삯으로 하루하루 먹어요.' : '텃밭이 말라 버렸어요. 이제 공사장 품삯이 전부예요.'], ['순돌이네', '새 터에 지붕을 얹었어요. 공사장 가는 길목이라 국밥을 끓여 팔아요.']];
     }, next: 'winter' },
-  { year: 1795, when: '1795년 봄', title: '성문 밖에 저수지를 파요',
-    fact: '1795년 장안문 밖에 저수지 만석거를 만들었어요. 그 물로 농사짓는 나라 땅에서는 거둔 것의 절반을 냈어요.',
-    text: ['장안문 밖 메마른 땅에 큰 저수지를 파요. 짐을 나른 만큼 품삯을 준대요.', '그 물로 새 논도 만들어요. 나라 땅이라 거둔 것의 절반을 내야 하지만, 지금 돌을 골라 두면 우리가 농사지을 수 있대요.'],
+  { year: 1795, when: '1795년과 1796년', title: '성문 밖에 저수지를 파요',
+    fact: '1795년 장안문 밖에 저수지 만석거를 만들었어요. 그 물로 농사짓는 나라 땅에서는 거둔 것의 절반을 냈어요. 화성은 1796년 9월에 완성됐어요.',
+    text: ['비가 돌아왔어요! 이제 성이 다 될 때까지 두 해 동안 할 일을 정해요.', '저수지 옆에 새 논도 생겨요. 나라 땅이라 거둔 것의 절반을 내야 하지만, 지금 돌을 골라 두면 우리가 농사지을 수 있대요.'],
     places: () => [
-      { id: 'field', name: '우리 밭', max: 2, gives: ['곡식 3가마', '곡식 4가마'] },
-      { id: 'dig', name: '저수지 공사', max: 2, only: men, gives: [`돈 ${N.wage}냥`, `돈 ${N.wage * 2}냥`] },
-      { id: 'newpaddy', name: '새 논 돌 고르기', max: 2, gives: ['내년부터 지을 논', '더 좋은 논'] },
+      { id: 'field', name: '우리 밭', max: 2, gives: ['곡식 5가마', '곡식 7가마'] },
+      { id: 'dig', name: '저수지와 성 공사', max: 2, only: men, gives: [`돈 ${N.wage * 2}냥`, `돈 ${N.wage * 4}냥`] },
+      { id: 'newpaddy', name: '새 논 돌 고르기', max: 2, gives: ['농사지을 논', '더 좋은 논'] },
+      { id: 'thatch', name: '순돌이네 지붕 잇기', max: 1, gives: ['이웃의 믿음'] },
     ],
     run(s, n, out) {
-      crop(s, out, step([0, 3, 4], n.field), '비가 돌아온 밭에서'); pay(s, out, n.dig, N.wage, '저수지 품삯으로');
-      if (n.newpaddy) { s.paddy = n.newpaddy; note(s, 'paddy', 1795, '저수지 옆 거친 땅에서 돌을 골라 논을 얻었어요'); out.push([`돌을 ${n.newpaddy === 2 ? '이백' : '백'} 바구니쯤 골라냈어요. 내년부터 우리가 농사지을 논이에요!`, 'good']); }
+      crop(s, out, step([0, 5, 7], n.field), '두 해 동안 밭에서'); pay(s, out, n.dig, N.wage * 2, '저수지와 성 공사 품삯으로');
+      if (n.dig) note(s, 'site', 1794, '성 공사장에 나가 품삯을 벌었어요');
+      if (n.newpaddy) { s.paddy = n.newpaddy; note(s, 'paddy', 1795, '저수지 옆 거친 땅에서 돌을 골라냈어요'); s.grain += 1; out.push([`돌을 ${n.newpaddy === 2 ? '이백' : '백'} 바구니쯤 골라내고 논을 얻었어요. 첫 쌀은 절반을 내고 1가마가 남았어요!`, 'good']); }
       else note(s, 'nopaddy', 1795, '품삯과 밭일이 급해 새 논을 얻지 않았어요');
-      s.neighbors = [['덕이네', s.deokGone ? '집이 비었어요. 마당에 풀이 무릎까지 자랐어요.' : '새 논을 조금 얻었어요. 태어나서 처음으로 ‘우리가 지을 논’이 생겼어요.'], ['순돌이네', s.trust.sun >= 3 ? '살려 온 기둥으로 주막을 크게 지었어요. 일꾼들이 줄을 서요.' : '작은 주막을 열었어요. 빚을 내어 기둥을 새로 샀대요.']];
-    } },
-  { year: 1796, when: '1796년', title: '성이 다 되어 가요',
-    fact: '화성은 1796년 9월에 완성됐어요. 처음에는 10년쯤 걸릴 거라고 보았대요.',
-    text: ['올가을이면 화성 공사가 끝나요. 공사장 품삯도 이번이 마지막이에요.', '이제 열두 살 달래와 바우가 어른 몫을 하고 싶어 해요.'],
-    places: (s) => [
-      { id: 'field', name: '우리 밭', max: 2, gives: ['곡식 3가마', '곡식 4가마'] },
-      { id: 'site', name: '성 공사장', max: 2, only: men, gives: [`돈 ${N.wage}냥`, `돈 ${N.wage * 2}냥`] },
-      s.paddy ? { id: 'paddy', name: '저수지 옆 논', max: 2, gives: paddyGives(s, 1) }
-        : { id: 'thatch', name: '순돌이네 지붕 잇기', max: 1, gives: ['이웃의 믿음'] },
-    ],
-    run(s, n, out) {
-      crop(s, out, step([0, 3, 4], n.field), '밭에서'); paddy(s, out, n.paddy, 1); pay(s, out, n.site, N.wage, '마지막 공사 품삯으로');
       if (n.thatch) { s.trust.sun += 1; note(s, 'thatch', 1796, '순돌이네 주막 지붕을 함께 이었어요'); out.push(['순돌이네 주막 지붕에 새 볏짚을 얹었어요. 국밥을 세 그릇이나 얻어먹었어요.', 'good']); }
-      if (n.site) note(s, 'site', 1794, '성 공사장에 나가 품삯을 벌었어요');
-      s.neighbors = [['덕이네', s.deokGone ? '아직 소식이 없어요.' : '새 논의 쌀로 밥을 지었어요. 덕이가 밥그릇을 들고 동네를 한 바퀴 돌았어요.'], ['순돌이네', '공사가 끝나자 일꾼 손님이 뚝 끊겼어요. 이제 장날 손님을 기다려요.']];
-    }, next: 'shop' },
+      s.neighbors = [['덕이네', s.deokGone ? '집이 비었어요. 마당에 풀이 무릎까지 자랐어요.' : '새 논을 조금 얻었어요. 덕이가 첫 쌀밥 그릇을 들고 동네를 한 바퀴 돌았어요.'], ['순돌이네', s.trust.sun >= 3 ? '살려 온 기둥으로 주막을 크게 지었어요. 공사가 끝나자 장날 손님을 기다려요.' : '작은 주막을 열었는데, 공사가 끝나자 일꾼 손님이 뚝 끊겼어요.']];
+    }, eat: 5, next: 'shop' },
+  { year: 1796, when: '1796년 가을' }, // 일손을 나누지 않고 살림만 정리해요
   { year: 1809, when: '1809년 봄과 여름', title: '또 비가 오지 않아요',
     fact: '1809년에도 큰 가뭄이 들어 모내기가 늦어졌어요. 순조는 이 흉년이 1794년보다 심하다고 했어요.',
     text: ['스물다섯 살이 되었어요. 큰돌 아저씨가 하늘을 보며 말해요. “갑인년 가뭄 같구나.” 우리가 열 살 때, 1794년의 그 가뭄이에요.', '이번에는 돈을 벌 성 공사도 없어요. 물려받은 살림으로 버텨야 해요.'],
@@ -112,6 +101,7 @@ function paddy(s, out, n, wet) { const g = paddyGet(s, n, wet); if (g) { s.grain
 
 // ---- 진행 ----
 export const turn = (s) => TURNS[s.turn];
+export const eats = (s) => turn(s).eat ?? N.eat;
 export const places = (s) => turn(s).places(s);
 export const count = (s, id) => Object.values(s.at).filter((p) => p === id).length;
 export function canPlace(s, who, id) { const p = places(s).find((x) => x.id === id); return !!p && (!p.only || p.only.includes(who)) && (s.at[who] === id || count(s, id) < p.max); }
@@ -124,8 +114,8 @@ export function season(s) {
   const n = Object.fromEntries(places(s).map((p) => [p.id, count(s, p.id)]));
   const out = [];
   turn(s).run(s, n, out);
-  s.grain -= N.eat;
-  out.push([`우리 식구가 한 철 동안 ${N.eat}가마를 먹었어요.`, 'eat']);
+  s.grain -= eats(s);
+  out.push([`우리 식구가 그동안 ${eats(s)}가마를 먹었어요.`, 'eat']);
   if (s.grain < 0) { // 모자라면 먼저 사고, 돈이 없으면 꾸어요
     const price = N.price[s.turn === 1 ? 1794 : s.turn === 4 ? 1809 : 1796];
     while (s.grain < 0 && s.cash >= price) { s.cash -= price; s.grain += 1; out.push([`곡식이 모자라 ${price}냥을 주고 1가마를 샀어요.`, 'bad']); }
@@ -138,7 +128,7 @@ function owe(s, b) { s.debt += b + Math.ceil(b / 2); if (s.turn < 4) note(s, 'de
 export function afterResult(s) {
   const next = turn(s).next;
   s.used = [];
-  if (next) s.phase = next; else { s.turn += 1; s.phase = 'story'; }
+  if (next) { s.phase = next; if (next === 'shop') s.turn = 3; } else { s.turn += 1; s.phase = 'story'; }
 }
 
 // ---- 겨울 셈판: 1794년과 1809년에 똑같은 판을 써요. 열리는 문만 달라요. ----
@@ -146,13 +136,13 @@ export const need = (s) => N.winter[turn(s).year];
 export function doors(s) {
   const y = turn(s).year, price = N.price[y], first = y === 1794, used = (id) => s.used.includes(id);
   const list = [
-    { id: 'buy', name: '장에서 곡식 사기', gives: `돈 ${price}냥 → 곡식 1가마`, open: s.cash >= price, why: s.cash >= price ? (first ? '보통 때의 두 배 값이에요.' : '갑인년보다도 비싸요.') : '돈이 모자라요.' },
+    { id: 'buy', name: '장에서 곡식 사기', gives: `돈 ${price}냥 → 곡식 1가마`, open: s.cash >= price, why: s.cash >= price ? (first ? '보통 때의 두 배 값이에요.' : '갑인년만큼 비싸요.') : '돈이 모자라요.' },
   ];
   if (first) list.push({ id: 'lend', name: '덕이네에 꿔 주기', gives: '곡식 1가마를 줘요', open: s.grain >= 1 && !used('lend'), why: used('lend') ? '덕이 어머니가 빈 자루를 접으며 몇 번이나 돌아봤어요.' : '공사가 멈춰 덕이네 쌀독이 비었어요.', share: true });
   else {
     const d = s.trust.deok, t = s.trust.sun;
     list.push(s.deokGone ? { id: 'deok', name: '덕이네', gives: '빈집이에요', open: false, why: '1794년 겨울, 덕이네는 일감을 찾아 마을을 떠났어요.', cause: 'gone' }
-      : { id: 'deok', name: '덕이네 문 두드리기', gives: d >= 3 ? '곡식 3가마' : '곡식 1가마', open: !used('deok') && d >= 2, why: did(s, 'lend') ? '“그 겨울에 꿔 준 한 가마, 이자까지 갚을게!”' : '“물동이 같이 날랐던 거 기억나?”', cause: did(s, 'lend') ? 'lend' : 'water' });
+      : { id: 'deok', name: '덕이네 문 두드리기', gives: d >= 3 ? '곡식 2가마' : '곡식 1가마', open: !used('deok') && d >= 2, why: did(s, 'lend') ? '“그 겨울에 꿔 준 한 가마, 이자까지 갚을게!”' : '“물동이 같이 날랐던 거 기억나?”', cause: did(s, 'lend') ? 'lend' : 'water' });
     const sunCause = did(s, 'move') ? 'move' : did(s, 'thatch') ? 'thatch' : did(s, 'ditch') ? 'ditch' : 'nomove';
     list.push({ id: 'sun', name: '순돌이네 주막', gives: t >= 3 ? '곡식 2가마' : t === 2 ? '곡식 1가마' : '도와줄 형편이 아니래요', open: !used('sun') && t >= 2, why: t >= 2 ? '“우리 집 기둥을 볼 때마다 자네 식구가 생각나.”'.replace('우리 집 기둥', sunCause === 'move' ? '우리 집 기둥' : sunCause === 'thatch' ? '이 지붕' : '그 물길') : '“미안하네. 우리도 이사하고 진 빚을 이제야 갚았어.”', cause: sunCause });
     if (s.calf) list.push({ id: 'calf', name: '소 팔기', gives: '곡식 2가마, 대신 소가 떠나요', open: true, why: '송아지 때부터 함께 산 소예요.', cause: 'calf' });
@@ -169,7 +159,7 @@ export function knock(s, id) {
   s.used.push(id);
   if (id === 'buy') { s.cash -= price; s.grain += 1; }
   if (id === 'lend') { s.grain -= 1; s.trust.deok += 2; note(s, 'lend', 1794, '흉년 겨울에 덕이네에 곡식 한 가마를 꿔 줬어요'); }
-  if (id === 'deok') { s.grain += s.trust.deok >= 3 ? 3 : 1; note(s, 'gotDeok', 1809, '덕이가 곡식을 지고 왔어요'); }
+  if (id === 'deok') { s.grain += s.trust.deok >= 3 ? 2 : 1; note(s, 'gotDeok', 1809, '덕이가 곡식을 지고 왔어요'); }
   if (id === 'sun') { s.grain += s.trust.sun >= 3 ? 2 : 1; note(s, 'gotSun', 1809, '순돌이네가 곡식을 내어 줬어요'); }
   if (id === 'calf') { s.grain += 2; s.calf = false; note(s, 'soldCalf', 1809, '키우던 소를 팔아 곡식을 샀어요'); }
   if (id === 'hwan') { s.grain += 2; s.debt += s.letters ? 2 : 3; note(s, 'hwan', 1809, '관청에서 환곡을 꾸었어요'); }
@@ -183,7 +173,7 @@ export function endWinter(s) {
     if (s.trust.deok < 2) { s.deokGone = true; note(s, 'gone', 1794, '덕이네를 돕지 못했고, 덕이네는 마을을 떠났어요'); }
     s.turn += 1; s.phase = 'story';
     s.news = s.deokGone ? '새벽에 덕이네가 짐을 지고 떠났어요. 덕이가 우리 집 쪽으로 손을 흔들었어요.' : '덕이네가 마을에 남았어요. 덕이가 고드름을 칼처럼 들고 놀러 왔어요.';
-  } else { s.lost = s.debt >= N.loseField && !s.half; if (s.debt >= N.loseField && s.half) s.lost = true; s.phase = 'end'; }
+  } else { s.lost = s.debt >= N.loseField && !s.half; if (s.debt >= N.loseField && s.half) s.lost = true; s.phase = 'tie'; }
 }
 
 // ---- 1796년: 무엇을 남길까 ----
@@ -208,7 +198,7 @@ export function closeShop(s) { s.phase = 'heir'; }
 export function setHeir(s, h) {
   s.heir = h;
   if (s.debt) { s.half = true; note(s, 'half', 1796, '갚지 못한 빚 때문에 밭 절반을 김 첨지에게 넘겼어요'); s.debt = 0; }
-  s.cash = Math.min(s.cash, 6); s.grain = 2; s.turn = 4; s.at = {}; s.phase = 'inherit';
+  s.cash = Math.min(s.cash, 30); s.grain = 2; s.turn = 4; s.at = {}; s.phase = 'inherit';
 }
 // 물려받은 것과 그 까닭. cause는 기록의 id예요.
 export function legacy(s) {
@@ -244,22 +234,23 @@ export function record(s) {
     { name: '순돌이네', was: '성벽이 지나갈 자리의 초가집', now: s.trust.sun >= 3 ? '주막을 하며 살아요. 우리 식구가 가면 늘 자리를 내줘요.' : '작은 주막을 해요. 이사할 때 진 빚을 오래 갚았어요.', why: [y('move') || y('nomove')] },
   ];
 }
-// 앞 세대의 일과 지금을 잇기. 답은 이번 판에서 정말 있었던 일이에요.
+// 앞 세대의 일과 지금을 잇기. 1: 이번 판에서 정말 있었던 일의 까닭, 2: 그때 달랐다면 무엇이 바뀌고 무엇이 그대로일까
 export function ties(s) {
-  const y = (id) => did(s, id), t = [];
-  if (y('gotDeok')) t.push({ q: '1809년 겨울, 덕이는 왜 우리 집에 곡식을 지고 왔을까요?', a: y('lend') ? 'lend' : 'water' });
-  if (s.deokGone) t.push({ q: '1809년 겨울, 덕이네 집은 왜 비어 있었을까요?', a: 'gone' });
-  if (y('half')) t.push({ q: '물려받은 밭은 왜 반쪽뿐이었을까요?', a: 'half' });
-  if (s.paddy) t.push({ q: '가뭄인데 우리 논에는 어떻게 물이 있었을까요?', a: 'paddy' });
-  if (s.well) t.push({ q: '바싹 마른 해에 우리 밭은 어떻게 곡식을 냈을까요?', a: 'well' });
-  if (y('gotSun') && (y('move') || y('thatch'))) t.push({ q: '순돌이네는 왜 어려운데도 곡식을 내어 줬을까요?', a: y('move') ? 'move' : 'thatch' });
-  if (!s.paddy) t.push({ q: '이번 가뭄에 우리는 왜 저수지 물을 쓰지 못했을까요?', a: 'nopaddy' });
-  return t.slice(0, 2).map((x, i) => {
-    const others = s.log.filter((l) => l.year < 1800 && l.id !== x.a && !RELATED[x.a]?.includes(l.id));
-    const spare = [{ id: 'x1', year: 1794, text: '임금님이 성을 쌓으라고 했어요' }, { id: 'x2', year: 1796, text: '화성 공사가 끝났어요' }];
-    const three = [y(x.a), ...others.slice(-2), ...spare].slice(0, 3);
-    const k = (s.log.length + s.used.length + i * 2) % 3; // 정답 자리가 판마다 달라져요
-    return { q: x.q, a: x.a, options: [...three.slice(3 - k), ...three.slice(0, 3 - k)] };
-  });
+  const y = (id) => did(s, id);
+  const [q, a] = y('half') ? ['1809년 가뭄에 우리 집은 왜 일손이 있어도 더 심을 땅이 모자랐을까요?', 'half']
+    : s.paddy && s.seeded === 'rice' ? ['늦은 비에 심은 모가 우리 집에서는 왜 말라 죽지 않았을까요?', 'paddy']
+      : y('gotSun') && (y('move') || y('thatch')) ? ['순돌이네는 자기들도 어려운데 왜 곡식을 내어 줬을까요?', y('move') ? 'move' : 'thatch']
+        : s.well ? ['바싹 마른 해에 우리는 어떻게 곡식을 거뒀을까요?', 'well']
+          : s.paddy ? ['가뭄이 든 해에도 우리는 어떻게 쌀을 거뒀을까요?', 'paddy'] : ['늦은 비가 왔을 때 우리 집은 왜 모를 심기 어려웠을까요?', 'nopaddy'];
+  const others = s.log.filter((l) => l.year < 1800 && l.id !== a && !RELATED[a].includes(l.id)).slice(-2);
+  const spare = [{ id: 'x1', year: 1794, text: '임금님이 성을 쌓으라고 했어요' }, { id: 'x2', year: 1796, text: '화성 공사가 끝났어요' }];
+  const gone = s.deokGone;
+  return [
+    { q, a, tip: '15년 전 연이네 살림에서 까닭을 찾아봐요.', no: '그 일도 있었지만 이 일의 까닭은 아니에요. 물려받은 살림을 떠올려 봐요.', yes: `맞아요! ${y(a).year}년의 일이 1809년까지 이어졌어요.`, options: turnBy([y(a), ...others, ...spare].slice(0, 3), s.log.length) },
+    { q: gone ? '1794년 겨울에 덕이네에 곡식을 꿔 줬다면, 1809년에는 무엇이 달라졌을까요?' : '1794년에 덕이네를 돕지 않았다면, 1809년에는 무엇이 달라졌을까요?', a: 'w0', tip: '그때로 돌아가 다르게 골랐다고 생각해 봐요.',
+      no: '가뭄과 성 공사는 우리 집이 바꿀 수 없어요. 우리 선택이 바꾼 것은 무엇이었나요?', yes: '맞아요! 큰 가뭄은 그대로 오지만, 이웃과 우리 집의 겨울은 달라져요.',
+      options: turnBy([{ id: 'w0', text: gone ? '덕이가 마을에 남아 어려울 때 서로 도와요' : '덕이네가 마을을 떠나 도와줄 집이 하나 줄어요' }, { id: 'w1', text: gone ? '모내기 철에 맞춰 비가 와요' : '가뭄이 더 오래 이어져요' }, { id: 'w2', text: gone ? '성 공사가 다시 열려 품삯을 벌어요' : '화성이 다 지어지지 못해요' }], s.log.length + 1) },
+  ];
 }
-const RELATED = { lend: ['water'], water: ['lend'], half: ['debt'], gone: ['debt'], move: ['thatch'], thatch: ['move'], nopaddy: ['site'], paddy: [], well: ['site'] };
+const turnBy = (l, n) => { const k = n % l.length; return [...l.slice(k), ...l.slice(0, k)]; }; // 정답 자리가 판마다 달라져요
+const RELATED = { half: ['debt'], move: ['thatch', 'nomove'], thatch: ['move', 'nomove'], nopaddy: ['site'], paddy: [], well: ['site'] };
