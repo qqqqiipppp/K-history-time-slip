@@ -392,7 +392,7 @@ test('유물 사진: 파일과 출처가 있고, 나오는 자리가 실제로 �
     assert.ok(existsSync(new URL(`../src/assets/photo/${p.file}`, import.meta.url)), p.file);
     assert.ok(p.caption && p.alt && p.by && p.license && p.licenseUrl && p.source, p.file);
     assert.ok(record.includes(p.file) && record.includes(p.source), `${p.file} 기록`);
-    for (const at of p.at) { const [era, id] = at.split('.'); assert.ok(id ? ERAS[era].nodes[id]?.fact : topic(at), at); }
+    for (const at of p.at) { if (at.startsWith('life:')) { assert.ok(ERAS[at.slice(5)], at); continue; } const [era, id] = at.split('.'); assert.ok(id ? ERAS[era].nodes[id]?.fact : topic(at), at); }
   }
 });
 

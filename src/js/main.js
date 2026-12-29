@@ -64,7 +64,7 @@ const chips = (fx) => {
 const warned = () => G.warnings(s).map(({ k, warn }) => `<p class="warn"><b>${NAMES[k]}${josa(NAMES[k], '이/가')} ${k === 'food' ? '모자라요' : '많이 낮아졌어요'}.</b> ${warn}</p>`).join('');
 const FOCUS = { health: '몸을 잘 돌보기', morale: '기운 내기', trust: '이웃을 자주 돕기', food: '먹을 것 모으기', wealth: '재산 모으기', skill: '솜씨 갈고닦기' };
 const STAGE = ['아직 이루지 못했어요', '조금 이루었어요', '이루었어요'];
-const photo = (id, all) => photosAt(id).slice(0, all ? 9 : 1).map((p) => // 유물·유적 사진과 출처. 도감에서는 모두, 다른 곳에서는 한 장만
+const photo = (id, all) => photosAt(id).slice(0, all ? 99 : 1).map((p) => // 유물·유적 사진과 출처. 도감에서는 모두, 다른 곳에서는 한 장만
   `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
     <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>`).join('');
 const picture = (scene) => `<div class="art">${art(scene, s?.life?.era ?? 'paleo')}</div>`;
@@ -415,7 +415,7 @@ const DIALOGS = {
       const list = TOPICS.filter((t) => t.era === id); const n = list.filter((t) => codex[t.id]).length; const full = G.codexDone(codex, id);
       return `<h3>${ERAS[id].name} ${n}/${list.length}${full ? ` · 칭호 ‘${ERAS[id].name} 이야기꾼’` : ''}</h3>
         ${full ? '<p>모두 채웠어요! 금빛 테두리와 칭호를 얻었어요.</p>' : ''}
-        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>`;
+        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>${n && photosAt('life:' + id).length ? `<h4>${ERAS[id].name} 사람들의 생활</h4><div class="codex life">${photo('life:' + id, true)}</div>` : ''}`;
     }).join('')];
   },
   books: () => ['지난 생', s && [...s.soul.archive, ...s.soul.books].length ? [...s.soul.archive, ...s.soul.books].reverse().map((b) => `<details class="past"><summary><strong>${b.name}</strong> ${bookHead(b)}</summary>${bookHtml(b)}</details>`).join('') : '<p>아직 끝난 생이 없어요. 첫 번째 생을 마치면 여기에 남아요.</p>'],

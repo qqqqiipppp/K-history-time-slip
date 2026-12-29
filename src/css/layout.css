@@ -75,6 +75,7 @@ h3 { font-size: 1.05rem; }
 .photo figcaption { font-size: 1rem; line-height: 1.5; }
 .photo small { display: block; font-size: .8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .entry .photo { margin-top: 8px; }
+.life .photo { align-content: start; font-size: 1rem; }
 .mini-stats { display: none; }
 .past { border-bottom: 1px solid var(--line); } .past summary { padding: 10px 0; cursor: pointer; }
 .book summary { min-height: 44px; padding: 8px 0; cursor: pointer; }
