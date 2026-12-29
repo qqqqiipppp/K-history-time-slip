@@ -12,7 +12,6 @@ const KEY = 'k-history-time-slip:v1';
 const app = document.getElementById('app');
 const dialog = document.getElementById('dialog');
 const NAMES = { health: '건강', morale: '사기', trust: '신뢰', food: '식량', skill: '기술', wealth: '재산' };
-const ICONS = { health: '❤️', morale: '😊', trust: '🤝', food: '🍖', skill: '🛠️', wealth: '💰' };
 
 // ── 저장 ──
 let s = null;
@@ -60,7 +59,7 @@ const on = (q, fn) => app.querySelectorAll(q).forEach((el) => el.addEventListene
 const act = (fn) => { fn(); save(); render(); };
 const chips = (fx) => {
   const list = Object.entries(fx ?? {}).filter(([, v]) => v);
-  return list.length ? `<div class="chips">${list.map(([k, v]) => `<span class="chip ${v > 0 ? 'up' : 'down'}">${ICONS[k]} ${NAMES[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}</div>` : '';
+  return list.length ? `<div class="chips">${list.map(([k, v]) => `<span class="chip ${v > 0 ? 'up' : 'down'}">${NAMES[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}</div>` : '';
 };
 const photo = (id) => { // 유물·유적 사진과 출처
   const p = photoAt(id);
@@ -73,10 +72,10 @@ function side(scene, slim) { // slim: 고르는 장면에서는 그림과 상태
   const all = Object.keys(NAMES).filter((k) => k !== 'wealth' || G.eraOf(s).wealth);
   const job = G.eraOf(s).jobs[life.path];
   return `<div class="side ${slim ? 'slim' : ''}">${picture(scene)}
-    <div class="mini-stats">${all.map((k) => `<button type="button" data-me="${k}" aria-label="${NAMES[k]} ${life.stats[k]}">${ICONS[k]} <b>${life.stats[k]}</b></button>`).join('')}</div>
+    <div class="mini-stats">${all.map((k) => `<button type="button" data-me="${k}">${NAMES[k]} <b>${life.stats[k]}</b></button>`).join('')}</div>
     <div class="who"><strong>${life.name}</strong>${job ? `<button type="button" data-me="job">하는 일: <b>${job.name}</b></button>` : `<button type="button" data-me="talent">타고난 재능: <b>${TALENTS[life.talent].name}</b></button>`}<button type="button" data-me="goal">이번 생의 목표: <b>${G.eraOf(s).wishes[life.wish].name}</b></button></div>
-    <div class="stats">${['health', 'morale', 'trust'].map((k) => `<button type="button" class="stat" data-me="${k}">${ICONS[k]} ${NAMES[k]} <b>${life.stats[k]}</b><span class="bar"><i style="width:${life.stats[k]}%"></i></span></button>`).join('')}</div>
-    <div class="own"><button type="button" data-me="food">${ICONS.food} 식량 <b>${life.stats.food}</b></button>${G.eraOf(s).wealth ? `<button type="button" data-me="wealth">${ICONS.wealth} 재산 <b>${life.stats.wealth}</b></button>` : ''}<button type="button" data-me="skill">${ICONS.skill} 기술 <b>${life.stats.skill}</b></button>${life.memory ? `<button type="button" data-me="memory">기억: ${MEMORIES[life.memory].name}</button>` : ''}</div></div>`;
+    <div class="stats">${['health', 'morale', 'trust'].map((k) => `<button type="button" class="stat" data-me="${k}">${NAMES[k]} <b>${life.stats[k]}</b><span class="bar"><i style="width:${life.stats[k]}%"></i></span></button>`).join('')}</div>
+    <div class="own"><button type="button" data-me="food">식량 <b>${life.stats.food}</b></button>${G.eraOf(s).wealth ? `<button type="button" data-me="wealth">재산 <b>${life.stats.wealth}</b></button>` : ''}<button type="button" data-me="skill">기술 <b>${life.stats.skill}</b></button>${life.memory ? `<button type="button" data-me="memory">기억: ${MEMORIES[life.memory].name}</button>` : ''}</div></div>`;
 }
 function scene(n, body, slim) {
   show(side(n.scene, slim) + `<div class="panel">${body}</div>`, { two: true, era: n.scene === 'soul' ? 'soul' : s.life.era });
@@ -197,8 +196,9 @@ function passage(n) {
   more();
 }
 
-// 얻는 것과 잃는 것을 아이콘으로 보여 줘요
-const icons = (keys, plus) => (keys.length ? `<span class="fx ${plus ? 'up' : 'down'}" role="img" aria-label="${plus ? '얻어요' : '잃어요'}: ${keys.map((k) => NAMES[k]).join(', ')}">${plus ? '+' : '−'}${keys.map((k) => ICONS[k]).join('')}</span>` : '');
+// 얻는 것과 잃는 것을 글자로 보여 줘요
+const names = (keys) => keys.map((k) => NAMES[k]).join(', ');
+const effect = (keys, plus, head) => (keys.length ? `<span class="fx ${plus ? 'up' : 'down'}">${head} ${names(keys)}${josa(names(keys), '이/가')} ${plus ? '늘어요' : '줄어요'}</span>` : '');
 function stakes(c) { // cost: 고르면 어떻게 되든 잃는 것, win: 잘되면 얻는 것, lose: 안되면 더 잃는 것
   const outs = G.outcomesOf(s.life, c).map((o) => o.fx ?? {});
   const keys = Object.keys(NAMES);
@@ -210,22 +210,17 @@ function stakes(c) { // cost: 고르면 어떻게 되든 잃는 것, win: 잘되
 function heat(p, word, label) {
   return `<span class="heat" role="img" aria-label="${label}: ${word}" style="--p:${p * 100}%"><i></i></span>`;
 }
-const names = (keys) => keys.map((k) => NAMES[k]).join(', ');
-function details(o, { cost, win, lose }) { // 성공하면, 실패하면 무엇이 바뀌는지와, 온도계가 오르내린 까닭을 하나씩 보여 줘요
-  const line = (keys, before, after) => (keys.length ? `<p>${before} ${names(keys)}${josa(names(keys), '이/가')} ${after}</p>` : '');
-  return `${line(cost, '성공해도 실패해도', '줄어요.')}${line(win, '성공하면', '늘어요.')}${line(lose, '실패하면', '줄어요.')}
-    <ul class="steps">${o.reasons.map((r) => `<li class="${r.up ? 'hot' : 'cold'}"><b>${r.up ? '🔥 +' : '❄️ −'}${r.step}칸</b><span>${r.text}</span></li>`).join('')}</ul>`;
-}
+const details = (o) => `<p>온도계가 오르내린 까닭이에요.</p><ul class="steps">${o.reasons.map((r) => `<li class="${r.up ? 'hot' : 'cold'}"><b>${r.up ? '+' : '−'}${r.step}칸</b><span>${r.text}</span></li>`).join('')}</ul>`;
 function choice(n) {
   const cards = G.choices(s).map((c) => {
     const o = c.check && G.odds(s.life, c.check);
     const old = c.memory && s.soul.memories.find((m) => m.id === c.memory);
     const { cost, win, lose } = stakes(c);
     return `<div class="card ${c.memory ? 'memory' : ''}"><button type="button" class="pick" data-id="${c.id}">
-      ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}<span class="label">${c.label} ${icons(cost, false)}</span>
-      <span class="odds">${icons(lose, false)}${o ? heat(o.p, o.word, '잘될 가능성') : ''}${icons(win, true)}</span>${c.note ? `<span class="meta">${c.note}</span>` : ''}</button>
-      ${o || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${c.label} 자세히 보기">자세히</button>
-      <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠올랐어요.</p>` : ''}${o ? details(o, { cost, win, lose }) : ''}</div>` : ''}</div>`;
+      ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}<span class="label">${c.label}</span>
+      ${o ? heat(o.p, o.word, '잘될 가능성') : ''}<span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${c.note}</span>` : ''}</button>
+      ${o?.reasons.length || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${c.label} 자세히 보기">자세히</button>
+      <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠올랐어요.</p>` : ''}${o?.reasons.length ? details(o) : ''}</div>` : ''}</div>`;
   }).join('');
   scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p>${works(n)}<div class="cards">${cards}</div>${n.why ? `<p class="soft">${G.say(s, n.why)}</p>` : ''}`, true);
   on('.pick', (id) => act(() => G.choose(s, id)));
@@ -359,12 +354,12 @@ function soul() {
 function about() {
   const { life } = s; const era = G.eraOf(s); const job = era.jobs[life.path]; const goal = G.goal(s); const st = life.stats;
   return [
-    ['health', `${ICONS.health} 건강 ${st.health}`, '몸이 얼마나 튼튼한지예요. 낮으면 큰 병을 이기기 어렵고, 먹을 것이 모자라면 줄어요.'],
-    ['morale', `${ICONS.morale} 사기 ${st.morale}`, '기운과 자신감이에요. 70이 넘으면 모든 일이 조금 더 잘되고, 30보다 낮으면 잘 안돼요.'],
-    ['trust', `${ICONS.trust} 신뢰 ${st.trust}`, '사람들이 나를 믿는 정도예요. 높으면 부탁하고 설득하는 일이 잘돼요. 해가 지나면 조금씩 줄어요.'],
-    ['food', `${ICONS.food} 식량 ${st.food}`, '모아 둔 먹을 것이에요. 해가 지날 때마다 먹고, 모자라면 건강이 나빠져요.'],
-    ...(era.wealth ? [['wealth', `${ICONS.wealth} 재산 ${st.wealth}`, '모아 둔 돈과 물건이에요. 식량이 모자라면 재산으로 사 먹어요.']] : []),
-    ['skill', `${ICONS.skill} 기술 ${st.skill}`, '배우고 익힌 솜씨예요. 10까지 늘고, 높을수록 솜씨가 필요한 일이 잘돼요.'],
+    ['health', `건강 ${st.health}`, '몸이 얼마나 튼튼한지예요. 낮으면 큰 병을 이기기 어렵고, 먹을 것이 모자라면 줄어요.'],
+    ['morale', `사기 ${st.morale}`, '기운과 자신감이에요. 70이 넘으면 모든 일이 조금 더 잘되고, 30보다 낮으면 잘 안돼요.'],
+    ['trust', `신뢰 ${st.trust}`, '사람들이 나를 믿는 정도예요. 높으면 부탁하고 설득하는 일이 잘돼요. 해가 지나면 조금씩 줄어요.'],
+    ['food', `식량 ${st.food}`, '모아 둔 먹을 것이에요. 해가 지날 때마다 먹고, 모자라면 건강이 나빠져요.'],
+    ...(era.wealth ? [['wealth', `재산 ${st.wealth}`, '모아 둔 돈과 물건이에요. 식량이 모자라면 재산으로 사 먹어요.']] : []),
+    ['skill', `기술 ${st.skill}`, '배우고 익힌 솜씨예요. 10까지 늘고, 높을수록 솜씨가 필요한 일이 잘돼요.'],
     ['talent', `타고난 재능: ${TALENTS[life.talent].name}`, TALENTS[life.talent].desc],
     ...(job ? [['job', `하는 일: ${job.name}`, `${job.desc} 이 일에 맞는 선택은 더 잘되고, 해마다 얻는 것도 있어요.`]] : []),
     ['goal', `이번 생의 목표: ${era.wishes[life.wish].name}`, `${era.wishes[life.wish].desc} 지금까지는 ${['아직 이루지 못했어요', '조금 이루었어요', '이루었어요'][goal.stage]}.`],

@@ -52,11 +52,10 @@ h3 { font-size: 1.05rem; }
 .card > button.pick:hover { background: var(--paper-2); }
 .card .label { display: block; font-weight: 700; line-height: 1.45; }
 .card .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 1rem; color: var(--ink-soft); }
-.odds { display: flex; align-items: center; gap: 8px; }
-.odds { margin-top: 8px; }
-.fx { flex: none; display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 1rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.odds { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
+.fx { padding: 1px 8px; border-radius: 99px; font-size: 1rem; font-weight: 700; line-height: 1.5; }
 .fx.up { background: #dcefe3; color: var(--good); } .fx.down { background: #dde2e6; color: var(--loss); }
-.heat { --hot: linear-gradient(90deg, #2f6fc4 12%, #35a7c9 34%, #f2c53c 56%, #ee7a2a 72%, #cf2417 88%); position: relative; flex: 1 1 60px; max-width: 220px; height: 12px; margin: 6px 0 6px 18px; border-radius: 0 6px 6px 0; background: #e3e8ea; box-shadow: 0 0 0 2px #6b767c; }
+.heat { --hot: linear-gradient(90deg, #2f6fc4 12%, #35a7c9 34%, #f2c53c 56%, #ee7a2a 72%, #cf2417 88%); position: relative; display: block; max-width: 260px; height: 12px; margin: 14px 0 12px 18px; border-radius: 0 6px 6px 0; background: #e3e8ea; box-shadow: 0 0 0 2px #6b767c; }
 .heat i { position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, #0000 0 calc(5% - 1px), #0003 calc(5% - 1px) 5%), var(--hot); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
 .heat::before { content: ""; position: absolute; z-index: 1; left: -18px; top: -6px; width: 24px; height: 24px; border: 2px solid #6b767c; border-radius: 50%; background: var(--hot) var(--p) 0 / 2000% 100%; } /* 온도계의 둥근 끝 */
 .card { position: relative; }
@@ -169,8 +168,9 @@ dialog::backdrop { background: #000a; }
   .slim .art { aspect-ratio: 480 / 112; width: 100%; max-width: 480px; margin: 0 auto; } /* 사람과 집이 있는 가운데 높이만 보여 줘요 */
   .slim .art svg, .slim .art img { height: auto; aspect-ratio: 480 / 300; transform: translateY(-51.5%); }
   .slim .who, .slim .stats, .slim .own { display: none; }
-  .slim .mini-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
-  .slim .mini-stats button { min-height: 36px; font-size: .95rem; }
+  .slim .mini-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; }
+  .slim .mini-stats button { min-height: 36px; font-size: .95rem; white-space: nowrap; }
+  .slim .mini-stats:has(:nth-child(6 of button)) { display: grid; grid-template-columns: repeat(3, auto); } /* 여섯 가지면 세 개씩 두 줄 */
   .slim + .panel { padding: 14px 16px; gap: 10px; line-height: 1.6; }
   .slim + .panel .cards { gap: 8px; }
   .slim + .panel .pick { padding: 10px 14px; }
