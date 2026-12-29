@@ -172,7 +172,7 @@ dialog::backdrop { background: #000a; }
   .slim { gap: 6px; }
   .slim .art { aspect-ratio: 480 / 112; width: 100%; max-width: 480px; margin: 0 auto; } /* 사람과 집이 있는 가운데 높이만 보여 줘요 */
   .slim .art svg, .slim .art img { height: auto; aspect-ratio: 480 / 300; transform: translateY(-51.5%); }
-  .slim .who, .slim .stats, .slim .own { display: none; }
+  .slim .who, .slim .stats, .slim .own, .slim .keys { display: none; }
   .slim .mini-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; }
   .slim .mini-stats button { min-height: 36px; font-size: .95rem; white-space: nowrap; }
   .slim .mini-stats:has(:nth-child(6 of button)) { display: grid; grid-template-columns: repeat(3, auto); } /* 여섯 가지면 세 개씩 두 줄 */

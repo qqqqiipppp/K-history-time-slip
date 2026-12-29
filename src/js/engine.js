@@ -36,7 +36,7 @@ export const say = (s, v) => bold(fill(lazy(v, s.life) ?? '', s.life.name));
 function read(s, ...texts) {
   const { life } = s;
   const n = node(s);
-  for (const t of texts.map((x) => lazy(x, life)).flat()) {
+  for (const t of texts.map((x) => [lazy(x, life)].flat().join(' '))) {
     const ids = t ? clues(t) : [];
     if (!ids.length) continue;
     const text = fill(t, life.name);
