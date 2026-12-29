@@ -24,4 +24,18 @@
   --on-page-soft: #b2c5b8;
   --accent: #0f6a5b;
 }
+[data-era="bronze"] { --page: #2b2415; --on-page: #f3ecdc; --on-page-soft: #cbbd9d; --accent: #8a5a10; }
+[data-era="gojo"] { --page: #1f2a2b; --on-page: #e8f0ef; --on-page-soft: #b0c2c1; --accent: #1f6470; }
+[data-era="three"] { --page: #2c1a1c; --on-page: #f5e9e7; --on-page-soft: #d0b4b1; --accent: #9c2f33; }
+[data-era="ns"] { --page: #10283a; --on-page: #e6eff6; --on-page-soft: #a9c0d2; --accent: #1b5f93; }
+[data-era="goryeo1"] { --page: #12302f; --on-page: #e4f2ef; --on-page-soft: #a9c9c3; --accent: #1b6e66; }
+[data-era="goryeo2"] { --page: #2a1f2e; --on-page: #f1e9f4; --on-page-soft: #c6b2cd; --accent: #7a3f86; }
+[data-era="goryeo3"] { --page: #222519; --on-page: #eef0e2; --on-page-soft: #bec4a5; --accent: #5c6620; }
+[data-era="joseon0"] { --page: #1a2538; --on-page: #e8edf6; --on-page-soft: #b3c0d8; --accent: #2f55a0; }
+[data-era="joseon1"] { --page: #1e2b22; --on-page: #e9f1eb; --on-page-soft: #b4c6b9; --accent: #2d6a43; }
+[data-era="imjin"] { --page: #2c211d; --on-page: #f3eae6; --on-page-soft: #ccb8ae; --accent: #97421f; }
+[data-era="joseon2"] { --page: #2d2415; --on-page: #f4ecdb; --on-page-soft: #cfbf9e; --accent: #8f5312; }
+[data-era="open"] { --page: #1d2430; --on-page: #e9edf3; --on-page-soft: #b5bfce; --accent: #44598a; }
+[data-era="empire"] { --page: #2a1c22; --on-page: #f4e9ed; --on-page-soft: #cfb5be; --accent: #97345a; }
+[data-era="colony"] { --page: #1f1f1f; --on-page: #ededed; --on-page-soft: #bdbdbd; --accent: #8c3434; }
 [data-era="soul"] { --page: #1b1833; --on-page: #eeebfa; --on-page-soft: #beb7dc; --accent: #5b3fa8; }

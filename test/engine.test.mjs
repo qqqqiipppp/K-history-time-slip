@@ -7,7 +7,7 @@ import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
 import { playLife, rng } from './play.mjs';
 
-// 두 생을 이어서 플레이해요.
+// 스토리 모드의 첫 두 생을 이어서 플레이해요.
 function playTwo(seed, first = {}, second = {}) {
   const rand = rng(seed * 7919);
   const s = G.newGame(seed);
@@ -32,10 +32,10 @@ test('조사는 받침에 맞게 붙어요', () => {
 
 test('이야기 자료: 이어지는 장면, 기억, 퀴즈 주제가 모두 있어요', () => {
   for (const era of Object.values(ERAS)) {
-    era.flow.forEach((id) => assert.ok(era.nodes[id], id));
-    const main = era.flow.filter((id) => era.nodes[id].type === 'choice' && !era.nodes[id].when).length;
-    const either = era.flow.some((id) => era.nodes[id].when) ? 1 : 0; // 약속 장면과 손님 장면은 둘 중 하나
-    assert.ok(main + either >= 8 && main + either <= 12, `${era.name} 결정 ${main + either}번`);
+    era.flow.forEach((id) => assert.ok(era.nodes[id] || era.nodes[`${id}.${Object.keys(era.jobs)[0]}`], id));
+    assert.ok(Object.keys(era.jobs).length >= 5, `${era.name} 직업`);
+    for (const id of Object.keys(era.jobs)) assert.ok(era.nodes[`work.${id}`], `${era.name} work.${id}`);
+    for (const id of Object.keys(MEMORIES)) assert.ok(era === ERAS.paleo || G.opens(Object.keys(ERAS).find((k) => ERAS[k] === era), id).length, `${era.name} ${id}`);
     for (const n of Object.values(era.nodes)) {
       if (n.type === 'mini') { assert.equal(n.scores.length, 4); assert.ok(n.skip); }
       (n.topics ?? []).forEach((id) => assert.equal(topic(id)?.level, n.level));
@@ -62,25 +62,33 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
   }
 });
 
-test('무작위 2,000판이 모두 끝까지 가고, 화면에 나갈 글이 온전해요', () => {
-  const seen = new Set();
-  let early = 0;
+test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 나갈 글이 온전해요', () => {
+  const seen = new Set(); const jobs = new Map();
   const look = (s, v) => {
     const text = G.say(s, v);
     assert.ok(text && !/\{이름|undefined|NaN|\[object/.test(text), text);
     // 큰따옴표 속 대사 말고는 '~해요'로 맞춰요.
     assert.ok(!/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
   };
-  for (let i = 1; i <= 2000; i++) {
-    const s = playTwo(i, { onStep: check }, { onStep: check });
-    assert.equal(s.soul.books.length, 2);
-    for (const b of s.soul.books) {
+  for (const [eraId, era] of Object.entries(ERAS)) {
+    let early = 0; const N = 500;
+    for (let i = 1; i <= N; i++) {
+      const rand = rng(i * 7919 + eraId.length);
+      const s = G.newGame(i * 31);
+      s.soul.memories = Object.keys(MEMORIES).filter(() => rand() < 0.5).map((id) => ({ id, era: 'paleo', name: '솔', age: 20, scene: '솔이 겪은 어느 날' }));
+      playLife(s, { rand, onStep: check, era: eraId });
+      const b = s.soul.books[0];
       early += b.early;
-      assert.equal(b.quizzes.length, b.early ? 5 : 7);
-      assert.equal(b.quizzes.filter((q) => topic(q.topic).level === 'deep').length, b.era === 'neo' && !b.early ? 2 : 1);
+      const all = era.flow.filter((id) => era.nodes[id]?.type === 'quiz' && !era.nodes[id].review && !era.nodes[id].retryAll).length;
+      assert.ok(all >= 7 && all <= 8 && b.quizzes.length >= (b.early ? 4 : all), `${eraId} 퀴즈 ${b.quizzes.length}`);
       assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
-      assert.ok(b.log.length >= 8 && b.wish.text && b.voice);
+      assert.ok(b.decisions >= (b.early ? 6 : 8) && b.decisions <= 15, `${eraId} 결정 ${b.decisions}번`);
+      assert.ok(b.wish.text && b.voice && b.job);
+      jobs.set(b.job + eraId, true);
     }
+    assert.ok(early / N > 0.03 && early / N < 0.2, `${eraId} 이른 죽음 ${early / N}`);
+    for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type) && !n.review) assert.ok(seen.has(`${eraId}.${id}`), `${eraId}.${id} 장면이 한 번도 안 나왔어요`);
+    for (const j of Object.values(era.jobs)) assert.ok(jobs.has(j.name + eraId), `${eraId} ${j.name} 직업이 한 번도 안 나왔어요`);
   }
   function check(s) {
     const { life } = s;
@@ -89,19 +97,41 @@ test('무작위 2,000판이 모두 끝까지 가고, 화면에 나갈 글이 온
     if (s.screen === 'result') { if (life.result.text) look(s, life.result.text); return; }
     if (s.screen !== 'node') return;
     const n = G.node(s);
-    seen.add(n.id);
+    seen.add(`${life.era}.${n.id}`);
     look(s, n.title);
     if (n.text) look(s, n.text);
+    if (n.fact) look(s, n.fact);
     if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
+    if (n.type === 'job') assert.equal(G.jobs(s).length, 3);
     if (n.type === 'choice') {
       const list = G.choices(s);
       assert.ok(list.length >= 2 && list.length <= 5, n.id);
       for (const c of list) for (const o of G.outcomesOf(life, c)) { look(s, o.text); look(s, o.log); if (o.next) assert.ok(ERAS[life.era].nodes[o.next]); }
     }
   }
-  for (const era of Object.values(ERAS)) for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type)) assert.ok(seen.has(id), `${id} 장면이 한 번도 안 나왔어요`);
-  const rate = early / 4000;
-  assert.ok(rate > 0.06 && rate < 0.16, `이른 죽음 ${rate}`);
+});
+
+test('자유 모드: 어느 시대든 10·20·30대부터 시작해 끝까지 가고, 스토리는 그대로 남아요', () => {
+  const s = G.newGame(3);
+  G.beginBirth(s); G.setGender(s, 'f');
+  const story = JSON.stringify(s.life);
+  G.switchMode(s, 'free');
+  let n = 0;
+  for (const era of ERA_ORDER) for (const age of [10, 20, 30]) for (let i = 0; i < 6; i++) {
+    G.beginFree(s, era, i % 2 ? 'm' : 'f', age);
+    playLife(s, { rand: rng(n + 1), born: true, onStep: (g) => { if (g.screen === 'node' && G.node(g).age) assert.ok(G.node(g).age >= age, `${era} ${age} ${G.node(g).id}`); } });
+    assert.equal(s.soul.archive.length, Math.min(20, ++n));
+    assert.ok(s.soul.archive.at(-1).job);
+    G.reincarnate(s);
+    assert.equal(s.screen, 'pick');
+  }
+  G.switchMode(s, 'story');
+  assert.equal(JSON.stringify(s.life), story);
+});
+
+test('직업은 앞선 선택에 따라 달라져요', () => {
+  const lives = (lean) => { const s = G.newGame(1); G.beginBirth(s, 'bronze'); Object.assign(s.life, { gender: 'f', talent: 'write', role: 'common', leanFrom: [{ k: lean, v: 5, text: '-' }] }); s.life.stats.trust = 60; return G.jobs(s)[0].id; };
+  assert.equal(new Set(['craft', 'field', 'road', 'care', 'lead', 'guard'].map(lives)).size, 6);
 });
 
 test('전생에서 사슴을 나누면 기억이 생기고, 신석기 흉년에 새 선택지가 열려요', () => {
@@ -164,7 +194,7 @@ test('다음 생으로 능력치 보너스가 넘어가지 않아요', () => {
     const s = G.newGame(i);
     playLife(s, { rand: rng(i), plan: { deer: 'share' } });
     G.reincarnate(s);
-    const role = ERAS.neo.roles[s.life.role].fx;
+    const role = ERAS.neo.roles[s.life.role].fx; // 스토리 순서의 다음 시대
     for (const k in RULES.start) assert.equal(s.life.stats[k], RULES.start[k] + (role[k] ?? 0));
     G.setGender(s, 'f');
     const before = { ...s.life.stats };
@@ -201,6 +231,7 @@ test('저장했다가 다시 열어도 똑같이 이어져요', () => {
       else if (n.type === 'mini') G.finishMini(s, 2);
       else if (n.type === 'write') G.write(s, '안녕');
       else if (n.type === 'quiz') G.answer(s, 0);
+      else if (n.type === 'job') G.setJob(s, G.jobs(s)[1].id);
       else { const l = G.choices(s); G.choose(s, l[Math.floor(rand() * l.length)].id); }
     }
     return JSON.stringify(s);

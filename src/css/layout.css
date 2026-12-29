@@ -137,3 +137,13 @@ dialog::backdrop { background: #000a; }
   .slim + .panel .cards { gap: 8px; }
   .slim + .panel .pick { padding: 10px 14px; }
 }
+.card.best { border-color: var(--accent); }
+.card .tag { color: var(--accent); font-weight: 700; font-size: 1rem; }
+.card ul.detail { margin: 0; padding-left: 34px; border: 0; padding-top: 0; }
+.eras { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.eras .option { line-height: 1.45; padding: 10px 12px; }
+.eras .option[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.signals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.sig { aspect-ratio: 1; min-height: 52px; border: 3px solid var(--line); border-radius: 12px; background: #3a4147; font-size: 1.7rem; filter: grayscale(1) brightness(.6); }
+.sig.lit { filter: none; background: #ffe9b0; border-color: #f2b63c; }
+.game .ask { font-weight: 700; font-size: 1.1rem; }

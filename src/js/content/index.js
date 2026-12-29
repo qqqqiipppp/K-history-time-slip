@@ -1,32 +1,41 @@
 import { paleo } from './paleo.js';
 import { neo } from './neo.js';
+import { bronze } from './bronze.js';
 
 // 새 시대는 파일을 만들고 여기 두 곳에 더하면 이어져요.
-export const ERAS = { paleo, neo };
-export const ERA_ORDER = ['paleo', 'neo'];
-for (const era of Object.values(ERAS)) for (const [id, node] of Object.entries(era.nodes)) node.id = id;
+export const ERAS = { paleo, neo, bronze };
+export const ERA_ORDER = ['paleo', 'neo', 'bronze']; // 스토리 모드 순서
+for (const era of Object.values(ERAS)) {
+  for (const [id, node] of Object.entries(era.nodes)) {
+    node.id = id;
+    if (typeof node.ages === 'string') node.until = Number(node.ages.match(/(\d+)살/)[1]);
+  }
+}
+
+// 선택마다 쌓이는 결. 직업을 정할 때 써요.
+export const LEANS = { craft: '손으로 만드는', field: '땅을 돌보는', road: '길을 다니는', care: '사람을 돌보는', lead: '사람을 모으는', guard: '몸으로 지키는', mind: '살피고 헤아리는' };
 
 export const TALENTS = {
   hand: { name: '손재주', desc: '손끝이 꼼꼼해요. 만들고 고치는 일에 유리해요.' },
   body: { name: '튼튼한 몸', desc: '쉽게 지치지 않아요. 힘쓰고 버티는 일에 유리해요.' },
   eye: { name: '관찰력', desc: '작은 차이를 빨리 알아봐요. 찾고 살피는 일에 유리해요.' },
   talk: { name: '말재주', desc: '마음을 잘 전해요. 부탁하고 설득하는 일에 유리해요.' },
+  write: { name: '글재주', desc: '글을 빨리 익혀요. 읽고 쓰는 일에 유리해요.' },
+  count: { name: '계산력', desc: '셈이 빨라요. 재고 헤아리는 일에 유리해요.' },
 };
 
-// 전생 기억: 앞선 생에서 실제로 한 행동으로 얻고, 다음 생의 두 장면에서 새 선택지를 열어요.
+// 전생 기억: 앞선 생에서 실제로 한 행동으로 얻고, 다음 생의 정해진 장면에서 새 선택지를 열어요.
 export const MEMORIES = {
   share: {
     name: '함께 나눈 날',
     scene: '{이름|이/가} 사슴 한 마리를 온 무리와 똑같이 나눠 먹던 밤',
     spark: '어디선가 함께 나눠 먹던 기억이 떠올라요.',
-    opens: '흉년과 마을 회의에서, 함께 나누자고 말할 수 있어요.',
     burden: '나누자고 하려면 우리 식량을 먼저 내놓아야 해요.',
   },
   broken: {
     name: '지키지 못한 약속',
     scene: '{이름|이/가} 마루의 몫을 챙기겠다던 약속을 지키지 못한 날',
     spark: '언젠가 숨기고 후회했던 기억이 가슴을 콕 찔러요.',
-    opens: '흉년과 이듬해 봄에, 숨기지 않고 사실대로 말할 수 있어요.',
     burden: '마음 한구석이 무거워서 사기가 5 낮게 시작해요.',
     carry: { morale: -5 },
   },
@@ -34,14 +43,12 @@ export const MEMORIES = {
     name: '손에서 손으로',
     scene: '{이름|이/가} 새벽의 작은 손을 잡고 함께 돌을 떼던 날',
     spark: '작은 손을 잡고 무언가를 가르치던 기억이 떠올라요.',
-    opens: '흉년과 바다 손님을 만날 때, 기술을 가르쳐 줄 수 있어요.',
     burden: '내 기술이 모자라면 잘 통하지 않아요.',
   },
   care: {
     name: '곁을 지킨 밤',
     scene: '{이름|이/가} 열이 나는 마루 곁을 밤새 지키던 날',
     spark: '누군가의 뜨거운 이마를 짚어 주던 기억이 떠올라요.',
-    opens: '흉년과 병이 돌 때, 약한 사람부터 돌보자고 말할 수 있어요.',
     burden: '돌보는 만큼 내 몫과 힘이 줄어요.',
   },
 };

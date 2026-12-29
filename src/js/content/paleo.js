@@ -4,6 +4,7 @@ const is = (life, id, v) => life.flags[id] === v;
 export const paleo = {
   name: '구석기 시대',
   when: '약 2만 년 전 · 남한강 가',
+  home: 'camp',
   names: ['아라', '바람', '별', '솔', '온', '가람', '슬기', '해솔'],
   roleTitle: '식구들이 맡은 일',
   roles: {
@@ -35,6 +36,13 @@ export const paleo = {
       ends: ['산 너머 사람들과는 끝내 가까워지지 못했어요.', '낯선 무리 하나와 얼굴을 아는 사이가 되었어요.', '산 너머에도 {이름|을/를} 반기는 사람들이 생겼어요. 소망을 이루었어요.'],
     },
   },
+  jobs: {
+    stone: { name: '돌을 다루는 사람', desc: '찌르개와 긁개를 만들어 온 무리의 손이 되어요.', lean: { craft: 1 }, talent: 'hand', home: ['stone'], fx: { skill: 2, food: -1 }, text: '너울 할머니 곁에서 종일 돌을 떼고 또 뗐어요. 손끝에 작은 상처가 늘었어요. 사냥을 못 나가 고기 몫은 줄었어요.', log: '너울 할머니에게 돌 다루는 법을 배웠어요.' },
+    hunt: { name: '사냥꾼', desc: '발자국을 읽고 길목을 지켜 무리를 먹여요.', lean: { guard: 1, road: 0.5 }, talent: 'body', home: ['hunt'], fx: { food: 2, skill: 1, health: -4 }, text: '냄새가 가지 않게 바람을 안고 걷는 법부터 배웠어요. 온종일 걸어 발이 퉁퉁 부었어요.', log: '어른들을 따라다니며 사냥길을 익혔어요.' },
+    gather: { name: '먹을거리를 찾는 사람', desc: '철마다 어디에 무엇이 열리는지 훤히 알아요.', lean: { mind: 1, field: 1 }, talent: 'eye', home: ['gather'], fx: { food: 1, trust: 3, skill: 1, health: -3 }, text: '비슷하게 생긴 잎도 맛과 냄새가 달라요. 배가 아픈 날도 있었지만, 따 온 열매는 모두가 반겼어요.', log: '먹을 수 있는 풀과 열매를 익혔어요.' },
+    heal: { name: '아픈 이를 돌보는 사람', desc: '다친 곳을 싸매고, 불과 물로 사람을 살펴요.', lean: { care: 1, mind: 0.3 }, talent: 'talk', stat: 'trust', fx: { trust: 5, skill: 1, food: -1 }, text: '너울 할머니에게 상처를 씻고 싸매는 법을 배웠어요. 아픈 사람은 말을 들어 주기만 해도 숨이 편해져요.', log: '다치고 아픈 사람을 돌보는 법을 배웠어요.' },
+    guide: { name: '길잡이', desc: '물과 바람을 읽어 무리가 갈 곳을 찾아요.', lean: { road: 1, lead: 1 }, talent: 'eye', fx: { trust: 3, skill: 1, health: -3 }, text: '산마루마다 올라가 물길과 짐승 길을 외웠어요. 무리보다 늘 한 걸음 먼저 걸어요.', log: '산과 물길을 외우며 길잡이 일을 배웠어요.' },
+  },
   voice: (l) => {
     if (l.flags.taught) return '새벽: “내 손은 {이름|이/가} 가르쳐 준 손이야. 돌을 쥘 때마다 생각나.”';
     if (is(l, 'deer', 'share')) return '마루: “내가 다리를 다쳐 굶던 날, 고기를 나눠 준 사람이야.”';
@@ -43,7 +51,7 @@ export const paleo = {
     return '마루: “추운 밤이면 {이름|이/가} 앉던 자리를 보게 돼.”';
   },
   // 배운 내용은 두 장면쯤 지난 뒤에 물어요.
-  flow: ['birth', 'ember', 'knap', 'learn', 'teen', 'q1', 'move', 'write1', 'q2', 'hunt', 'deer', 'winter', 'q3', 'snow', 'spring', 'q4', 'stranger', 'q5', 'fever', 'cough', 'fate', 'older', 'q6', 'teach', 'leave', 'q7', 'write2', 'death', 'retry', 'book'],
+  flow: ['birth', 'ember', 'knap', 'berry', 'learn', 'teen', 'q1', 'move', 'write1', 'q2', 'hunt', 'deer', 'winter', 'q3', 'snow', 'spring', 'q4', 'stranger', 'work', 'q5', 'fever', 'cough', 'fate', 'older', 'q6', 'teach', 'leave', 'q7', 'write2', 'death', 'retry', 'book'],
   nodes: {
     birth: {
       type: 'passage', scene: 'camp', ages: '0~6살', title: '불가에서 자라요',
@@ -60,17 +68,17 @@ export const paleo = {
       fact: '구석기 사람들은 불로 추위를 견디고, 사나운 짐승을 쫓고, 음식을 익혀 먹었어요.',
       choices: [
         {
-          id: 'stay', label: '불 곁을 지켜요',
+          id: 'stay', lean: { care: 1, craft: 0.5 }, label: '불 곁을 지켜요',
           result: { text: '마른 가지를 하나씩 넣으며 불을 지켰어요. 돌아온 어른들이 따뜻한 불을 보고 활짝 웃었어요. 혼자 놀다 온 마루는 조금 서운한 얼굴이에요.', fx: { trust: 8, morale: -4 }, log: '친구가 불러도 불씨 곁을 지켰어요.' },
         },
         {
-          id: 'go', label: '마루와 강가에 다녀와요', check: { base: 0.4, talent: 'eye' },
+          id: 'go', lean: { road: 2, guard: 0.5 }, label: '마루와 강가에 다녀와요', check: { base: 0.4, talent: 'eye' },
           good: { text: '얼음 밑으로 물고기가 지나갔어요! 문득 연기가 옅어진 걸 알아채고 뛰어왔어요. 빨간 불씨가 아슬아슬하게 살아 있었어요.', fx: { morale: 10, skill: 1 }, log: '강가에서 놀다가 꺼지기 직전의 불씨를 살렸어요.' },
           mid: { text: '신나게 놀고 왔더니 불씨가 콩알만 해졌어요. 먼저 돌아온 어른이 겨우 살려 냈어요. 다들 말이 없었어요.', fx: { morale: 6, trust: -4 }, log: '노는 사이 불씨가 꺼질 뻔했어요.' },
           bad: { text: '돌아와 보니 재만 하얗게 식어 있었어요. 해가 지고 있어요. 어른들 발소리가 들려요.', fx: { trust: -6, morale: -4 }, log: '노는 사이 무리의 불을 꺼뜨렸어요.', next: 'emberOut' },
         },
         {
-          id: 'pair', label: '번갈아 지키자고 말해요', check: { base: 0.5, talent: 'talk' },
+          id: 'pair', lean: { lead: 2 }, label: '번갈아 지키자고 말해요', check: { base: 0.5, talent: 'talk' },
           good: { text: '“네가 한 번, 내가 한 번!” 둘은 번갈아 얼음을 보고 왔어요. 불도 지키고 친구도 지켰어요.', fx: { trust: 6, morale: 6 }, log: '마루와 번갈아 불을 지켰어요.' },
           mid: { text: '마루가 자기 차례에 꾸벅꾸벅 졸았어요. 그래도 불은 꺼지지 않았어요.', fx: { trust: 3, morale: 2 }, log: '조는 마루 몫까지 불을 지켰어요.' },
           bad: { text: '마루는 “재미없어.” 하고 혼자 가 버렸어요. 불은 지켰지만 저녁 내내 마음이 허전했어요.', fx: { trust: 4, morale: -7 }, log: '마루와 다투고 혼자 불을 지켰어요.' },
@@ -82,18 +90,18 @@ export const paleo = {
       text: '어른들이 식은 재를 내려다봐요. 이대로는 추운 밤을 넘기기 어려워요. 어떻게 할까요?',
       why: '실수한 다음에 무엇을 하느냐가 사람들의 믿음을 바꿔요.',
       choices: [
-        { id: 'honest', label: '“제가 자리를 비웠어요.” 하고 말해요', result: { text: '너울 할머니가 고개를 끄덕였어요. “말해 줘서 고맙다. 같이 다시 피우자.” 혼은 났지만 마음은 가벼워졌어요.', fx: { trust: 8, morale: -3 }, log: '불을 꺼뜨린 잘못을 숨기지 않았어요.' } },
+        { id: 'honest', lean: { care: 1 }, label: '“제가 자리를 비웠어요.” 하고 말해요', result: { text: '너울 할머니가 고개를 끄덕였어요. “말해 줘서 고맙다. 같이 다시 피우자.” 혼은 났지만 마음은 가벼워졌어요.', fx: { trust: 8, morale: -3 }, log: '불을 꺼뜨린 잘못을 숨기지 않았어요.' } },
         {
-          id: 'spark', label: '마른나무를 비벼 다시 피워 봐요', check: { base: 0.35, talent: 'hand' },
+          id: 'spark', lean: { craft: 1 }, label: '마른나무를 비벼 다시 피워 봐요', check: { base: 0.35, talent: 'hand' },
           good: { text: '손바닥이 뜨거워질 즈음 연기가 솟았어요. 불이다! 어른들도 깜짝 놀랐어요.', fx: { trust: 10, skill: 1, morale: 4 }, log: '제 손으로 불을 다시 피워 냈어요.' },
           mid: { text: '물집이 잡히도록 비볐지만 연기만 났어요. 어른들이 옆에 앉아 함께 비벼 주었어요.', fx: { trust: 4, skill: 1, health: -5 }, log: '어른들과 함께 불을 다시 피웠어요.' },
           bad: { text: '아무리 비벼도 불은 붙지 않았어요. 어른들이 밤늦게야 불을 피웠고, 모두 추위에 떨었어요.', fx: { health: -8, morale: -5, skill: 1 }, log: '불을 다시 피우지 못해 모두 추운 밤을 보냈어요.' },
         },
-        { id: 'blame', label: '마루가 그랬다고 해요', result: { text: '어른들은 마루를 나무랐어요. 마루는 아무 말 없이 이쪽을 오래 바라봤어요.', fx: { morale: 2, trust: -2 }, flags: { blamed: true }, log: '불을 꺼뜨린 일을 마루 탓으로 돌렸어요.' } },
+        { id: 'blame', lean: { lead: 1 }, label: '마루가 그랬다고 해요', result: { text: '어른들은 마루를 나무랐어요. 마루는 아무 말 없이 이쪽을 오래 바라봤어요.', fx: { morale: 2, trust: -2 }, flags: { blamed: true }, log: '불을 꺼뜨린 일을 마루 탓으로 돌렸어요.' } },
       ],
     },
     knap: {
-      type: 'mini', game: 'knap', scene: 'river', age: 10, title: '첫 돌 떼기',
+      type: 'mini', game: 'knap', lean: { craft: 1 }, scene: 'river', age: 10, title: '첫 돌 떼기',
       text: '너울 할머니가 강돌을 쥐여 주었어요. “힘으로 치지 말고, 때릴 자리를 보렴.” 돌 망치로 가장자리를 때려 날을 세워 봐요.',
       why: '돌을 부딪쳐 조각을 떼어 만든 도구를 뗀석기라고 해요.',
       fact: '더 먼 옛날에는 손에 쥐고 자르고 찍는 주먹도끼를 많이 썼어요. 연천 전곡리에서 나온 주먹도끼는, 동아시아에는 이런 도구가 없다던 생각을 흔들었어요.',
@@ -105,15 +113,23 @@ export const paleo = {
         { text: '조각이 톡톡 떨어지더니 날이 반듯한 찌르개가 되었어요! 할머니가 무리에게 자랑하러 다녀요.', fx: { skill: 2, morale: 7 }, log: '첫 돌 떼기에서 할머니도 놀란 찌르개를 만들었어요.' },
       ],
     },
-    learn: {
-      type: 'choice', scene: 'river', age: 12, title: '무엇을 배울까요?',
-      text: '이제 어른들 일을 거들 나이예요. 하나를 깊이 배우면 다른 것은 천천히 배우게 돼요. 누구를 따라갈까요?',
-      why: '배운 일과 맞는 선택은 앞으로 더 유리해져요. 식구들이 하던 일이면 더 빨리 익혀요.',
+    berry: {
+      type: 'choice', scene: 'forest', age: 11, title: '처음 보는 열매',
+      text: '산기슭에서 빨간 열매가 잔뜩 달린 덤불을 찾았어요. 배는 고픈데, 처음 보는 열매예요. 마루는 벌써 침을 삼켜요.',
+      why: '이런 작은 선택들이 쌓여 무리에서 맡을 일이 정해져요.',
       choices: [
-        { id: 'stone', path: 'stone', label: '너울 할머니에게 돌 다루기를 배워요', result: (l) => ({ text: '종일 돌을 떼고 또 뗐어요. ' + (l.role === 'stone' ? '늘 보던 일이라 손이 먼저 움직였어요.' : '손끝에 작은 상처가 늘었어요.') + ' 사냥을 못 나가 고기 몫은 줄었어요.', fx: { skill: l.role === 'stone' ? 3 : 2, food: -1 }, log: '너울 할머니에게 돌 다루는 법을 배웠어요.' }) },
-        { id: 'hunt', path: 'hunt', label: '어른들을 따라 사냥길을 익혀요', result: (l) => ({ text: '바람을 등지면 안 된다는 것부터 배웠어요. ' + (l.role === 'hunt' ? '발자국 읽는 눈은 벌써 어른 같대요.' : '온종일 걸어 발이 퉁퉁 부었어요.'), fx: { food: 2, skill: l.role === 'hunt' ? 2 : 1, health: -4 }, log: '어른들을 따라다니며 사냥길을 익혔어요.' }) },
-        { id: 'gather', path: 'gather', label: '먹을 수 있는 풀과 열매를 익혀요', result: (l) => ({ text: '비슷하게 생긴 잎도 하나하나 맛과 냄새가 달라요. ' + (l.role === 'gather' ? '식구들에게 들은 이야기가 큰 도움이 됐어요.' : '배가 아픈 날도 있었어요.') + ' 따 온 열매는 모두가 반겼어요.', fx: { food: 1, trust: 4, skill: l.role === 'gather' ? 2 : 1, health: -3 }, log: '먹을 수 있는 풀과 열매를 익혔어요.' }) },
+        { id: 'watch', lean: { mind: 2, field: 1 }, label: '새들이 먹는지 지켜봐요', result: { text: '한참을 엎드려 지켜봤어요. 새들이 쪼아 먹는 것을 보고 어른에게도 물어봤어요. 먹어도 되는 열매예요! 다리는 저렸지만요.', fx: { food: 1, skill: 1, morale: -2 }, log: '새들을 지켜보고 먹어도 되는 열매를 알아냈어요.' } },
+        { id: 'call', lean: { care: 2, lead: 1 }, label: '마루부터 말리고 어른을 불러요', result: { text: '마루의 손을 꼭 잡고 어른을 불렀어요. “잘했다. 배앓이로 고생할 뻔했구나.” 마루는 입을 삐죽였어요.', fx: { trust: 5, morale: -3 }, log: '마루를 말리고 어른에게 열매를 물어봤어요.' } },
+        { id: 'climb', lean: { guard: 2, road: 1 }, label: '더 위쪽에 아는 열매가 있나 올라가요', check: { base: 0.45, talent: 'body' },
+          good: { text: '비탈을 기어올라 늘 먹던 열매를 찾았어요! 옷은 찢어졌지만 바구니는 찼어요.', fx: { food: 3, health: -2 }, log: '비탈을 올라 아는 열매를 따 왔어요.' },
+          mid: { text: '미끄러지며 겨우 한 줌을 땄어요. 마루가 아래에서 등을 받쳐 주었어요.', fx: { food: 1, health: -4 }, log: '비탈에서 미끄러지며 열매를 땄어요.' },
+          bad: { text: '발을 헛디뎌 데굴데굴 굴렀어요. 마루가 업고 내려왔어요.', fx: { health: -8, trust: 2 }, log: '비탈에서 굴러 마루에게 업혀 내려왔어요.' } },
       ],
+    },
+    learn: {
+      type: 'job', scene: 'river', age: 12, title: '무리에서 맡을 일',
+      text: '이제 어른들 일을 거들 나이예요. 어른들이 그동안 {이름|이/가} 해 온 일을 하나씩 떠올려 보더니, 어울리는 일을 말해 주었어요.',
+      why: '지금까지의 선택과 재능을 더해 나온 길이에요. 맡은 일에 맞는 선택은 앞으로 더 유리해져요.',
     },
     q1: { type: 'quiz', scene: 'river', level: 'basic', topics: ['p-fire', 'p-flake', 'p-handaxe'], title: '너울 할머니의 물음', text: '걷다가 쉬는 참에 할머니가 물어요. “어디, 그동안 잘 배웠나 볼까?”' },
     teen: {
@@ -127,7 +143,7 @@ export const paleo = {
       fact: '구석기 사람들은 동굴이나 바위그늘, 강가의 막집에서 지냈어요. 공주 석장리에서는 뗀석기와 함께 구석기 집터와 화덕 자리가 나왔어요.',
       choices: [
         {
-          id: 'cave', label: '산기슭 바위그늘로 가요', check: { base: 0.45, talent: 'eye', path: 'gather' },
+          id: 'cave', label: '산기슭 바위그늘로 가요', check: { base: 0.45, talent: 'eye', path: ['gather', 'guide'] },
           good: { text: '들어가기 전에 바닥을 살폈어요. 짐승 자국은 오래된 것뿐이에요. 바람이 들지 않는 따뜻한 겨울을 보냈어요.', fx: { health: 8, trust: 5 }, log: '따뜻한 바위그늘을 찾아 무리의 겨울을 지켰어요.' },
           mid: { text: '바람은 막아 주지만 너무 좁았어요. 다리를 오므리고 자느라 다들 투덜거렸어요.', fx: { health: 4, morale: -3 }, log: '좁은 바위그늘에서 겨울을 났어요.' },
           bad: { text: '안쪽에서 으르렁 소리가 났어요. 곰이 먼저 와 있었던 거예요! 짐을 두고 도망쳐 나왔어요.', fx: { health: -8, food: -1 }, log: '고른 바위그늘에 곰이 있어 급히 도망쳤어요.' },
@@ -208,7 +224,7 @@ export const paleo = {
           bad: { text: '눈에 발자국이 덮여 길을 잃었어요. 이틀 만에 빈손으로 기어 돌아왔어요.', fx: { health: -14 }, log: '눈보라 속에서 길을 잃었다가 겨우 돌아왔어요.', next: 'again' },
         },
         {
-          id: 'ask', label: '산 너머 이웃 무리에 도움을 청해요', check: { base: 0.4, talent: 'talk', trust: true },
+          id: 'ask', label: '산 너머 이웃 무리에 도움을 청해요', check: { base: 0.4, talent: 'talk', path: 'guide', trust: true },
           good: { text: '이웃 무리가 불가에 자리를 내주었어요. “다음엔 우리가 갈지도 모르지.” 말린 고기를 얻어 돌아왔어요.', fx: { food: 4, morale: 4 }, flags: { ally: true }, log: '산 너머 이웃 무리에게 도움을 받았어요.' },
           mid: { text: '봄에 가죽을 가져다주기로 하고 조금 얻었어요. 오가는 길에 많이 지쳤어요.', fx: { food: 2, health: -4 }, flags: { ally: true }, log: '가죽을 주기로 약속하고 이웃 무리에게 식량을 얻었어요.' },
           bad: { text: '이웃 무리도 굶고 있었어요. 고개를 젓는 얼굴이 우리와 똑같이 야위었어요.', fx: { health: -5, morale: -8 }, log: '이웃 무리에게 도움을 청했지만 그들도 굶고 있었어요.', next: 'again' },
@@ -259,6 +275,56 @@ export const paleo = {
     q3: { type: 'quiz', scene: 'snow', level: 'basic', topics: ['p-home', 'p-food'], title: '눈 오는 저녁의 물음', text: '바깥은 온통 하얘요. 어린아이들이 불가에 모여 물어요.' },
     q4: { type: 'quiz', scene: 'river', level: 'basic', topics: ['p-equal', 'p-home', 'p-food'], title: '봄날의 물음', text: '얼음이 녹은 강가에서 아이들이 {이름|을/를} 둘러쌌어요. “왜 그런 거예요?”' },
     q5: { type: 'quiz', scene: 'river', level: 'deep', topics: ['p-tang', 'p-site', 'p-jeongok'], title: '먼 훗날의 꿈', text: '이상한 꿈을 꾸었어요. 먼 훗날의 사람들이 땅을 파며 서로 물어요. 이번 물음은 조금 어려워요.' },
+    'work.stone': {
+      type: 'choice', scene: 'river', age: 31, title: '모두가 찾는 돌',
+      text: '사냥철을 앞두고 다들 찌르개를 부탁해요. 그런데 좋은 돌은 하나뿐이에요. 누구 것부터 만들까요?',
+      why: '무리의 도구가 내 손에 달려 있어요.',
+      choices: [
+        { id: 'big', label: '큰 찌르개 하나에 공을 들여요', check: { base: 0.4, skill: true, talent: 'hand' }, good: { text: '숨을 참고 마지막 조각을 뗐어요. 길고 반듯한 찌르개 하나가 큰 사슴을 데려왔어요.', fx: { food: 4, skill: 1 }, log: '공들인 찌르개 하나로 큰 사냥을 도왔어요.' }, mid: { text: '끝이 조금 뭉툭하지만 쓸 만해요. 사냥은 그럭저럭이었어요.', fx: { food: 2 }, log: '쓸 만한 큰 찌르개를 만들었어요.' }, bad: { text: '거의 다 되어 가던 돌이 뚝 부러졌어요. 모두의 눈이 돌 조각에 쏠렸어요.', fx: { trust: -5, morale: -5 }, log: '하나뿐인 좋은 돌을 부러뜨렸어요.' } },
+        { id: 'many', label: '작은 조각으로 여러 개를 만들어요', result: { text: '얇게 떼어 낸 조각마다 날을 세워 모두에게 하나씩 주었어요. 크지는 않아도 빈손은 없었어요.', fx: { trust: 6, food: 1, health: -4 }, log: '작은 찌르개를 여럿 만들어 모두에게 나눴어요.' } },
+        { id: 'find', label: '좋은 돌을 찾아 상류로 가요', result: { text: '이틀을 걸어 결이 고운 돌을 한 짐 지고 왔어요. 어깨에 멍이 들었지만 겨우내 만들 돌이 생겼어요.', fx: { skill: 2, health: -7, food: -1 }, log: '상류까지 걸어가 좋은 돌을 구해 왔어요.' } },
+      ],
+    },
+    'work.hunt': {
+      type: 'choice', scene: 'plain', age: 31, title: '어린 사슴',
+      text: '며칠 만에 만난 것은 어미와 어린 사슴이에요. 창을 든 사람들이 모두 {이름}의 손짓만 기다려요.',
+      why: '사냥은 오늘의 고기이면서 내년의 고기이기도 해요.',
+      choices: [
+        { id: 'wait', label: '보내 주고 다른 길목을 찾아요', check: { base: 0.42, talent: 'eye', path: 'hunt' }, good: { text: '사람들이 투덜거렸지만, 저녁 무렵 수사슴의 길목을 찾아냈어요. 봄에는 그 어린 사슴도 훌쩍 자라 있을 거예요.', fx: { food: 4, trust: 4 }, log: '어린 사슴을 보내 주고 다른 길목에서 사냥했어요.' }, mid: { text: '늦도록 걸어 토끼 두 마리를 잡았어요. 고기는 적었지만 아무도 탓하지 않았어요.', fx: { food: 1, health: -3 }, log: '어린 사슴을 보내 주고 토끼를 잡았어요.' }, bad: { text: '다른 짐승은 끝내 나타나지 않았어요. 배고픈 저녁이 길었어요.', fx: { trust: -5, health: -4 }, log: '어린 사슴을 보내 준 날 빈손으로 돌아왔어요.' } },
+        { id: 'go', label: '무리가 배고프니 사냥해요', result: { text: '고기는 넉넉했어요. 그날 밤 아이들은 배불리 잤어요. 이듬해 봄, 그 골짜기에는 사슴이 오지 않았어요.', fx: { food: 5, morale: -5 }, log: '배고픈 무리를 위해 어미와 어린 사슴을 잡았어요.' } },
+        { id: 'fish', label: '창을 거두고 강으로 가요', result: { text: '창 대신 돌로 물길을 막아 물고기를 몰았어요. 온몸이 젖었지만 다 같이 웃었어요.', fx: { food: 2, morale: 4, health: -5 }, log: '사냥 대신 강에서 물고기를 몰아 잡았어요.' } },
+      ],
+    },
+    'work.gather': {
+      type: 'choice', scene: 'forest', age: 31, title: '아무도 모르는 열매밭',
+      text: '골짜기 안쪽에서 열매가 가득한 곳을 찾았어요! 나만 아는 자리예요. 그런데 낯선 무리의 발자국도 보여요.',
+      why: '아는 것을 나누면 믿음이 쌓이고, 숨기면 내 몫이 커져요.',
+      choices: [
+        { id: 'tell', label: '온 무리에게 알려요', result: { text: '모두 달려가 한나절 만에 다 땄어요. 내 몫은 줄었지만 저녁 불가가 떠들썩했어요.', fx: { food: 2, trust: 7, morale: 2 }, log: '아무도 모르던 열매밭을 온 무리에게 알려 주었어요.' } },
+        { id: 'secret', label: '우리 식구만 조금씩 따요', check: { base: 0.45, talent: 'eye' }, good: { text: '겨우내 말린 열매가 떨어지지 않았어요. 어디서 났냐는 말에는 얼버무렸어요.', fx: { food: 5, morale: -4 }, log: '혼자 아는 열매밭에서 겨울 먹을거리를 모았어요.' }, mid: { text: '새들이 먼저 다녀가 반은 비어 있었어요.', fx: { food: 2 }, log: '숨겨 둔 열매밭에서 조금 땄어요.' }, bad: { text: '바구니를 든 모습을 새벽 엄마에게 들켰어요. “우리한테도 말해 주지.”', fx: { food: 2, trust: -8 }, log: '열매밭을 숨긴 것을 들켰어요.' } },
+        { id: 'leave', label: '반은 남겨 두고 와요', result: { text: '낯선 무리가 먹을 만큼은 남겨 두었어요. 며칠 뒤, 그 자리에 예쁜 돌 하나가 놓여 있었어요.', fx: { food: 2, morale: 5 }, flags: { friend: true }, log: '낯선 무리를 위해 열매를 반 남겨 두었어요.' } },
+      ],
+    },
+    'work.heal': {
+      type: 'choice', scene: 'camp', age: 31, title: '부러진 다리',
+      text: '젊은 사냥꾼이 비탈에서 굴러 다리가 부러졌어요. 내일은 무리가 떠나는 날이에요. 모두 {이름|을/를} 바라봐요.',
+      why: '옮겨 다니는 무리에게 걷지 못하는 사람은 큰 걱정이었어요.',
+      choices: [
+        { id: 'splint', label: '나뭇가지를 대고 단단히 묶어요', check: { base: 0.42, talent: 'hand', skill: true }, good: { text: '곧은 가지 둘로 다리를 받치고 가죽끈으로 감았어요. 봄이 되자 절뚝이지 않고 뛰어다녔어요!', fx: { trust: 9, skill: 1 }, memory: 'care', memoryScene: '{이름|이/가} 부러진 다리에 나뭇가지를 대고 밤새 묶어 주던 날', log: '부러진 다리를 나뭇가지로 묶어 낫게 했어요.' }, mid: { text: '뼈는 붙었지만 조금 절뚝거려요. 그래도 “걸을 수 있어!” 하고 웃었어요.', fx: { trust: 5 }, memory: 'care', memoryScene: '{이름|이/가} 부러진 다리에 나뭇가지를 대고 밤새 묶어 주던 날', log: '다친 사냥꾼이 다시 걷게 도왔어요.' }, bad: { text: '밤새 부어올라 끈을 풀어야 했어요. 할 수 있는 것이 손을 잡아 주는 일뿐이었어요.', fx: { morale: -7, trust: 2 }, log: '다친 사냥꾼의 곁을 지켰지만 다리는 낫지 않았어요.' } },
+        { id: 'stay', label: '무리를 설득해 며칠 더 머물러요', check: { base: 0.42, trust: true, talent: 'talk' }, good: { text: '“한 사람을 두고 가면, 다음은 누구일까요?” 조용하던 무리가 짐을 도로 풀었어요.', fx: { trust: 8, food: -3 }, log: '무리를 설득해 다친 사람이 나을 때까지 머물렀어요.' }, mid: { text: '사흘만 기다리기로 했어요. 그사이 먹을 것이 눈에 띄게 줄었어요.', fx: { trust: 3, food: -2 }, log: '다친 사람을 위해 사흘을 더 머물렀어요.' }, bad: { text: '“짐승이 다 떠나고 있어.” 무리는 고개를 저었고, 다친 이는 업혀서 길을 떠났어요.', fx: { morale: -5, trust: -2 }, log: '무리를 설득하지 못해 다친 사람을 업고 떠났어요.' } },
+        { id: 'carry', label: '들것을 만들어 번갈아 메요', result: { text: '긴 가지 둘에 가죽을 매어 들것을 만들었어요. 어깨가 부서질 것 같았지만 아무도 두고 가지 않았어요.', fx: { trust: 6, health: -9 }, log: '들것을 만들어 다친 사람과 함께 길을 떠났어요.' } },
+      ],
+    },
+    'work.guide': {
+      type: 'choice', scene: 'plain', age: 31, title: '갈림길',
+      text: '두 골짜기 앞에서 무리가 멈췄어요. 왼쪽은 가깝지만 구름이 낮게 깔렸고, 오른쪽은 이틀을 돌아가요. 새벽을 업은 어른이 물어요. “어느 쪽이야?”',
+      why: '길잡이의 한마디에 온 무리가 움직여요.',
+      choices: [
+        { id: 'near', label: '구름이 걷힐 때를 노려 왼쪽으로 가요', check: { base: 0.42, talent: 'eye', path: 'guide' }, good: { text: '바람이 바뀌는 때를 기다렸다가 단숨에 넘었어요. 등 뒤에서 눈보라가 골짜기를 덮었어요!', fx: { food: 3, trust: 6 }, log: '바람을 읽고 눈보라보다 먼저 골짜기를 넘었어요.' }, mid: { text: '중간에 눈을 만났지만 바위틈에서 하룻밤을 견뎠어요.', fx: { trust: 2, health: -5 }, log: '눈을 피해 바위틈에서 하룻밤을 보냈어요.' }, bad: { text: '눈보라에 갇혀 사흘을 떨었어요. 아무도 말은 안 했지만, 얼굴을 들기 어려웠어요.', fx: { health: -10, trust: -6 }, log: '길을 잘못 골라 눈보라에 갇혔어요.' } },
+        { id: 'far', label: '돌아가더라도 안전한 길로 가요', result: { text: '이틀을 더 걸었어요. 다들 지치고 배고팠지만, 넘어진 사람은 하나도 없었어요.', fx: { food: -3, trust: 5 }, log: '먼 길을 돌아 무리를 안전하게 이끌었어요.' } },
+        { id: 'ask', label: '노인들의 기억을 모아 정해요', result: { text: '“저 산이 어깨에 구름을 걸치면 눈이 와.” 옛이야기를 모으니 답이 보였어요. 하루를 기다렸다 떠났어요.', fx: { trust: 4, skill: 1, food: -2 }, log: '노인들의 이야기를 모아 길을 정했어요.' } },
+      ],
+    },
     fever: {
       type: 'choice', scene: 'night', age: 33, title: '마루의 열',
       text: '마루의 몸이 불덩이예요. 기침하는 사람도 둘이나 더 생겼어요. 이 시대 사람들은 병이 왜 옮는지 알 수 없었어요. 무엇을 할까요?',
@@ -266,7 +332,7 @@ export const paleo = {
       choices: [
         { id: 'nurse', label: '마루 곁에서 돌봐요', result: (l) => (l.talent === 'body' ? { text: '밤새 물을 먹이고 이마를 식혀 주었어요. 튼튼한 몸 덕분에 크게 앓지는 않았어요. 사흘째 아침, 마루가 눈을 떴어요.', fx: { trust: 8, health: -6, food: -1 }, memory: 'care', log: '밤새 마루를 돌봐 살려 냈어요.' } : { text: '밤새 물을 먹이고 이마를 식혀 주었어요. 사흘째 아침 마루가 눈을 떴어요. 그런데 이번에는 {이름}의 몸이 으슬으슬해요.', fx: { trust: 8, health: -13, food: -1 }, memory: 'care', log: '마루를 돌보다 함께 앓았어요.' }) },
         {
-          id: 'herb', label: '할머니가 알려 준 풀을 찾아와요', check: { base: 0.35, talent: 'eye', path: 'gather' },
+          id: 'herb', label: '할머니가 알려 준 풀을 찾아와요', check: { base: 0.35, talent: 'eye', path: ['gather', 'heal'] },
           good: { text: '비탈에서 할머니가 말한 잎을 찾았어요. 따뜻하게 우린 물을 마시고 푹 자자, 마루의 열이 천천히 내렸어요.', fx: { trust: 8, morale: 5 }, memory: 'care', memoryScene: '{이름|이/가} 비탈을 뒤져 마루에게 줄 풀을 찾아 오던 날', log: '할머니에게 배운 풀을 찾아 마루를 도왔어요.' },
           mid: { text: '비슷한 풀을 찾았지만 맞는지는 알 수 없어요. 마루는 며칠을 더 앓고 나서야 일어났어요.', fx: { trust: 4, health: -5 }, log: '산을 뒤져 마루에게 줄 풀을 구했어요.' },
           bad: { text: '비를 맞으며 헤맸지만 찾지 못했어요. 돌아오니 마루의 식구가 밤새 곁을 지키고 있었어요.', fx: { health: -9, morale: -5 }, log: '풀을 찾아 헤맸지만 빈손으로 돌아왔어요.' },
@@ -338,7 +404,7 @@ export const paleo = {
           bad: { text: '다들 제 짐도 버거워 보여요. 말을 삼키고 천천히 뒤따라 걸었어요.', fx: { health: -7, morale: -6 }, log: '무거운 짐을 지고 홀로 뒤따라 걸었어요.' },
         },
         {
-          id: 'guide', label: '아는 길을 하나씩 짚어 줘요', check: { base: 0.45, talent: 'eye', skill: true },
+          id: 'guide', label: '아는 길을 하나씩 짚어 줘요', check: { base: 0.45, talent: 'eye', path: 'guide', skill: true },
           good: { text: '“저 바위 뒤에 샘이 있어.” 평생 걸은 길이 머릿속에 다 있었어요. 가장 느린 사람이 무리를 이끌었어요.', fx: { trust: 9, morale: 6 }, log: '평생 익힌 길을 무리에게 알려 주었어요.' },
           mid: { text: '한 곳은 맞고 한 곳은 물길이 바뀌어 있었어요. 그래도 다들 귀를 기울였어요.', fx: { trust: 4, morale: 2 }, log: '기억하는 길을 젊은이들에게 들려주었어요.' },
           bad: { text: '기억이 가물가물해 하루를 돌아갔어요. “괜찮아요.” 하는 말이 더 미안했어요.', fx: { health: -6, morale: -6 }, log: '길을 헷갈려 무리와 함께 돌아갔어요.' },
