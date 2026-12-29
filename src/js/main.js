@@ -15,7 +15,8 @@ const ICONS = { health: '❤️', morale: '😊', trust: '🤝', food: '🍖', s
 
 // ── 저장 ──
 let s = null;
-let speed = 'normal';
+let pace = 'tap'; // 이야기 넘기기: tap(단추로) / normal, fast(저절로)
+const AUTO = { normal: 4500, fast: 1800 };
 let canSave = true;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
@@ -25,18 +26,23 @@ try {
     s = G.newGame(); s.soul.codex = old.soul.codex;
     if (old.v === 2) s.soul.archive = [...old.soul.archive, ...old.soul.books];
   }
-  speed = saved?.speed ?? 'normal';
+  pace = saved?.pace ?? 'tap';
 } catch { /* 저장된 것이 없거나 읽을 수 없으면 새로 시작해요 */ }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ state: s, speed })); canSave = true; } catch { canSave = false; }
+  try { localStorage.setItem(KEY, JSON.stringify({ state: s, pace })); canSave = true; } catch { canSave = false; }
 }
 
 // ── 그리기 도우미 ──
 const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 let stopNow = () => {};
 let atTitle = true;
+// 화면이 막 바뀐 뒤 잠깐은 누름을 받지 않아요. 연달아 누르다 선택지나 퀴즈를 잘못 고르지 않게 해요.
+let openAt = 0;
+const hold = () => { openAt = performance.now() + 450; };
+app.addEventListener('click', (e) => { if (performance.now() < openAt) { e.stopPropagation(); e.preventDefault(); } }, true);
 function show(html, { two = false, era = s?.life?.era ?? 'paleo' } = {}) {
   stopNow(); stopNow = () => {};
+  hold();
   document.documentElement.dataset.era = era;
   const now = document.querySelector('.now'); // 어느 시대, 몇 년인지 위쪽에 늘 보여 줘요
   now.hidden = atTitle || !s?.life || !['node', 'result', 'birth', 'wish', 'past', 'memory'].includes(s.screen);
@@ -160,21 +166,24 @@ function wish() {
 function passage(n) {
   const { life } = s; const { fx, hungry, earned } = life.result;
   const lines = (typeof n.lines === 'function' ? n.lines(life) : n.lines).map((l) => G.say(s, l));
-  const PACE = { normal: 2200, fast: 700 };
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite"></ul>
-    <div class="after" hidden>${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${fx.trust < 0 ? '<p class="soft">해가 지나며 사람들의 믿음도 조금 옅어졌어요.</p>' : ''}${chips(fx)}</div>
-    <div class="speed" role="group" aria-label="빠르기"><button type="button" data-speed="normal">보통</button><button type="button" data-speed="fast">빠르게</button><button type="button" data-skip>다음 선택까지</button></div>
-    <div class="row"><button class="btn" data-next hidden>계속하기</button></div>`);
-  const box = app.querySelector('.days'); let i = 0; let timer;
-  const press = () => app.querySelectorAll('[data-speed]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.speed === speed));
-  const add = () => { const li = document.createElement('li'); li.textContent = lines[i++]; box.append(li); if (i === lines.length) end(); else timer = setTimeout(add, PACE[speed]); };
-  const end = () => { clearTimeout(timer); app.querySelector('.after').hidden = false; app.querySelector('.speed').hidden = true; app.querySelector('.speed').style.display = 'none'; const b = app.querySelector('[data-next]'); b.hidden = false; b.focus({ preventScroll: true }); };
-  app.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => { speed = b.dataset.speed; save(); press(); clearTimeout(timer); add(); }));
-  // 넘겨도 지난 일은 모두 보여 주고, 다음 선택 앞에서 멈춰요.
-  app.querySelector('[data-skip]').addEventListener('click', () => { clearTimeout(timer); while (i < lines.length) { const li = document.createElement('li'); li.textContent = lines[i++]; box.append(li); } end(); });
-  app.querySelector('[data-next]').addEventListener('click', () => act(() => G.advance(s)));
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite">${lines.map((l) => `<li class="yet">${l}</li>`).join('')}</ul>
+    <div class="after yet">${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${fx.trust < 0 ? '<p class="soft">해가 지나며 사람들의 믿음도 조금 옅어졌어요.</p>' : ''}${chips(fx)}</div>
+    <div class="row"><button class="btn" data-next></button></div><button type="button" class="all">한꺼번에 보기</button>`);
+  // 자리를 미리 잡아 두고 한 문장씩 보여 줘요. 그래서 단추가 늘 같은 자리에 있어요.
+  const hidden = () => [...app.querySelectorAll('.days .yet')];
+  const button = app.querySelector('[data-next]'); const all = app.querySelector('.all'); let timer;
+  const more = () => {
+    clearTimeout(timer);
+    hidden()[0]?.classList.remove('yet');
+    const left = hidden().length;
+    button.textContent = left ? '다음 이야기' : '계속하기';
+    if (left) { if (AUTO[pace]) timer = setTimeout(more, AUTO[pace]); return; }
+    app.querySelector('.after').classList.remove('yet'); all.style.visibility = 'hidden'; hold();
+  };
+  button.addEventListener('click', () => (hidden().length ? more() : act(() => G.advance(s))));
+  all.addEventListener('click', () => { hidden().slice(1).forEach((li) => li.classList.remove('yet')); more(); });
   stopNow = () => clearTimeout(timer);
-  press(); add();
+  more();
 }
 
 // 얻는 것과 잃는 것을 아이콘으로 보여 줘요
@@ -237,19 +246,24 @@ function writing(n) {
 function quiz(n) {
   const v = G.quizView(s);
   const [level, head, intro] = {
-    retry: ['다시 만난 문제', '다시 떠오른 물음', '지난번에 헷갈린 것이 다른 모습으로 다시 나왔어요. ' + (n.retryAll ? '맞히면 도감이 열려요.' : '맞히면 잃은 것을 조금 돌려받아요.')],
+    retry: ['다시 만난 문제', '다시 떠오른 물음', '지난번에 틀린 것을 다르게 물어봐요. ' + (n.retryAll ? '맞히면 도감이 열려요.' : '맞히면 잃은 것을 조금 돌려받아요.')],
     review: ['전생에서 온 문제', n.title, n.text],
     new: [v.topic.level === 'deep' ? '심화 문제' : '기본 문제', G.say(s, n.title), G.say(s, n.text)],
   }[v.kind];
-  scene(n, `<p class="level">${level}</p><h2>${head}</h2><p class="soft">${intro}</p>
-    <p><strong>${v.ask}</strong></p><div class="cards">${v.options.map((o) => `<button type="button" class="option" data-id="${o.i}">${o.text}</button>`).join('')}</div>`, true);
+  const again = v.tried.length > 0;
+  scene(n, `<p class="level">${level}</p><h2>${again ? '한 번 더 풀어 봐요' : head}</h2>${again ? `<p class="fact"><b>힌트</b> ${v.hint}</p>` : `<p class="soft">${intro}</p>`}
+    <p><strong>${v.ask}</strong></p><div class="cards">${v.options.map((o) => `<button type="button" class="option" data-id="${o.i}" ${v.tried.includes(o.i) ? 'disabled' : ''}>${o.text}</button>`).join('')}</div>`, true);
   on('.option', (id) => act(() => G.answer(s, Number(id))));
 }
 function result(n) {
   const r = s.life.result;
   if (r.quiz) {
     const v = G.quizView(s);
-    scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
+    if (r.more) scene(n, `<p class="grade bad">아쉬워요, 틀렸어요.</p><h2>${v.ask}</h2>
+      <div class="cards"><div class="option wrong">내가 고른 답: ${v.options.find((o) => o.i === r.picked).text}</div></div>${chips(r.fx)}
+      <p>힌트를 보고 한 번 더 풀어 봐요.${G.node(s).retryAll ? '' : ' 맞히면 잃은 것을 절반쯤 되찾아요.'}</p>
+      <div class="row"><button class="btn" data-next>힌트 보고 다시 풀기</button></div>`);
+    else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
       <p>${v.why}</p>${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감에는 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 만나요.' : v.kind === 'review' ? '도감에는 아직 잠겨 있어요. 까닭을 기억해 두세요.' : '다른 일을 겪은 뒤에 다른 모양의 문제로 다시 만나요. 까닭을 기억해 두세요.'}</p>
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
@@ -367,7 +381,8 @@ const DIALOGS = {
     }).join('')];
   },
   books: () => ['지난 생', s && [...s.soul.archive, ...s.soul.books].length ? [...s.soul.archive, ...s.soul.books].reverse().map((b) => `<details class="past"><summary><strong>${b.name}</strong> ${bookHead(b)}</summary>${bookHtml(b)}</details>`).join('') : '<p>아직 끝난 생이 없어요. 첫 번째 생을 마치면 여기에 남아요.</p>'],
-  menu: () => ['설정', `<p>진행은 자동으로 이 기기에 저장돼요. 다른 기기로는 옮겨지지 않아요.</p>
+  menu: () => ['설정', `<h3>이야기 넘기기</h3><div class="speed" role="group" aria-label="이야기 넘기기">${[['tap', '단추로'], ['normal', '저절로 천천히'], ['fast', '저절로 빠르게']].map(([v, l]) => `<button type="button" data-pace="${v}" aria-pressed="${v === pace}">${l}</button>`).join('')}</div>
+    <p>진행은 자동으로 이 기기에 저장돼요. 다른 기기로는 옮겨지지 않아요.</p>
     <p>처음부터 다시 하면 스토리 모드가 구석기부터 새로 시작되고, 지금 살고 있는 생은 지워져요. 도감과 끝난 생애록은 남아요.</p>
     <div class="row"><button class="btn quiet" data-title>첫 화면으로 (모드 바꾸기)</button><button class="btn quiet" data-reset>처음부터 다시 하기</button></div>`],
 };
@@ -375,6 +390,7 @@ function open_(id, arg) {
   const [head, body] = DIALOGS[id](arg);
   dialog.innerHTML = `<div class="dhead"><h2>${head}</h2><button type="button" data-close>닫기</button></div>${body}`;
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.querySelectorAll('[data-pace]').forEach((b) => b.addEventListener('click', () => { pace = b.dataset.pace; save(); dialog.querySelectorAll('[data-pace]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
   dialog.querySelector('[data-title]')?.addEventListener('click', () => { dialog.close(); atTitle = true; render(); });
   dialog.querySelector('[data-reset]')?.addEventListener('click', (e) => {
     if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '정말 지울까요? 한 번 더 누르면 지워요'; return; }

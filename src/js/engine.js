@@ -1,7 +1,7 @@
 // 화면과 상관없는 게임 규칙이에요. 상태(state)는 그대로 저장할 수 있는 값만 담아요.
 import { RULES } from './rules.js';
 import { fill, josa } from './text.js';
-import { ERAS, ERA_ORDER, TALENTS, MEMORIES, LEANS } from './content/index.js';
+import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
 
 const BARS = ['health', 'morale', 'trust'];
@@ -129,10 +129,10 @@ export function jobs(s) {
     const add = (v, text) => { const old = why.find((w) => w.text === text); if (old) old.v += v; else if (v) why.push({ v, text }); }; // 같은 까닭은 하나로 합쳐요
     const wide = Object.values(j.lean).reduce((sum, v) => sum + v, 0) ** 0.5; // 여러 성향에 걸친 일이 늘 앞서지 않게 해요
     for (const { k, v, text } of life.leanFrom) add((v * (j.lean[k] ?? 0)) / wide, text);
-    if (j.talent === life.talent) add(J.talent, `타고난 재능이 ‘${TALENTS[life.talent].name}’이에요.`);
+    if (j.talent === life.talent) add(J.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고났어요.`);
     if (j.home?.includes(life.role)) add(J.home, '우리 집에서 보고 자란 일과 가까워요.');
-    if (j.stat) { const v = (life.stats[j.stat] - 50) / J.stat; add(v, v > 0 ? { trust: '사람들이 나를 믿어 줘요.', health: '몸이 튼튼해요.' }[j.stat] : { trust: '아직 사람들의 믿음이 모자라요.', health: '몸이 지쳐 있어요.' }[j.stat]); }
-    for (const k of s.soul.jobs) if (j.lean[k]) add(J.echo * j.lean[k], `전생에서 하던 일의 버릇이 남았는지 ${LEANS[k]} 일이 낯설지 않아요.`);
+    if (j.stat) add((life.stats[j.stat] - 50) / J.stat, j.stat === 'trust' ? `신뢰 ${life.stats.trust}, 사람들이 믿고 맡겨요.` : `건강 ${life.stats.health}, 몸이 튼튼해요.`); // 모자랄 때는 점수만 깎이고 까닭으로는 안 나와요
+    for (const k of s.soul.jobs) if (j.lean[k]) add(J.echo * j.lean[k], `전생에서 하던 일과 비슷해서 낯설지 않아요.`);
     const score = why.reduce((sum, w) => sum + w.v, 0) + tie(s, id);
     return { id, score, reasons: why.filter((w) => w.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).map((w) => w.text) };
   }).sort((a, b) => b.score - a.score).slice(0, 3);
@@ -392,43 +392,54 @@ function startQuiz(s, topic, kind) {
   s.soul.codex[topic] ??= 0;
   s.screen = 'node';
 }
+// 한 번 틀렸을 때의 힌트: 도감 설명을 보여 주되, 답이 그대로 나오면 첫소리만 남겨요. 짧은 답은 첫소리를 덧붙여요
+const FIRST = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function hint(note, right) {
+  const first = right.replace(/[가-힣]/g, (ch) => FIRST[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]);
+  return note.includes(right) ? note.replaceAll(right, first) : note + (right.length <= 8 && first !== right ? ` 답의 첫소리: ${first}` : '');
+}
 export function quizView(s) {
-  const { topic, variant, kind, order } = s.life.quiz;
+  const { topic, variant, kind, order, tried = [] } = s.life.quiz;
   const t = TOPICS.find((x) => x.id === topic);
   const q = t.q[variant];
-  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), why: q.why };
+  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), tried, why: q.why, hint: hint(t.note, q.options[0]) };
 }
 export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 섞어서 보여 줘요
   const { life, soul } = s;
   const { topic, variant, kind } = life.quiz;
   const right = i === 0;
+  const second = !!life.quiz.tried; // 처음 틀리면 손해를 보고, 고른 보기를 지운 채 바로 한 번 더 풀어요
   const R = RULES.quiz;
+  const half = (lost) => addFx(life, Object.fromEntries(Object.entries(lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
   let fx = {};
-  if (kind === 'new') {
+  if (kind === 'new' && second) {
+    const entry = life.quizzes.find((q) => q.topic === topic);
+    if (right) { entry.again = true; fx = half(entry.lost); } else { life.pending.push(topic); life.missedAt = life.idx; }
+  } else if (kind === 'new') {
     const entry = { topic, variant, right, again: null, lost: null };
     if (!right) {
       entry.lost = life.stats.wealth >= R.wealth ? { wealth: R.wealth } : life.stats.food >= R.food ? { food: R.food } : { morale: R.morale };
       fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, -v])));
-      life.pending.push(topic);
-      life.missedAt = life.idx;
     } else fx = addFx(life, { morale: R.right });
     life.quizzes.push(entry);
-  } else if (kind === 'retry') {
+  } else if (kind === 'retry' && (right || second)) {
     const entry = life.quizzes.find((q) => q.topic === topic);
     entry.again = right;
     // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
-    if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
+    if (right && !node(s).retryAll) fx = half(entry.lost);
     if (!right) soul.review.push(topic);
-  } else fx = addFx(life, { morale: right ? R.right : -R.right });
+  } else if (kind === 'review' && (right || !second)) fx = addFx(life, { morale: right ? R.right : -R.right });
   if (right) soul.codex[topic] = 1;
-  const wit = right && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
+  const wit = right && !second && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
   if (wit) life.wit = (life.wit ?? 0) + 1;
-  life.result = { quiz: true, picked: i, right, fx, wit };
+  life.result = { quiz: true, picked: i, right, fx, wit, more: !right && !second };
+  if (!right && !second) life.quiz.tried = [i];
   s.screen = 'result';
 }
 export function next(s) {
   const n = node(s);
   s.life.redo = null;
+  if (s.life.result.quiz && s.life.result.more) { s.life.result = null; s.screen = 'node'; return; }
   if (n.type === 'quiz' && hasMoreQuiz(s, n)) { s.life.result = null; enterQuiz(s, n); } else advance(s);
 }
 function hasMoreQuiz(s, n) {

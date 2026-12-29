@@ -175,7 +175,7 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
   assert.ok(missed.length >= 5);
   G.reincarnate(s);
   const met = [];
-  playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review') met.push(v.topic.id); return true; } });
+  playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review' && !v.tried.length) met.push(v.topic.id); return true; } });
   assert.deepEqual(met, missed.slice(0, 2));
   assert.ok(met.every((id) => s.soul.codex[id] === 1));
 });
@@ -212,7 +212,7 @@ test('퀴즈를 틀리면 손해를 보고, 다른 문제를 맞히면 일부 �
   const s = G.newGame(5);
   let lost = 0; let back = 0;
   playLife(s, {
-    rand: rng(5), quiz: (v) => { asked.push(v.topic.id); return v.kind === 'retry'; },
+    rand: rng(5), quiz: (v) => { if (!v.tried.length) asked.push(v.topic.id); return v.kind === 'retry'; },
     onStep: (g) => { const r = g.life.result; if (g.screen === 'result' && r.quiz) { const sum = Object.values(r.fx).reduce((a, b) => a + b, 0); if (r.right) back += sum; else lost -= sum; } },
   });
   assert.ok(lost > 0 && back > 0 && back < lost);
@@ -267,6 +267,7 @@ test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 �
     playLife(s, { rand: rng(i * 31), era, quiz: () => false, onStep: (g) => {
       if (g.screen !== 'node') return;
       const n = G.node(g);
+      if (g.life.quiz?.tried && n.type === 'quiz') return; // 같은 문제를 바로 다시 푸는 것
       run = n.type === 'quiz' && !n.review && !n.retryAll ? run + 1 : 0;
       again += !!n.recall;
       assert.ok(run <= 1, `${era} 퀴즈가 ${run}번 잇달아 나와요`);
@@ -315,4 +316,27 @@ test('연도는 나이에 맞춰 흐르고, 글에 나온 해와 어긋나지 �
       if (said.length) assert.ok(said.some((y) => y >= Math.min(from, to) && y <= Math.max(from, to)) || Math.max(...said) < from /* 지난 일 이야기 */, `${id}.${x} ${G.yearText(s)} / ${said}`);
     });
   }
+});
+
+test('퀴즈를 틀리면 손해를 보고, 고른 보기를 지운 채 바로 다시 풀어 일부만 되찾아요', () => {
+  const s = G.newGame(4); G.beginBirth(s, 'joseon2'); G.setGender(s, 'm'); G.setWish(s, 'name' in ERAS.joseon2.wishes ? 'name' : Object.keys(ERAS.joseon2.wishes)[0]);
+  s.life.stats.wealth = 5;
+  s.life.idx = ERAS.joseon2.flow.indexOf('q1') - 1; G.advance(s);
+  const { topic } = s.life.quiz;
+  G.answer(s, 2);
+  assert.equal(s.life.stats.wealth, 3); assert.equal(s.soul.codex[topic], 0); assert.equal(s.life.wit, 0);
+  G.next(s);
+  assert.deepEqual(G.quizView(s).tried, [2]);
+  assert.equal(s.life.quiz.topic, topic);
+  const again = JSON.parse(JSON.stringify(s));
+  G.answer(s, 0);
+  assert.equal(s.life.stats.wealth, 4); assert.equal(s.soul.codex[topic], 1); assert.equal(s.life.pending.length, 0); assert.equal(s.life.wit, 0);
+  G.answer(again, 1); // 두 번째도 틀리면 나중에 다시 만나요
+  assert.equal(again.life.stats.wealth, 3); assert.deepEqual(again.life.pending, [topic]);
+  G.next(again); assert.notEqual(G.node(again).id, 'q1');
+});
+
+test('힌트에 정답이 그대로 나오지 않아요', () => {
+  const s = G.newGame(1); G.beginBirth(s, 'paleo');
+  for (const t of TOPICS) for (const variant of [0, 1]) { s.life.quiz = { topic: t.id, variant, kind: 'new', order: [0, 1, 2, 3] }; const v = G.quizView(s); assert.ok(v.hint && !v.hint.includes(t.q[variant].options[0]), t.id); }
 });

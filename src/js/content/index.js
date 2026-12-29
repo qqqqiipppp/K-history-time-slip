@@ -25,8 +25,7 @@ for (const era of Object.values(ERAS)) {
   }
 }
 
-// 선택마다 쌓이는 결. 직업을 정할 때 써요.
-export const LEANS = { craft: '손으로 만드는', field: '땅을 돌보는', road: '길을 다니는', care: '사람을 돌보는', lead: '사람을 모으는', guard: '몸으로 지키는', mind: '살피고 헤아리는' };
+// 선택마다 쌓이는 결이에요. 직업을 정할 때 써요: craft 만들기, field 땅 돌보기, road 다니기, care 돌보기, lead 이끌기, guard 지키기, mind 헤아리기
 
 export const TALENTS = {
   hand: { name: '손재주', desc: '손끝이 꼼꼼해요. 만들고 고치는 일을 잘해요.' },
