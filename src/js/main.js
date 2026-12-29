@@ -47,7 +47,7 @@ function show(html, { two = false, era = s?.life?.era ?? 'paleo' } = {}) {
   hold();
   document.documentElement.dataset.era = era;
   const now = document.querySelector('.now'); // 어느 시대, 몇 년인지 위쪽에 늘 보여 줘요
-  now.hidden = atTitle || !s?.life || !['node', 'result', 'birth', 'wish', 'past', 'memory'].includes(s.screen);
+  now.hidden = atTitle || !s?.life || !['node', 'result', 'birth', 'wish', 'past', 'memory', 'look'].includes(s.screen);
   document.querySelector('.brand').hidden = !now.hidden;
   if (!now.hidden) now.innerHTML = `<strong>${G.eraOf(s).name}</strong> <span>${G.yearText(s)}</span>`;
   app.innerHTML = `<div class="stage ${two ? 'two' : 'one'}">${html}</div>${canSave ? '' : '<p role="alert">이 브라우저에서는 저장할 수 없어요. 창을 닫으면 처음부터 시작해요.</p>'}`;
@@ -61,6 +61,9 @@ const chips = (fx) => {
   const list = Object.entries(fx ?? {}).filter(([, v]) => v);
   return list.length ? `<div class="chips">${list.map(([k, v]) => `<span class="chip ${v > 0 ? 'up' : 'down'}">${NAMES[k]} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}</div>` : '';
 };
+const warned = () => G.warnings(s).map(({ k, warn }) => `<p class="warn"><b>${NAMES[k]}${josa(NAMES[k], '이/가')} ${k === 'food' ? '모자라요' : '많이 낮아졌어요'}.</b> ${warn}</p>`).join('');
+const FOCUS = { health: '몸을 잘 돌보기', morale: '기운 내기', trust: '이웃을 자주 돕기', food: '먹을 것 모으기', wealth: '재산 모으기', skill: '솜씨 갈고닦기' };
+const STAGE = ['아직 이루지 못했어요', '조금 이루었어요', '이루었어요'];
 const photo = (id, all) => photosAt(id).slice(0, all ? 9 : 1).map((p) => // 유물·유적 사진과 출처. 도감에서는 모두, 다른 곳에서는 한 장만
   `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
     <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>`).join('');
@@ -185,11 +188,22 @@ function wish() {
   on('.pick', (id) => act(() => G.setWish(s, id)));
 }
 
+function look() { // 나이대가 바뀔 때: 달라진 상태와 까닭을 보고 힘쓸 일을 하나 골라요
+  const { life } = s; const list = G.lookBack(s); const wish = G.eraOf(s).wishes[life.wish];
+  show(`<div class="panel look"><p class="when">${G.node(s).until}살, 돌아보기</p><h2>지금 나는 어떤가요?</h2>
+    <p>그동안 달라진 것을 살펴보고, 앞으로 힘쓸 일을 <b>하나</b> 골라요.${list[0].again ? ' 고른 것은 지금 늘고, 해가 지나면 한 번 더 늘어요.' : ''}</p>
+    <div class="cards">${list.map((x) => `<div class="card"><button type="button" class="pick" data-id="${x.k}" ${x.plus ? '' : 'disabled'}>
+      <span class="label">${NAMES[x.k]} ${x.old === x.now ? x.now : `${x.old} → ${x.now}`}${x.name ? ` <span class="lv ${x.word}">${x.name}</span>` : ''}</span>
+      <span class="meta">${x.why ? `${x.why} ${x.v > 0 ? '+' : '−'}${Math.abs(x.v)}` : x.old === x.now ? '그대로예요.' : ''}</span>${x.warn ? `<span class="meta bad">${x.warn}</span>` : ''}
+      <span class="do">${x.plus ? `<b>${FOCUS[x.k]}</b> ${NAMES[x.k]} +${x.plus}` : '이미 가득 찼어요.'}</span></button></div>`).join('')}</div>
+    <p class="soft">이번 생의 목표 ‘${wish.name}’: ${STAGE[G.goal(s).stage]}.</p></div>`);
+  on('.pick', (id) => act(() => G.setFocus(s, id)));
+}
 function passage(n) {
   const { life } = s; const { fx, hungry, earned } = life.result;
   const lines = (typeof n.lines === 'function' ? n.lines(life) : n.lines).map((l) => G.say(s, l));
   scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite">${lines.map((l) => `<li class="yet">${l}</li>`).join('')}</ul>
-    <div class="after yet">${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${fx.trust < 0 ? '<p class="soft">해가 지나며 사람들과 조금 서먹해졌어요.</p>' : ''}${chips(fx)}</div>
+    <div class="after yet">${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${fx.trust < 0 ? '<p class="soft">해가 지나며 사람들과 조금 서먹해졌어요.</p>' : ''}${s.life.result.focus ? `<p class="gain">‘${FOCUS[s.life.result.focus]}’에 계속 힘쓴 덕분에 ${NAMES[s.life.result.focus]}${josa(NAMES[s.life.result.focus], '이/가')} 더 늘었어요.</p>` : ''}${chips(fx)}${warned()}</div>
     <div class="row"><button class="btn" data-next></button></div><button type="button" class="all">한꺼번에 보기</button>${works(n)}`);
   // 자리를 미리 잡아 두고 한 문장씩 보여 줘요. 그래서 단추가 늘 같은 자리에 있어요.
   const hidden = () => [...app.querySelectorAll('.days .yet')];
@@ -287,7 +301,7 @@ function result(n) {
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
-    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}
+    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}${warned()}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
@@ -375,7 +389,7 @@ function about() {
     ['skill', `기술 ${st.skill}`, '배우고 익힌 솜씨예요. 10까지 늘고, 높을수록 솜씨가 필요한 일이 잘돼요.'],
     ['talent', `타고난 재능: ${TALENTS[life.talent].name}`, TALENTS[life.talent].desc],
     ...(job ? [['job', `하는 일: ${job.name}`, `${job.desc} 이 일에 맞는 선택은 더 잘되고, 해마다 얻는 것도 있어요.`]] : []),
-    ['goal', `이번 생의 목표: ${era.wishes[life.wish].name}`, `${era.wishes[life.wish].desc} 지금까지는 ${['아직 이루지 못했어요', '조금 이루었어요', '이루었어요'][goal.stage]}.`],
+    ['goal', `이번 생의 목표: ${era.wishes[life.wish].name}`, `${era.wishes[life.wish].desc} 지금까지는 ${STAGE[goal.stage]}.`],
     ...(life.memory ? [['memory', `전생의 기억: ${MEMORIES[life.memory].name}`, '맞는 장면에서 보라색 선택지가 새로 열려요.']] : []),
     ...(life.wit ? [['wit', '슬기', '퀴즈를 맞혀 얻었어요. 하던 일이 실패하면 한 번 더 해 볼 수 있어요.']] : []),
     ...(life.tool ? [['tool', '잘 드는 뗀석기', '탁월하게 떼어 만든 도구예요. 사냥과 고기 손질이 더 잘돼요.']] : []),
@@ -435,6 +449,6 @@ function render() {
     if (s.screen === 'result') return result(n);
     return { passage, choice, job, mini, write: writing, quiz }[n.type](n);
   }
-  return { prologue, pick, past, birth, memory, wish, book, soul }[s.screen]();
+  return { prologue, pick, past, look, birth, memory, wish, book, soul }[s.screen]();
 }
 render();

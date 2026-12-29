@@ -90,6 +90,12 @@ ul.why { margin: 0; padding-left: 1.2em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 2px 12px; border-radius: 99px; font-size: 1rem; font-weight: 700; background: var(--paper-2); }
 .chip.up { color: var(--good); } .chip.down { color: var(--loss); }
+.look .cards { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
+.look .card > .pick { height: 100%; padding: 10px 14px; }
+.look .do { display: block; margin-top: 4px; }
+.lv.low, .card .meta.bad { color: var(--low); } .lv.even { color: var(--even); } .lv.high { color: var(--high); }
+.warn { padding: 8px 12px; border-left: 4px solid var(--low); background: #fff; }
+.warn b { color: var(--low); }
 .grade { font-weight: 700; }
 .grade.good { color: var(--good); } .grade.mid { color: var(--even); } .grade.bad { color: var(--loss); }
 .step { font-weight: 700; color: var(--accent); }

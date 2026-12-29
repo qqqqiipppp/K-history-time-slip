@@ -5,7 +5,7 @@ import { ERAS } from '../src/js/content/index.js';
 export function rng(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 
 // plan: { 장면id: 선택id }, 없는 장면은 무작위로 골라요.
-export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini = () => Math.floor(rand() * 4), memory, era, born, onStep = () => {} }) {
+export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini = () => Math.floor(rand() * 4), memory, era, born, focus = (l) => l[Math.floor(rand() * l.length)].k, onStep = () => {} }) {
   if (!s.life || s.life.wish) G.beginBirth(s, era);
   onStep(s);
   if (born) G.afterBirth(s); else G.setGender(s, rand() < 0.5 ? 'f' : 'm');
@@ -18,6 +18,7 @@ export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini =
     onStep(s);
     const n = G.node(s);
     if (s.screen === 'result') { G.next(s); continue; }
+    if (s.screen === 'look') { const l = G.lookBack(s).filter((x) => x.plus); G.setFocus(s, focus(l)); continue; }
     if (n.type === 'passage') G.advance(s);
     else if (n.type === 'mini') G.finishMini(s, mini(n));
     else if (n.type === 'write') G.write(s, rand() < 0.5 ? '불빛이 따뜻했다.' : '');

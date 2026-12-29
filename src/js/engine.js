@@ -65,6 +65,7 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
     gained: [], leanFrom: [], out: (era.either ?? []).map((pair) => pick(s, pair)), startAge: 0, decisions: 0,
   };
   addFx(s.life, era.roles[s.life.role].fx);
+  lookFrom(s.life, 0);
   s.screen = 'birth';
 }
 // 비워 두면 시대에 어울리게 뽑아 둔 이름을 그대로 써요. 글자와 숫자만 남겨서 화면에 안전하게 넣어요.
@@ -132,6 +133,7 @@ function fastForward(s) {
     advance(s, true);
   }
   life.stats.food = Math.max(life.stats.food, food);
+  lookFrom(life, life.startAge);
   if (life.log.length) s.screen = 'past'; else enter(s); // 지나온 일이 없으면 바로 시작해요
 }
 export function startNow(s) { enter(s); }
@@ -166,7 +168,7 @@ export function setJob(s, id) {
   life.jobAge = n.age;
   life.flags.job = id;
   read(s, j.text);
-  const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}));
+  const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}), `‘${j.name}’ 일을 시작해서`);
   const text = say(s, j.text) + (best ? ' 처음인데도 몸에 꼭 맞는 옷을 입은 것 같았어요.' : '');
   life.log.push({ age: n.age, text: say(s, j.log), key: false });
   life.result = { label: j.name, grade: null, text, fx, gained: null };
@@ -174,13 +176,14 @@ export function setJob(s, id) {
 }
 
 // ── 상태값 ──
-function addFx(life, fx = {}) {
+function addFx(life, fx = {}, why) { // why: 돌아보기에서 보여 줄 까닭
   const real = {};
   for (const [k, v] of Object.entries(fx)) {
     const before = life.stats[k];
     life.stats[k] = BARS.includes(k) ? clamp(before + v, 0, 100) : clamp(before + v, 0, k === 'skill' ? 10 : 99);
     if (life.stats[k] !== before) real[k] = life.stats[k] - before;
   }
+  if (why) (life.trace ??= []).push({ why, fx: real });
   return real;
 }
 function leanTo(life, lean, times, text) { for (const [k, v] of Object.entries(lean ?? {})) if (times) life.leanFrom.push({ k, v: v * times, text }); }
@@ -196,6 +199,7 @@ const at = (era, life, id) => era.nodes[id] ?? era.nodes[`${id}.${life.path}`];
 export function advance(s, quiet) {
   const { life } = s;
   const era = eraOf(s);
+  if (!quiet && s.screen === 'node' && lookDue(s)) { s.screen = 'look'; return; }
   life.result = null;
   if (life.next) { life.detour = life.next; life.next = null; } else {
     let to = life.idx;
@@ -204,6 +208,53 @@ export function advance(s, quiet) {
     else { life.detour = null; life.idx = to; }
   }
   if (quiet) { const n = node(s); if (n.type === 'passage' && n.until < life.startAge) enterPassage(s, n); } else enter(s);
+}
+// ── 돌아보기: 나이대가 바뀌면 달라진 상태와 까닭을 보고, 힘쓸 일을 하나 골라요 ──
+function lookFrom(life, age) { life.look = { age, stats: { ...life.stats }, decisions: life.decisions }; life.trace = []; }
+function lookDue(s) {
+  const { life } = s;
+  const n = node(s);
+  const from = life.look ?? { age: 0, decisions: 0 };
+  return n.type === 'passage' && !life.early && Math.floor(n.until / 10) > Math.floor(from.age / 10) && life.decisions - from.decisions >= RULES.look.after;
+}
+const ahead = (s) => { const era = eraOf(s); return era.flow.slice(s.life.idx + 1).filter((id) => id !== 'death').map((id) => at(era, s.life, id)); };
+const nextEat = (s) => ahead(s).find((n) => n?.eat)?.eat ?? 0;
+// 지금 상태가 낮은지 높은지. 식량은 다음에 먹을 만큼 있는지로 봐요. 낮으면 무슨 일이 생기는지도 알려 줘요.
+export function level(s, k, v = s.life.stats[k]) {
+  const { life } = s;
+  if (k === 'food') {
+    const eat = nextEat(s);
+    if (!eat) return {};
+    const earned = life.path && ['food', 'wealth'].includes(earns(s)) ? RULES.earn[earns(s)] : 0;
+    return v + life.stats.wealth + earned >= eat ? { word: 'high', name: '넉넉해요' } : { word: 'low', name: '모자라요', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠져요.' };
+  }
+  if (!BARS.includes(k)) return {};
+  if (v >= RULES.level.high) return { word: 'high', name: '높아요' };
+  if (v > RULES.level.low) return { word: 'even', name: '보통이에요' };
+  const sick = ahead(s).some((n) => n?.type === 'fate');
+  return { word: 'low', name: '낮아요', warn: { health: sick ? '이대로면 큰 병을 이기기 어려워요.' : '몸이 무거워서 힘든 일이 잘 안돼요.', morale: '자꾸 힘이 빠져서 하는 일마다 잘 안돼요.', trust: '부탁하거나 설득하는 일이 잘 안돼요.' }[k] };
+}
+// 방금 낮아져서 바로 알려 줘야 하는 상태
+export const warnings = (s) => Object.entries(s.life.result?.fx ?? {}).filter(([k, v]) => v < 0 && level(s, k).warn && !level(s, k, s.life.stats[k] - v).warn).map(([k]) => ({ k, warn: level(s, k).warn }));
+export function lookBack(s) {
+  const { life } = s;
+  const old = life.look?.stats ?? life.stats;
+  return Object.keys(RULES.look.focus).filter((k) => k !== 'wealth' || eraOf(s).wealth).map((k) => {
+    const now = life.stats[k];
+    const sum = {};
+    for (const t of life.trace ?? []) if (t.fx[k]) sum[t.why] = (sum[t.why] ?? 0) + t.fx[k];
+    const [why, v] = Object.entries(sum).filter(([, x]) => x * (now - old[k]) > 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0] ?? [];
+    const plus = Math.min(RULES.look.focus[k], (BARS.includes(k) ? 100 : k === 'skill' ? 10 : 99) - now);
+    return { k, old: old[k], now, why, v, plus, again: nextEat(s) > 0, ...level(s, k) };
+  });
+}
+export function setFocus(s, k) {
+  const { life } = s;
+  lookFrom(life, node(s).until);
+  addFx(life, { [k]: RULES.look.focus[k] }, '지난번 돌아보기에서 힘써서');
+  life.focus = k;
+  s.screen = 'node';
+  advance(s);
 }
 // 틀린 문제는 다른 장면을 하나 이상 겪은 뒤, 퀴즈가 잇달아 나오지 않는 자리에서 다시 물어요.
 function canRecall(s, after) {
@@ -221,17 +272,27 @@ function enter(s) {
 }
 function enterPassage(s, n) {
   const { life } = s;
-  const fx = addFx(life, lazy(n.fx, life));
+  const fx = addFx(life, lazy(n.fx, life), `‘${fill(lazy(n.title, life), life.name)}’ 때 일로`);
+  let focus = null;
   let hungry = 0;
   if (n.eat) {
-    if (life.path) { const k = earns(s); merge(fx, addFx(life, { [k]: RULES.earn[k] })); }
+    if (life.path) { const k = earns(s); merge(fx, addFx(life, { [k]: RULES.earn[k] }, `‘${eraOf(s).jobs[life.path].name}’ 일을 해서`)); }
+    if (life.focus) {
+      const more = addFx(life, { [life.focus]: RULES.look.focus[life.focus] }, '계속 힘써서');
+      if (more[life.focus]) focus = life.focus; // 이미 가득 찼으면 늘었다고 말하지 않아요
+      life.focus = null;
+      merge(fx, more);
+    }
     hungry = Math.max(0, n.eat - life.stats.food);
     const bought = Math.min(hungry, life.stats.wealth); // 모자란 식량은 재산으로 사요
     hungry -= bought;
-    merge(fx, addFx(life, { wealth: -bought }));
-    merge(fx, addFx(life, { food: -n.eat, health: -hungry * RULES.hunger, trust: life.stats.trust > 50 ? -RULES.fade : 0, morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }));
+    merge(fx, addFx(life, { wealth: -bought }, '모자란 식량을 사서'));
+    merge(fx, addFx(life, { food: -n.eat }, '해마다 먹어서'));
+    merge(fx, addFx(life, { health: -hungry * RULES.hunger }, '먹을 것이 모자라서'));
+    merge(fx, addFx(life, { trust: life.stats.trust > 50 ? -RULES.fade : 0 }, '해가 지나며 서먹해져서'));
+    merge(fx, addFx(life, { morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }, '들뜬 마음이 가라앉아서'));
   }
-  life.result = { fx, hungry, earned: n.eat && life.path ? earns(s) : null };
+  life.result = { fx, hungry, focus, earned: n.eat && life.path ? earns(s) : null };
 }
 // 하는 일이 해마다 가져다주는 것. 직업의 fx에서 가장 두드러진 것 하나예요. 솜씨만 느는 일은 만든 것을 바꿔 써요.
 export function earns(s) {
@@ -331,7 +392,7 @@ export function choose(s, id, again = false) {
   read(s, o.text, n.fact);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
   leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 골랐어요.`);
-  const fx = addFx(life, o.fx);
+  const fx = addFx(life, o.fx, `${n.age}살 때 ‘${c.label}’`);
   if (log) life.log.push({ age: n.age, text: log, key: !!n.key });
   if (n.key) {
     life.roads.push({
@@ -365,16 +426,16 @@ export function finishMini(s, score, great = 0) {
   read(s, o.text, n.fact);
   leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보였어요.`);
   if (o.log) life.log.push({ age: n.age, text: say(s, o.log) });
-  const fx = addFx(life, o.fx);
+  const fx = addFx(life, o.fx, `${n.age}살 때 ‘${n.title}’`);
   let more = null;
   if (n.makesTool && great) {
     life.tool = great;
     more = `탁월한 솜씨가 ${great}번 나와 ${great >= 3 ? '아주 ' : ''}날카로운 뗀석기를 얻었어요. 앞으로 사냥과 고기 손질이 더 잘돼요.`;
   } else if (n.usesTool && life.tool) {
-    merge(fx, addFx(life, { food: life.tool >= 3 ? 2 : 1 }));
+    merge(fx, addFx(life, { food: life.tool >= 3 ? 2 : 1 }, '날카로운 뗀석기를 써서'));
     more = '탁월하게 뗀 뗀석기를 창끝에 달아 고기를 더 얻었어요.';
   } else if (great >= RULES.great[n.game]) {
-    merge(fx, addFx(life, { skill: 1 }));
+    merge(fx, addFx(life, { skill: 1 }, '탁월한 솜씨가 나와서'));
     more = `탁월한 순간이 ${great}번이나 있었어요! 손이 그 느낌을 기억해요.`;
   }
   life.result = { label: n.title, text: say(s, o.text), fx, score, more, closer: closer(was, goal(s)) };
@@ -449,19 +510,19 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
   if (kind === 'new') {
     let entry = life.quizzes.find((q) => q.topic === topic);
     if (!tried.length) { entry = { topic, variant, right, again: null, lost: null }; life.quizzes.push(entry); }
-    if (right) { if (tried.length) entry.again = true; else fx = addFx(life, { morale: R.right }); } else {
+    if (right) { if (tried.length) entry.again = true; else fx = addFx(life, { morale: R.right }, '퀴즈를 맞혀서'); } else {
       const k = life.stats.wealth >= R.wealth ? 'wealth' : life.stats.food >= R.food ? 'food' : 'morale';
       entry.lost = { ...entry.lost, [k]: (entry.lost?.[k] ?? 0) + R[k] };
-      fx = addFx(life, { [k]: -R[k] });
+      fx = addFx(life, { [k]: -R[k] }, '퀴즈를 틀려서');
       if (last) { life.pending.push(topic); life.missedAt = life.idx; }
     }
   } else if (kind === 'retry' && (right || last)) {
     const entry = life.quizzes.find((q) => q.topic === topic);
     entry.again = right;
     // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
-    if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
+    if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])), '틀렸던 문제를 다시 맞혀서');
     if (!right) { soul.review.push(topic); (soul.stories ??= {})[topic] = about(life, topic); }
-  } else if (kind === 'review' && (right || !tried.length)) fx = addFx(life, { morale: right ? R.right : -R.right });
+  } else if (kind === 'review' && (right || !tried.length)) fx = addFx(life, { morale: right ? R.right : -R.right }, `퀴즈를 ${right ? '맞혀서' : '틀려서'}`);
   if (right) soul.codex[topic] = 1;
   const wit = right && !tried.length && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
   if (wit) life.wit = (life.wit ?? 0) + 1;

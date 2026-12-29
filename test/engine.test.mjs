@@ -374,3 +374,43 @@ test('유물 사진: 파일과 출처가 있고, 나오는 자리가 실제로 �
     for (const at of p.at) { const [era, id] = at.split('.'); assert.ok(id ? ERAS[era].nodes[id]?.fact : topic(at), at); }
   }
 });
+
+test('돌아보기: 한 생에 한 번에서 네 번, 힘쓰기로 한 일은 바로 그리고 해가 지난 뒤에 한 번 더 늘어요', () => {
+  let again = 0;
+  for (const era of ERA_ORDER) for (let n = 1; n <= 20; n++) {
+    const s = G.newGame(n * 31);
+    let looks = 0; let chosen = null;
+    playLife(s, { rand: rng(n), era, onStep: (g) => {
+      if (g.life.result?.focus) { assert.equal(g.life.result.focus, chosen); again++; }
+      if (g.screen === 'look') {
+        looks++;
+        for (const x of G.lookBack(g)) if (x.old !== x.now) assert.ok(x.why, `${era} ${x.k} 까닭이 없어요`);
+        const copy = JSON.parse(JSON.stringify(g));
+        G.setFocus(copy, 'trust');
+        assert.ok(copy.life.stats.trust >= g.life.stats.trust && copy.screen === 'node');
+      }
+      chosen = g.life.focus ?? chosen;
+    } });
+    assert.ok(looks >= 1 && looks <= 4, `${era} ${looks}`);
+  }
+  assert.ok(again > 100);
+});
+
+test('돌아보기 전에 저장한 생도 이어서 할 수 있어요', () => {
+  const s = G.newGame(3);
+  let stripped = false;
+  playLife(s, { rand: rng(3), era: 'three', onStep: (g) => { if (!stripped && g.life.idx === 3) { delete g.life.look; delete g.life.trace; delete g.life.focus; stripped = true; } } });
+  assert.ok(stripped && s.screen === 'book');
+});
+
+test('상태가 새로 낮아지면 그 자리에서 알려요', () => {
+  const s = G.newGame(5);
+  playLife(s, { rand: rng(5), era: 'paleo', onStep: (g) => {
+    if (g.screen !== 'result') return;
+    const { life } = JSON.parse(JSON.stringify(g));
+    const t = { ...g, life: { ...life, stats: { ...life.stats, trust: 28 }, result: { fx: { trust: -5 } } } };
+    assert.deepEqual(G.warnings(t).map((w) => w.k), ['trust']);
+    t.life.result.fx.trust = -1; // 전부터 낮았으면 되풀이하지 않아요
+    assert.deepEqual(G.warnings(t), []);
+  } });
+});
