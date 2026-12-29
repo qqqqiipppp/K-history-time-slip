@@ -478,3 +478,12 @@ test('살림을 이으면 재산은 그대로, 믿음은 반만 이어지고, �
     assert.ok(b.quizzes.some((q) => ERAS[era].nodes.q9.topics.includes(q.topic)), `${era} 다음 세대의 퀴즈`);
   }
 });
+
+test('내려다보기의 조건은 그 시대에 실제로 있는 장면과 선택지예요', () => {
+  for (const id of ERA_ORDER) for (const n of Object.values(ERAS[id].nodes).filter((x) => x.sky)) {
+    for (const [when] of n.left) for (const w of when.split('|').filter((x) => x.includes('='))) {
+      const [scene, choice] = w.split('=');
+      assert.ok(ERAS[id].nodes[scene]?.choices?.some((c) => c.id === choice), `${id}: ${w}`);
+    }
+  }
+});

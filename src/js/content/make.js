@@ -34,7 +34,7 @@ const rows = (l, list) => {
   const from = ([...l.name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) + l.decisions) % (rest.length || 1);
   return [...mine.slice(0, 1), ...rest.slice(from), ...rest.slice(0, from), ...list.filter(([when]) => !when)].slice(0, 3).map(([, text]) => text);
 };
-export const sky = (left, after, end, title = '하늘에서 내려다보기', ages = '내가 떠난 뒤') => ({ type: 'passage', sky: true, scene: 'sky', ages, title, lines: (l) => [...rows(l, left), ...after.map(([when, text]) => `<b>${when}</b> ${text}`), typeof end === 'function' ? end(l) : end] });
+export const sky = (left, after, end, title = '하늘에서 내려다보기', ages = '내가 떠난 뒤') => ({ type: 'passage', sky: true, left, scene: 'sky', ages, title, lines: (l) => [...rows(l, left), ...after.map(([when, text]) => `<b>${when}</b> ${text}`), typeof end === 'function' ? end(l) : end] });
 // 앞사람의 살림을 이어 살 사람을 골라요. 같은 시대 안에서만 이어지고, 시대가 바뀌면 다시 환생해요.
 export const KIN = {
   daughter: { name: '딸', gender: 'f', call: ['어머니', '아버지'] }, son: { name: '아들', gender: 'm', call: ['어머니', '아버지'] },
