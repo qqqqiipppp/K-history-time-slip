@@ -1,0 +1,195 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as G from '../src/js/engine.js';
+import { josa, fill } from '../src/js/text.js';
+import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
+import { TOPICS } from '../src/js/content/quizzes.js';
+import { RULES } from '../src/js/rules.js';
+import { playLife, rng } from './play.mjs';
+
+// 두 생을 이어서 플레이해요.
+function playTwo(seed, first = {}, second = {}) {
+  const rand = rng(seed * 7919);
+  const s = G.newGame(seed);
+  playLife(s, { rand, ...first });
+  G.reincarnate(s);
+  playLife(s, { rand, ...second });
+  return s;
+}
+// 조건에 맞는 판이 나올 때까지 씨앗을 바꿔요.
+function find(ok, first, second) {
+  for (let i = 1; i < 400; i++) { const s = playTwo(i, first, second); if (ok(s)) return s; }
+  assert.fail('조건에 맞는 판을 찾지 못했어요');
+}
+const topic = (id) => TOPICS.find((t) => t.id === id);
+
+test('조사는 받침에 맞게 붙어요', () => {
+  assert.equal(josa('바람', '은/는'), '은');
+  assert.equal(josa('아라', '을/를'), '를');
+  assert.equal(josa('별', '으로/로'), '로');
+  assert.equal(fill('{이름|이/가} {이름}에게', '솔'), '솔이 솔에게');
+});
+
+test('이야기 자료: 이어지는 장면, 기억, 퀴즈 주제가 모두 있어요', () => {
+  for (const era of Object.values(ERAS)) {
+    era.flow.forEach((id) => assert.ok(era.nodes[id], id));
+    const main = era.flow.filter((id) => era.nodes[id].type === 'choice' && !era.nodes[id].when).length;
+    const either = era.flow.some((id) => era.nodes[id].when) ? 1 : 0; // 약속 장면과 손님 장면은 둘 중 하나
+    assert.ok(main + either >= 8 && main + either <= 12, `${era.name} 결정 ${main + either}번`);
+    for (const n of Object.values(era.nodes)) {
+      if (n.type === 'mini') assert.equal(n.scores.length, 4);
+      (n.topics ?? []).forEach((id) => assert.equal(topic(id)?.level, n.level));
+      for (const c of n.choices ?? []) {
+        if (c.check) assert.ok(c.good && c.mid && c.bad, `${n.id}.${c.id}`);
+        else assert.ok(c.result, `${n.id}.${c.id}`);
+      }
+      if (n.key) n.choices.forEach((c) => assert.ok(c.road || c.memory, `${n.id}.${c.id} 가지 않은 길`));
+    }
+  }
+});
+
+test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심화 문제가 있어요', () => {
+  for (const t of TOPICS) {
+    assert.equal(t.q.length, 2);
+    t.q.forEach((q) => { assert.equal(new Set(q.options).size, 4, q.ask); assert.ok(q.why); });
+    assert.notEqual(t.q[0].ask, t.q[1].ask);
+  }
+  for (const era of ERA_ORDER) {
+    assert.ok(TOPICS.filter((t) => t.era === era && t.level === 'basic').length >= 4);
+    assert.ok(TOPICS.filter((t) => t.era === era && t.level === 'deep').length >= 1);
+  }
+});
+
+test('무작위 2,000판이 모두 끝까지 가고, 화면에 나갈 글이 온전해요', () => {
+  const seen = new Set();
+  let early = 0;
+  const look = (s, v) => {
+    const text = G.say(s, v);
+    assert.ok(text && !/\{이름|undefined|NaN|\[object/.test(text), text);
+    // 큰따옴표 속 대사 말고는 '~해요'로 맞춰요.
+    assert.ok(!/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
+  };
+  for (let i = 1; i <= 2000; i++) {
+    const s = playTwo(i, { onStep: check }, { onStep: check });
+    assert.equal(s.soul.books.length, 2);
+    for (const b of s.soul.books) {
+      early += b.early;
+      assert.equal(b.quizzes.length, 5);
+      assert.equal(b.quizzes.filter((q) => topic(q.topic).level === 'deep').length, 1);
+      assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
+      assert.ok(b.log.length >= 8 && b.wish.text && b.voice);
+    }
+  }
+  function check(s) {
+    const { life } = s;
+    for (const k of ['health', 'morale', 'trust']) assert.ok(life.stats[k] >= 0 && life.stats[k] <= 100);
+    assert.ok(life.stats.food >= 0 && life.stats.skill <= 10);
+    if (s.screen === 'result') { if (life.result.text) look(s, life.result.text); return; }
+    if (s.screen !== 'node') return;
+    const n = G.node(s);
+    seen.add(n.id);
+    look(s, n.title);
+    if (n.text) look(s, n.text);
+    if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
+    if (n.type === 'choice') {
+      const list = G.choices(s);
+      assert.ok(list.length >= 2 && list.length <= 5, n.id);
+      for (const c of list) for (const o of G.outcomesOf(life, c)) { look(s, o.text); look(s, o.log); if (o.next) assert.ok(ERAS[life.era].nodes[o.next]); }
+    }
+  }
+  for (const era of Object.values(ERAS)) for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type)) assert.ok(seen.has(id), `${id} 장면이 한 번도 안 나왔어요`);
+  const rate = early / 4000;
+  assert.ok(rate > 0.06 && rate < 0.16, `이른 죽음 ${rate}`);
+});
+
+test('전생에서 사슴을 나누면 기억이 생기고, 신석기 흉년에 새 선택지가 열려요', () => {
+  let opened = null;
+  const s = find((x) => x.soul.books[1].link?.used && x.soul.books[1].log.some((l) => l.age === 28),
+    { plan: { deer: 'share' } },
+    { memory: 'share', plan: { famine: 'share' }, onStep: (g) => { if (g.screen === 'node' && g.life.flags && G.node(g).id === 'famine') opened = G.choices(g).map((c) => c.id); } });
+  assert.ok(opened.includes('share') && !opened.includes('honest') && !opened.includes('lesson'));
+  const [first, second] = s.soul.books;
+  assert.ok(first.gained.includes('share'));
+  assert.equal(second.link.from, first.name);
+  assert.match(second.link.scene, new RegExp(first.name));
+});
+
+test('기억 세 가지가 저마다 다른 선택지를 열어요', () => {
+  const open = { share: 'share', broken: 'honest', teach: 'lesson' };
+  for (const [memory, id] of Object.entries(open)) {
+    const plan = { deer: memory === 'broken' ? 'hide' : 'share', teach: 'teach' };
+    find((x) => x.soul.books[1].link?.id === memory && x.soul.books[1].link.used, { plan }, {
+      plan: { famine: id }, onStep: (g) => { if (g.screen === 'memory') { if (!g.soul.memories.some((m) => m.id === memory)) g.soul.memories.push({ id: memory, era: 'x', name: '-', scene: '-' }); } }, memory,
+    });
+  }
+  assert.deepEqual(Object.keys(MEMORIES).sort(), Object.keys(open).sort());
+});
+
+test('기억이 없어도 두 번째 생을 끝까지 살 수 있어요', () => {
+  const s = find((x) => x.soul.memories.length === 0 && !x.soul.books.some((b) => b.early), { plan: { deer: 'dry', teach: 'chase' } },
+    { onStep: (g) => { if (g.screen === 'node' && G.node(g).id === 'famine') assert.ok(G.choices(g).every((c) => !c.memory)); } });
+  assert.equal(s.soul.books[1].link, null);
+});
+
+test('윗마을과 약속하면 이듬해 봄에 약속과 밭일이 겹쳐요', () => {
+  let met = false;
+  find((x) => x.soul.books[1].link?.used?.grade === 'good', { plan: { deer: 'share' } },
+    { memory: 'share', plan: { famine: 'share' }, onStep: (g) => { if (g.screen === 'node' && G.node(g).id === 'promise') { met = true; assert.ok(g.life.flags.pact); } if (g.screen === 'node' && G.node(g).id === 'visitor') assert.ok(!g.life.flags.pact); } });
+  assert.ok(met);
+});
+
+test('다음 생으로 능력치 보너스가 넘어가지 않아요', () => {
+  for (let i = 1; i < 60; i++) {
+    const s = G.newGame(i);
+    playLife(s, { rand: rng(i), plan: { deer: 'share' } });
+    G.reincarnate(s);
+    const role = ERAS.neo.roles[s.life.role].fx;
+    for (const k in RULES.start) assert.equal(s.life.stats[k], RULES.start[k] + (role[k] ?? 0));
+    G.setGender(s, 'f');
+    const before = { ...s.life.stats };
+    G.setMemory(s, 'share');
+    assert.deepEqual(s.life.stats, before);
+  }
+});
+
+test('퀴즈를 틀리면 손해를 보고, 다른 문제를 맞히면 일부 돌려받아요', () => {
+  const asked = [];
+  const s = G.newGame(5);
+  let lost = 0; let back = 0;
+  playLife(s, {
+    rand: rng(5), quiz: (v) => { asked.push([v.topic.id, v.retry]); return v.retry; },
+    onStep: (g) => { const r = g.life.result; if (g.screen === 'result' && r.quiz) { const sum = Object.values(r.fx).reduce((a, b) => a + b, 0); if (r.right) back += sum; else lost -= sum; } },
+  });
+  assert.ok(lost > 0 && back > 0 && back < lost);
+  const book = s.soul.books[0];
+  assert.equal(asked.length, book.quizzes.length * 2);
+  assert.ok(book.quizzes.every((q) => !q.right && q.again));
+  assert.ok(book.quizzes.every((q) => s.soul.codex[q.topic] === 1));
+});
+
+test('저장했다가 다시 열어도 똑같이 이어져요', () => {
+  const run = (save) => {
+    let s = G.newGame(77);
+    const rand = rng(3);
+    G.beginBirth(s); G.setGender(s, 'm'); G.setWish(s, 'keep');
+    for (let i = 0; i < 30 && s.screen !== 'book'; i++) {
+      if (save) s = JSON.parse(JSON.stringify(s));
+      const n = G.node(s);
+      if (s.screen === 'result') G.next(s);
+      else if (n.type === 'passage') G.advance(s);
+      else if (n.type === 'mini') G.finishMini(s, 2);
+      else if (n.type === 'write') G.write(s, '안녕');
+      else if (n.type === 'quiz') G.answer(s, 0);
+      else { const l = G.choices(s); G.choose(s, l[Math.floor(rand() * l.length)].id); }
+    }
+    return JSON.stringify(s);
+  };
+  assert.equal(run(true), run(false));
+});
+
+test('도감을 다 채우면 알아차리고, 처음부터 해도 도감은 남아요', () => {
+  const codex = Object.fromEntries(TOPICS.filter((t) => t.era === 'paleo').map((t) => [t.id, 1]));
+  assert.ok(G.codexDone(codex, 'paleo'));
+  assert.ok(!G.codexDone(codex, 'neo'));
+  assert.deepEqual(G.restart({ soul: { codex } }).soul.codex, codex);
+});

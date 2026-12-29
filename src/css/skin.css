@@ -1,0 +1,27 @@
+/* 색과 글꼴만 모아 둔 파일이에요. 디자인을 바꿀 때 이 파일과 js/skin.js를 고치면 돼요. */
+:root {
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --page: #14202b;
+  --on-page: #e8eef1;
+  --on-page-soft: #b3c1c9;
+  --paper: #f5f7f6;
+  --paper-2: #e6ebea;
+  --ink: #16211f;
+  --ink-soft: #47545a;
+  --line: #c3cdce;
+  --accent: #b23a12;
+  --on-accent: #ffffff;
+  --memory: #5b3fa8;
+  --memory-soft: #ece7fa;
+  --good: #1c6b45;
+  --bad: #a32a2a;
+  --even: #7a5600;
+  --radius: 14px;
+}
+[data-era="neo"] {
+  --page: #14291f;
+  --on-page: #e9f0ea;
+  --on-page-soft: #b2c5b8;
+  --accent: #0f6a5b;
+}
+[data-era="soul"] { --page: #1b1833; --on-page: #eeebfa; --on-page-soft: #beb7dc; --accent: #5b3fa8; }

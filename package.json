@@ -1,0 +1,1 @@
+{ "name": "k-history-time-slip", "private": true, "type": "module", "engines": { "node": ">=20" }, "scripts": { "start": "node tools/serve.mjs", "test": "node --test test/engine.test.mjs", "build": "node tools/build.mjs" } }
