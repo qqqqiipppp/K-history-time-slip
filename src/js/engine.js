@@ -405,38 +405,37 @@ export function quizView(s) {
   const { topic, variant, kind, order, tried = [] } = s.life.quiz;
   const t = TOPICS.find((x) => x.id === topic);
   const q = t.q[variant];
-  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), tried, why: q.why, hint: hint(t.note, q.options[0]) };
+  return { topic: t, kind, ask: q.ask, options: order.map((i) => ({ i, text: q.options[i] })), tried, left: RULES.quiz.tries - tried.length, why: q.why, hint: hint(t.note, q.options[0]) };
 }
 export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 섞어서 보여 줘요
   const { life, soul } = s;
   const { topic, variant, kind } = life.quiz;
   const right = i === 0;
-  const second = !!life.quiz.tried; // 처음 틀리면 손해를 보고, 고른 보기를 지운 채 바로 한 번 더 풀어요
+  const tried = life.quiz.tried ?? []; // 틀릴 때마다 조금씩 손해를 보고, 고른 보기를 지운 채 바로 다시 풀어요
+  const last = tried.length + 1 >= RULES.quiz.tries; // 세 번 틀리면 답을 알려 줘요
   const R = RULES.quiz;
-  const half = (lost) => addFx(life, Object.fromEntries(Object.entries(lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
   let fx = {};
-  if (kind === 'new' && second) {
-    const entry = life.quizzes.find((q) => q.topic === topic);
-    if (right) { entry.again = true; fx = half(entry.lost); } else { life.pending.push(topic); life.missedAt = life.idx; }
-  } else if (kind === 'new') {
-    const entry = { topic, variant, right, again: null, lost: null };
-    if (!right) {
-      entry.lost = life.stats.wealth >= R.wealth ? { wealth: R.wealth } : life.stats.food >= R.food ? { food: R.food } : { morale: R.morale };
-      fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, -v])));
-    } else fx = addFx(life, { morale: R.right });
-    life.quizzes.push(entry);
-  } else if (kind === 'retry' && (right || second)) {
+  if (kind === 'new') {
+    let entry = life.quizzes.find((q) => q.topic === topic);
+    if (!tried.length) { entry = { topic, variant, right, again: null, lost: null }; life.quizzes.push(entry); }
+    if (right) { if (tried.length) entry.again = true; else fx = addFx(life, { morale: R.right }); } else {
+      const k = life.stats.wealth >= R.wealth ? 'wealth' : life.stats.food >= R.food ? 'food' : 'morale';
+      entry.lost = { ...entry.lost, [k]: (entry.lost?.[k] ?? 0) + R[k] };
+      fx = addFx(life, { [k]: -R[k] });
+      if (last) { life.pending.push(topic); life.missedAt = life.idx; }
+    }
+  } else if (kind === 'retry' && (right || last)) {
     const entry = life.quizzes.find((q) => q.topic === topic);
     entry.again = right;
     // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
-    if (right && !node(s).retryAll) fx = half(entry.lost);
+    if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])));
     if (!right) soul.review.push(topic);
-  } else if (kind === 'review' && (right || !second)) fx = addFx(life, { morale: right ? R.right : -R.right });
+  } else if (kind === 'review' && (right || !tried.length)) fx = addFx(life, { morale: right ? R.right : -R.right });
   if (right) soul.codex[topic] = 1;
-  const wit = right && !second && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
+  const wit = right && !tried.length && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
   if (wit) life.wit = (life.wit ?? 0) + 1;
-  life.result = { quiz: true, picked: i, right, fx, wit, more: !right && !second };
-  if (!right && !second) life.quiz.tried = [i];
+  life.result = { quiz: true, picked: i, right, fx, wit, more: !right && !last };
+  if (!right && !last) life.quiz.tried = [...tried, i];
   s.screen = 'result';
 }
 export function next(s) {

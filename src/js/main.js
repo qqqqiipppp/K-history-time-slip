@@ -266,7 +266,7 @@ function result(n) {
     const v = G.quizView(s);
     if (r.more) scene(n, `<p class="grade bad">아쉬워요, 틀렸어요.</p><h2>${v.ask}</h2>
       <div class="cards"><div class="option wrong">내가 고른 답: ${v.options.find((o) => o.i === r.picked).text}</div></div>${chips(r.fx)}
-      <p>힌트를 보고 한 번 더 풀어 봐요.${G.node(s).retryAll ? '' : ' 맞히면 잃은 것을 절반쯤 되찾아요.'}</p>
+      <p>힌트를 보고 다시 풀어 봐요. 이 문제는 ${G.quizView(s).left}번 더 풀 수 있어요.</p>
       <div class="row"><button class="btn" data-next>힌트 보고 다시 풀기</button></div>`);
     else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
@@ -403,6 +403,9 @@ function open_(id, arg) {
   });
   dialog.showModal(); dialog.scrollTop = 0;
 }
+const full = document.querySelector('#full'); // 전체 화면을 지원하지 않는 기기(아이폰)에서는 단추를 숨겨요
+full.hidden = !document.fullscreenEnabled;
+full.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {})));
 document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open_(b.dataset.open)));
 
 function render() {

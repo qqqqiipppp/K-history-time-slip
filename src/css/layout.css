@@ -149,6 +149,7 @@ dialog::backdrop { background: #000a; }
 .entry .icon { font-size: 1.5rem; }
 .codex.full .entry { border-color: #b98a1d; box-shadow: inset 0 0 0 2px #f2d27a; }
 
+@media (max-width: 859px) { #full span { display: none; } }
 @media (max-width: 420px) { .brand { font-size: 0; } .brand::before { content: "환생 중"; font-size: 1rem; } }
 @media (min-width: 860px) {
   .stage.two { grid-template-columns: minmax(300px, 5fr) 7fr; align-items: start; gap: 20px; }

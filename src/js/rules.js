@@ -25,5 +25,5 @@ export const RULES = {
   wit: 1,           // 한 번에 지닐 수 있는 슬기
   tool: 0.06, toolMax: 0.18, // 탁월하게 뗀 횟수마다 도구를 쓰는 일이 잘될 가능성
   great: { cast: 2, rhythm: 4, hut: 3 }, // 이만큼 탁월하면 기술을 1 더 얻어요
-  quiz: { wealth: 2, food: 2, morale: 8, recover: 0.5, right: 3 },
+  quiz: { tries: 3, wealth: 1, food: 1, morale: 3, recover: 0.5, right: 3 },
 };

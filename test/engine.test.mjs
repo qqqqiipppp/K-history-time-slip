@@ -319,21 +319,23 @@ test('연도는 나이에 맞춰 흐르고, 글에 나온 해와 어긋나지 �
   }
 });
 
-test('퀴즈를 틀리면 손해를 보고, 고른 보기를 지운 채 바로 다시 풀어 일부만 되찾아요', () => {
+test('퀴즈를 틀리면 손해를 보고, 고른 보기를 지운 채 다시 풀며, 세 번 틀리면 답을 봐요', () => {
   const s = G.newGame(4); G.beginBirth(s, 'joseon2'); G.setGender(s, 'm'); G.setWish(s, 'name' in ERAS.joseon2.wishes ? 'name' : Object.keys(ERAS.joseon2.wishes)[0]);
   s.life.stats.wealth = 5;
   s.life.idx = ERAS.joseon2.flow.indexOf('q1') - 1; G.advance(s);
   const { topic } = s.life.quiz;
   G.answer(s, 2);
-  assert.equal(s.life.stats.wealth, 3); assert.equal(s.soul.codex[topic], 0); assert.equal(s.life.wit, 0);
+  assert.equal(s.life.stats.wealth, 4); assert.equal(s.soul.codex[topic], 0); assert.equal(s.life.wit, 0);
   G.next(s);
   assert.deepEqual(G.quizView(s).tried, [2]);
   assert.equal(s.life.quiz.topic, topic);
   const again = JSON.parse(JSON.stringify(s));
   G.answer(s, 0);
   assert.equal(s.life.stats.wealth, 4); assert.equal(s.soul.codex[topic], 1); assert.equal(s.life.pending.length, 0); assert.equal(s.life.wit, 0);
-  G.answer(again, 1); // 두 번째도 틀리면 나중에 다시 만나요
-  assert.equal(again.life.stats.wealth, 3); assert.deepEqual(again.life.pending, [topic]);
+  G.answer(again, 1); assert.ok(again.life.result.more); // 두 번 틀려도 아직 풀 수 있어요
+  G.next(again); assert.deepEqual(G.quizView(again).tried, [2, 1]);
+  G.answer(again, 3); // 세 번 틀리면 답을 보고, 나중에 다른 모양으로 다시 만나요
+  assert.ok(!again.life.result.more); assert.equal(again.life.stats.wealth, 2); assert.deepEqual(again.life.pending, [topic]);
   G.next(again); assert.notEqual(G.node(again).id, 'q1');
 });
 
