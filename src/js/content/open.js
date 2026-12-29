@@ -21,13 +21,13 @@ export const open = {
   lastAge: 50, earlyAge: 30,
   wishes: {
     see: { name: '새로운 것을 두 눈으로 보기', desc: '낯선 것 앞에서 달아나지 않으면 이루어져요.',
-      done: (l) => { const n = [l.flags.guest, l.flags.wire, l.flags.curious].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.guest, l.flags.wire, l.flags.curious].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['문틈으로만 봤더니 세상이 전부 길쭉했어요.', '새것 몇 가지를 만져 봤어요. 뜨거운 것도 있었어요.', '눈이 하도 커져서 돌아오지 않는대요. 소망을 이루었어요.'] },
     equal: { name: '사람 위에 사람 없는 날 보기', desc: '눌린 이들의 편에 서면 이루어져요.',
-      done: (l) => { const n = [l.flags.stood, l.flags.paper, l.flags.shared].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.stood, l.flags.paper, l.flags.shared].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['그날이 왔다는 소식은 들었는데, 우리 골목까지는 아직이래요.', '이름 뒤에 붙은 말이 조금 바뀌었어요. 발음이 어색해서 좋아요.', '서로 “여보시오.” 하고 불렀어요. 누구에게나 똑같이요. 소망을 이루었어요.'] },
     keep: { name: '소중한 것을 지키기', desc: '빼앗기고 버려지는 것을 지키면 이루어져요.',
-      done: (l) => { const n = [l.flags.book, l.flags.kept, l.flags.friend].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.book, l.flags.kept, l.flags.friend].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['지키고 싶은 것이 너무 많아 손이 모자랐어요.', '하나는 끝까지 지켰어요. 그 하나가 꽤 컸어요.', '세상이 다 바뀌어도 품속의 것은 그대로예요. 소망을 이루었어요.'] },
   },
   jobs: {

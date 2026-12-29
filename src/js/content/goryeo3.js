@@ -28,7 +28,7 @@ export const goryeo3 = {
       done: (l) => { const n = [l.flags.across, l.flags.mainland, l.stats.health >= 55].filter(Boolean).length; return n >= 2 ? 2 : n; },
       ends: ['건너편 산은 끝까지 바라보기만 했어요.', '건너편 땅을 밟았을 때, 발밑이 자꾸 출렁이는 것 같았어요.', '건너편 언덕에 심은 감나무가 열매를 맺었어요. 소망을 이루었어요.'] },
     table: { name: '굶는 사람 없는 갯마을', desc: '먹을 것을 나누고 이웃을 지키면 이루어져요.',
-      done: (l) => { const n = [l.flags.fed, l.flags.across, l.stats.trust >= 65].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.fed, l.flags.across, l.stats.trust >= 65].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['바다는 넓었지만 밥상은 자주 비었어요.', '적어도 우리 골목에서는 한 집이 굶으면 모두가 알았어요.', '갯마을 굴뚝에는 저녁마다 빠짐없이 연기가 났어요. 소망을 이루었어요.'] },
   },
   jobs: {

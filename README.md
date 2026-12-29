@@ -1,7 +1,12 @@
 # 70만 년째 환생 중이지만 매번 새롭습니다
 
 구석기부터 다시 태어나며 한국사 속 보통 사람의 삶을 살아 보는 초등 5~6학년용 웹 게임이에요.
-지금은 스토리 모드의 두 생(구석기 → 신석기)을 이어서 해 볼 수 있어요.
+구석기부터 일제강점기까지 열여섯 시대가 있어요.
+
+- **스토리 모드**: 구석기부터 차례로 다시 태어나며 기억이 이어져요.
+- **자유 모드**: 시대, 성별, 시작 나이(10·20·30대)를 골라 한 생만 살아 봐요. 신분은 무작위예요.
+
+직업은 어릴 때의 선택, 재능, 태어난 집, 전생의 버릇을 더해 셋을 권해요.
 
 - 게임 주소: https://qqqqiipppp.github.io/K-history-time-slip/
 - 서버와 회원 가입이 없어요. 진행과 한 줄 쓰기는 쓰는 기기의 브라우저에만 저장돼요.
@@ -28,10 +33,11 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 그림 | `src/js/skin.js` (넣는 법: `src/assets/art/README.md`) |
 | 색, 글꼴 | `src/css/skin.css` |
 | 배치 | `src/css/layout.css` |
-| 이야기와 선택지 | `src/js/content/paleo.js`, `neo.js` |
-| 퀴즈와 도감 | `src/js/content/quizzes.js` |
+| 시대마다의 이야기, 직업, 선택지, 퀴즈 | `src/js/content/` 안의 시대 파일 (예: `joseon2.js`는 조선 후기) |
+| 시대 순서 | `src/js/content/index.js` |
+| 구석기와 신석기의 퀴즈 | `src/js/content/quizzes.js` |
 | 기억 카드, 재능 | `src/js/content/index.js` |
-| 확률, 처음 상태값 | `src/js/rules.js` |
+| 확률, 처음 상태값, 직업 점수 | `src/js/rules.js` |
 | 미니게임 | `src/js/minigames.js` |
 
 역사 근거와 아직 확인하지 못한 점은 `docs/history-notes.md`에 있어요.

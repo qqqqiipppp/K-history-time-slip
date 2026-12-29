@@ -20,13 +20,13 @@ export const joseon1 = {
   lastAge: 60, earlyAge: 37,
   wishes: {
     door: { name: '닫힌 문 하나 열기', desc: '신분과 성별의 벽 앞에서 물러서지 않으면 이루어져요.',
-      done: (l) => { const n = [l.flags.opened, l.flags.friend, l.flags.taught].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.opened, l.flags.friend, l.flags.taught].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['문은 끝까지 무거웠어요. 그래도 문틈으로 들어오는 빛은 봤어요.', '문 하나가 손바닥만큼 열렸어요. 고양이는 지나갈 수 있어요.', '{이름|이/가} 연 문으로 아이들이 뛰어 들어가요. 소망을 이루었어요.'] },
     learn: { name: '마음껏 배우기', desc: '기술을 쌓고 글을 익히면 이루어져요.',
       done: (l) => { const n = Number(l.stats.skill >= 6) + Number(l.stats.skill >= 8 || !!l.flags.read); return n; },
       ends: ['배우고 싶은 것이 책장보다 많았어요. 다음 생을 기다려요.', '책 몇 권을 끝까지 읽었어요. 덮는 순간이 가장 아쉬웠어요.', '배운 것이 넘쳐 옆 사람에게 흘러갔어요. 소망을 이루었어요.'] },
     friend: { name: '막새와 끝까지 친구 하기', desc: '손가락질을 받아도 막새 곁에 서면 이루어져요.',
-      done: (l) => { const n = [l.flags.friend, l.flags.stood, l.flags.saved].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.friend, l.flags.stood, l.flags.saved].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['막새를 마지막으로 본 날이 언제였는지 기억이 안 나요. 그게 가장 슬퍼요.', '멀리 살아도 바람이 불면 막새는 내 냄새를 알아챘대요.', '한 사람은 갓을, 한 사람은 패랭이를 벗고 나란히 물장구를 쳤어요. 소망을 이루었어요.'] },
   },
   jobs: {

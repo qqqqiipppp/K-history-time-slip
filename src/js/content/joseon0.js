@@ -28,7 +28,7 @@ export const joseon0 = {
       done: (l) => { const n = [l.flags.wallmark, l.flags.clock, l.stats.skill >= 7].filter(Boolean).length; return n >= 2 ? 2 : n; },
       ends: ['한양은 넓고 {이름}의 흔적은 작았어요. 발자국은 비에 씻겼지만요.', '성벽 돌 하나, 다리 난간 하나에 {이름}의 손때가 묻어 있어요.', '육백 년 뒤 사람들도 {이름|이/가} 만진 돌 곁을 걸어요. 소망을 이루었어요.'] },
     fair: { name: '억울한 사람 없는 골목', desc: '억울한 이를 돕고 목소리를 내면 이루어져요.',
-      done: (l) => { const n = [l.flags.helped, l.flags.read, l.stats.trust >= 65].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.helped, l.flags.read, l.stats.trust >= 65].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['억울한 일은 오늘도 있었어요. 그래도 들어 주는 귀가 하나는 있었어요.', '북을 치러 가는 사람 옆에 같이 걷는 사람이 생겼어요.', '이 골목에서는 억울한 일이 생기면 온 동네가 함께 나서요. 소망을 이루었어요.'] },
   },
   jobs: {

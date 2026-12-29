@@ -175,6 +175,7 @@ function enterPassage(s, n) {
   const fx = addFx(life, lazy(n.fx, life));
   let hungry = 0;
   if (n.eat) {
+    if (life.path && eraOf(s).wealth) merge(fx, addFx(life, { food: RULES.earn }));
     hungry = Math.max(0, n.eat - life.stats.food);
     const bought = Math.min(hungry, life.stats.wealth); // 모자란 식량은 재산으로 사요
     hungry -= bought;

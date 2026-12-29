@@ -23,13 +23,13 @@ export const goryeo1 = {
   lastAge: 56, earlyAge: 37,
   wishes: {
     inn: { name: '누구든 쉬어 가는 집 만들기', desc: '낯선 손님을 받아들이고 도우면 이루어져요.',
-      done: (l) => { const n = [l.flags.guest, l.flags.arab, l.flags.captive].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.guest, l.flags.arab, l.flags.captive].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['문은 있었지만 자주 닫혀 있었어요.', '비 오는 날 문을 두드린 사람은 누구나 국 한 그릇을 얻었어요.', '다섯 나라 말로 “잘 잤습니다.”를 들은 집이 되었어요. 소망을 이루었어요.'] },
     name: { name: '세상에 내 물건 알리기', desc: '기술이나 재산을 쌓으면 이루어져요.',
       done: (l) => { const n = Number(l.stats.skill >= 8) + Number(l.stats.wealth >= 9) + Number(l.stats.skill >= 6); return Math.min(2, n); },
       ends: ['물건은 벽란도를 넘지 못했어요. 그래도 이웃집 부엌마다 하나씩 있어요.', '송나라 배에 {이름}의 물건이 한 상자 실렸어요.', '바다 건너 시장에서도 고려 물건 하면 {이름}의 것을 찾았어요. 소망을 이루었어요.'] },
     peace: { name: '온 식구가 전쟁에서 무사하기', desc: '피란길과 전쟁 속에서 사람을 지키면 이루어져요.',
-      done: (l) => { const n = [l.flags.refuge, l.flags.dam, l.stats.health >= 55].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.refuge, l.flags.dam, l.stats.health >= 55].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['밥상에 빈자리가 생겼어요. 그 자리에도 늘 숟가락을 놓았어요.', '모두는 아니지만 여럿이 다시 한 밥상에 앉았어요.', '전쟁이 세 번 지나갔는데 밥상은 오히려 더 북적여요. 소망을 이루었어요.'] },
   },
   jobs: {

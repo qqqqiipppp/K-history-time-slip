@@ -26,7 +26,7 @@ export const imjin = {
       done: (l) => { const n = Number(!!l.flags.friend) + Number(!!l.flags.back); return n; },
       ends: ['누룽지 냄새가 나면 아직도 뒤를 돌아봐요.', '솥은 하나, 숟가락은 둘. 하나는 늘 비워 두었어요.', '바닥까지 박박 긁어 먹었어요. 누룽지는 반으로 딱 나누고요. 소망을 이루었어요.'] },
     names: { name: '이름 남겨 주기', desc: '이름 없는 사람들의 일을 적고 전하면 이루어져요.',
-      done: (l) => { const n = [l.flags.names, l.flags.told, l.flags.kept].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.names, l.flags.told, l.flags.kept].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['적지 못한 이름이 파도처럼 밀려왔다 밀려갔어요.', '몇 사람의 이름은 남았어요. 종이가 모자랐을 뿐이에요.', '장군의 이름 옆에 노 젓던 사람의 이름도 남았어요. 소망을 이루었어요.'] },
   },
   jobs: {

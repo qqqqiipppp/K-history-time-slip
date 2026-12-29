@@ -19,10 +19,10 @@ export const three = {
       done: (l) => (l.stats.skill >= 9 || (l.flags.tower2 && l.stats.skill >= 6) ? 2 : l.flags.tower2 || l.stats.skill >= 6 ? 1 : 0),
       ends: ['높은 탑은 다른 이들의 손으로 올라갔어요. {이름|은/는} 그 그늘에서 잘 쉬었어요.', '탑 어딘가에 {이름}의 손자국 하나쯤은 남아 있어요.', '구름 닿는 탑에 {이름}의 솜씨가 들어 있어요. 소망을 이루었어요.'] },
     friend: { name: '국경 너머 친구와 다시 만나기', desc: '편을 가르지 않고 마로를 도우면 이루어져요.',
-      done: (l) => { const n = [l.flags.maro, l.flags.shelter, l.flags.mercy].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.maro, l.flags.shelter, l.flags.mercy].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['마로의 소식은 끝내 듣지 못했어요. 탑을 볼 때마다 마음이 쓰였어요.', '마로가 살아 있다는 소식을 들었어요. 그것만으로도 밥맛이 돌아왔어요.', '백제 사람, 신라 사람 하지 않고 나란히 앉아 떡을 먹었어요. 소망을 이루었어요.'] },
     name: { name: '신분보다 이름으로 불리기', desc: '믿음을 얻고 억울한 일에 목소리를 내면 이루어져요.',
-      done: (l) => { const n = [l.flags.spoke, l.stats.trust >= 65, l.stats.skill >= 7].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.spoke, l.stats.trust >= 65, l.stats.skill >= 7].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['끝까지 ‘누구네 집 아이’로 불렸어요. 그래도 뭉게구름처럼 자유로운 날이 있었어요.', '골목에서는 다들 {이름}의 이름을 불렀어요.', '어느 집에서 태어났는지 묻는 사람이 없어졌어요. 그냥 {이름}, 그거면 충분했어요. 소망을 이루었어요.'] },
   },
   jobs: {

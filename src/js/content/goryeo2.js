@@ -23,13 +23,13 @@ export const goryeo2 = {
   lastAge: 57, earlyAge: 38,
   wishes: {
     free: { name: '어디서 왔는지 당당히 말하기', desc: '숨기지 않고 억울한 이의 편에 서면 이루어져요.',
-      done: (l) => { const n = [l.flags.proud, l.flags.spoke, l.flags.kept].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.proud, l.flags.spoke, l.flags.kept].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['“고향이 어디요?” 그 물음 앞에서 늘 말끝을 흐렸어요.', '가까운 이들에게는 고향 이야기를 들려줬어요.', '“나는 명학소에서 났소.” 이제 그 말을 하면 사람들이 의자를 내줘요. 소망을 이루었어요.'] },
     crane: { name: '흙 위에 학 날리기', desc: '기술을 높이 쌓거나 솜씨를 전하면 이루어져요.',
       done: (l) => (l.stats.skill >= 9 || (l.stats.skill >= 6 && l.flags.taught) ? 2 : l.stats.skill >= 6 || l.flags.taught ? 1 : 0),
       ends: ['학은 끝내 날지 못했지만, 꿈에서는 자주 날았어요.', '작은 그릇 안쪽에서 학 한 마리가 날개를 폈어요.', '{이름}의 손끝에서 난 것들이 구름처럼 멀리 갔어요. 소망을 이루었어요.'] },
     meal: { name: '흩어진 이웃과 다시 밥 먹기', desc: '이웃을 돕고 믿음을 쌓으면 이루어져요.',
-      done: (l) => { const n = [l.flags.neighbor, l.flags.kept, l.stats.trust >= 65].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.neighbor, l.flags.kept, l.stats.trust >= 65].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['밥상은 끝내 다시 모이지 못했어요. 솥 냄새만 기억해요.', '셋이 모였어요. 빈자리에는 밥그릇만 놓았어요.', '한 마을만큼 큰 밥상이 차려졌어요. 소망을 이루었어요.'] },
   },
   jobs: {

@@ -27,10 +27,10 @@ export const colony = {
   lastAge: 45, earlyAge: 31,
   wishes: {
     word: { name: '우리말 지키기', desc: '우리말과 우리 이름을 지키면 이루어져요.',
-      done: (l) => { const n = [l.flags.words, l.flags.named, l.flags.taught].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.words, l.flags.named, l.flags.taught].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['입안에서 굴리던 말들이 다 나오지 못했어요. 그래도 꿈은 늘 우리말로 꿨어요.', '낱말 몇 개를 품에 숨겨 겨울을 넘겼어요.', '그 말들로 노래하고, 다투고, 이름을 불러요. 소망을 이루었어요.'] },
     stand: { name: '함께 목소리 내기', desc: '옳지 않은 일 앞에 함께 서면 이루어져요.',
-      done: (l) => { const n = [l.flags.cheer, l.flags.stood, l.flags.helped].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.cheer, l.flags.stood, l.flags.helped].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['속으로만 외친 만세도 만세였을까요? 메아리는 그렇다고 했어요.', '한 번은 크게 외쳤어요. 그 소리가 산을 몇 개 넘었는지는 몰라요.', '내 소리에 메아리가, 메아리에 온 산이 답했어요. 소망을 이루었어요.'] },
     child: { name: '아이들이 마음껏 웃는 세상', desc: '아이들을 지키고 웃게 하면 이루어져요.',
       done: (l) => { const n = [l.flags.child, l.flags.taught, l.flags.fed].filter(Boolean).length; return n >= 2 ? 2 : n; },
@@ -139,7 +139,7 @@ export const colony = {
       c('burn', '무서워서 숨긴 책을 다 없애요', o('m-7', '아궁이에서 을지문덕 장군이 탔어요. 재가 오래 따뜻했어요.', '숨겨 두었던 책을 없앴어요.')),
     ]),
     q4: quiz('street', 'basic', ['k-cheongsan', 'k-bang', 'k-imjeong', 'k-samil', 'k-mudan'], '주막의 귓속말', '주막 구석에서 만주를 다녀온 나그네가 귓속말을 해요. “홍범도 장군, 김좌진 장군 이야기는 들었소?”'),
-    student: choice('street', 29, '통학 열차의 댕기', (l) => '1929년 가을, 나주역에서 일본인 학생이 우리 여학생의 댕기를 잡아당기며 놀렸어요. 말리던 남동생과 싸움이 났는데 경찰은 우리 학생만 혼내요! 며칠 뒤 광주의 학생들이 거리로 나왔어요. ' + (l.flags.child ? '어린이날에 함께 놀던 아이들이 벌써 학생이에요!' : '교복 입은 얼굴들이 아직 앳돼요.'), '광주 학생 항일 운동은 전국으로 번져 오만 명이 넘는 학생이 함께했어요. 3·1 운동 뒤 가장 큰 항일 운동이에요.', [
+    student: choice('street', 29, '통학 열차의 댕기', (l) => '1929년 가을, 나주역에서 일본인 학생이 우리 여학생의 댕기를 잡아당기며 놀렸어요. 말리던 사촌 동생과 싸움이 났는데 경찰은 우리 학생만 혼내요! 며칠 뒤 광주의 학생들이 거리로 나왔어요. ' + (l.flags.child ? '어린이날에 함께 놀던 아이들이 벌써 학생이에요!' : '교복 입은 얼굴들이 아직 앳돼요.'), '광주 학생 항일 운동은 전국으로 번져 오만 명이 넘는 학생이 함께했어요. 3·1 운동 뒤 가장 큰 항일 운동이에요.', [
       c('door', '쫓기는 학생들에게 문을 열어 줘요', [o('t8 m4', '장롱에 둘, 독 안에 하나, 이불 밑에 셋! 순사가 가자 독에서 간장 묻은 얼굴이 나왔어요.', '쫓기는 학생들을 집에 숨겨 줬어요.', { flags: { helped: true, child: true } }), o('t5', '다섯은 숨겼고 하나는 담을 넘었어요. 발이 아주 빨랐어요.', '학생들을 집에 숨겨 줬어요.', { flags: { helped: true } }), o('h-5 w-2', '들켜서 나도 끌려갔다 왔어요. 학생들이 경찰서 앞에서 기다려 줬어요.', '학생들을 숨기다 함께 붙잡혔어요.', { flags: { helped: true, stood: true } })], { check: { base: 0.48, talent: 'eye' } }),
       c('walk', '학생들과 함께 걸어요', o('t6 m6 h-4', '“조선 학생 만세!” 메아리가 외쳤어요. 처음으로 남의 말을 따라 한 게 아니었어요. 제가 먼저 말했어요!', '광주의 학생들과 함께 거리를 걸었어요.', { flags: { stood: true, cheer: true } })),
       c('spread', '다른 도시로 소식을 전해요', o('t6 s1', '편지를 떡 속에, 신발 속에 넣어 보냈어요. 겨울에는 경성에서도 학생들이 일어났어요.', '학생들의 소식을 다른 도시에 전했어요.', { flags: { helped: true } })),

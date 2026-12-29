@@ -18,6 +18,7 @@ export const RULES = {
   rebirth: [0.4, 1, 3],
   // 직업 점수: 재능, 집안, 전생의 버릇. stat은 상태 몇마다 1점인지, best는 가장 어울리는 일을 골랐을 때 얻는 것
   job: { talent: 2.5, home: 1.5, echo: 1, stat: 15, best: { skill: 1 } },
+  earn: 1,          // 직업을 얻은 뒤, 해가 여럿 지날 때마다 벌어 오는 식량
   hunger: 6,        // 모자란 식량 1마다 깎이는 건강
   fade: 4,          // 해가 여럿 지날 때마다 옅어지는 신뢰
   quiz: { wealth: 2, food: 2, morale: 8, recover: 0.5, right: 3 },

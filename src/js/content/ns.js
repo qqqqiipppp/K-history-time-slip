@@ -16,7 +16,7 @@ export const ns = {
   lastAge: 57, earlyAge: 36,
   wishes: {
     far: { name: '바다 건너를 보고 돌아오기', desc: '먼 바다를 다녀오고 그곳 사람과 친구가 되면 이루어져요.',
-      done: (l) => { const n = [l.flags.voyage, l.flags.friend, l.stats.skill >= 7].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.voyage, l.flags.friend, l.stats.skill >= 7].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['바다 끝에는 결국 가 보지 못했어요. 대신 이 섬의 바위 이름은 다 알아요.', '바다 건너의 저녁 냄새를 한 번은 맡아 보았어요.', '바다 건너에도 {이름}의 이름을 부르는 사람이 있어요. 소망을 이루었어요.'] },
     safe: { name: '아무도 잡혀가지 않는 섬', desc: '잡혀간 사람을 돕고 이웃을 지키면 이루어져요.',
       done: (l) => { const n = [l.flags.freed, l.flags.guarded, l.stats.trust >= 65].filter(Boolean).length; return n >= 2 ? 2 : n; },

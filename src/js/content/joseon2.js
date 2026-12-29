@@ -16,13 +16,13 @@ export const joseon2 = {
   lastAge: 60, earlyAge: 36,
   wishes: {
     name: { name: '내 이름을 남기기', desc: '맡은 일을 떳떳이 해내고 이름을 적으면 이루어져요.',
-      done: (l) => { const n = [l.flags.signed, l.flags.proud, l.flags.picture].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.signed, l.flags.proud, l.flags.picture].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['책 어디에도 이름은 없지만, 우리 집 문지방은 내 발을 기억해요.', '이름 한 줄이 남았어요. 글자가 조금 틀렸지만 나예요.', '이백 년 뒤 누군가 손가락으로 짚을 거예요. “여기, {이름}!” 소망을 이루었어요.'] },
     laugh: { name: '사람들을 크게 웃기기', desc: '이야기와 놀이로 사람들을 웃기면 이루어져요.',
-      done: (l) => { const n = [l.flags.laugh, l.flags.stage, l.flags.picture].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.laugh, l.flags.stage, l.flags.picture].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['내 농담은 시대를 너무 앞서갔어요. 다음 생에서는 통할지도 몰라요.', '한 사람이 크게 웃다가 마루에서 떨어졌어요. 그거면 됐어요.', '장터가 뒤집어지게 웃었어요. 양반도 부채 뒤에서 웃는 걸 봤어요. 소망을 이루었어요.'] },
     fair: { name: '덜 억울한 세상 보기', desc: '힘없는 이웃의 편에 서면 이루어져요.',
-      done: (l) => { const n = [l.flags.fair, l.flags.stood, l.flags.shared].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.fair, l.flags.stood, l.flags.shared].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['세상은 여전히 기울어 있었어요. 다음에는 더 세게 밀어 볼래요.', '저울 한쪽이 손톱만큼 올라갔어요.', '억울한 사람이 줄어든 만큼 웃는 사람이 늘었어요. 소망을 이루었어요.'] },
   },
   jobs: {

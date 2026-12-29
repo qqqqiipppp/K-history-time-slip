@@ -94,8 +94,8 @@ button.option:hover { border-color: var(--accent); }
 .game svg, .game canvas { display: block; width: 100%; max-width: 480px; margin: 0 auto; border-radius: 12px; background: var(--paper-2); }
 .game .score { text-align: center; font-weight: 700; }
 .game canvas { touch-action: none; cursor: crosshair; }
-.plots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
-.plot { aspect-ratio: 1; border: 3px solid #8a6a3f; border-radius: 12px; background: #b98d58; font-size: 2rem; line-height: 1; }
+.plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 420px; width: 100%; margin: 0 auto; }
+.plot { min-width: 0; padding: 0; aspect-ratio: 1; border: 3px solid #8a6a3f; border-radius: 12px; background: #b98d58; font-size: 2rem; line-height: 1; }
 .plot small { display: block; margin-top: 6px; font-size: 1rem; font-weight: 700; color: #1d1407; }
 .plot.need { border-color: #a32a2a; background: #f3dcae; }
 .plot.lost { background: #6d5a45; }
