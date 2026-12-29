@@ -10,7 +10,7 @@ export const choice = (scene, age, title, text, why, choices, extra = {}) => ({ 
 export const pass = (scene, ages, title, lines, extra = {}) => ({ type: 'passage', scene, ages, title, lines, ...extra });
 export const mini = (scene, age, game, title, text, why, scores, skip, extra = {}) => ({ type: 'mini', scene, age, game, title, text, why, scores, skip, ...extra });
 export const quiz = (scene, level, topics, title, text) => ({ type: 'quiz', scene, level, topics, title, text });
-export const write = (scene, age, title, text) => ({ type: 'write', scene, age, title, text });
+export const write = (scene, age, title, text, extra = {}) => ({ type: 'write', scene, age, title, text, ...extra });
 export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지의 선택과 재능, 태어난 집을 더해 나온 길이에요. 고른 일과 관계있는 선택은 성공하기 쉬워져요.' });
 export const is = (life, id, v) => life.flags[id] === v;
 // 모든 시대에 똑같이 들어가는 장면

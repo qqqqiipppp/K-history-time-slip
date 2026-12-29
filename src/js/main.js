@@ -26,6 +26,8 @@ try {
     s = G.newGame(); s.soul.codex = old.soul.codex;
     if (old.v === 2) s.soul.archive = [...old.soul.archive, ...old.soul.books];
   }
+  // 이야기가 고쳐져 저장된 자리가 밀렸으면 다음 장면으로 넘겨요
+  for (const x of [s, s?.parked]) if (x?.screen === 'node' && { quiz: !x.life.quiz, passage: !x.life.result }[G.node(x)?.type]) G.advance(x);
   pace = saved?.pace ?? 'tap';
 } catch { /* 저장된 것이 없거나 읽을 수 없으면 새로 시작해요 */ }
 function save() {
@@ -75,6 +77,9 @@ function scene(n, body, slim) {
   app.querySelectorAll('[data-me]').forEach((b) => b.addEventListener('click', () => open_('me', b.dataset.me)));
 }
 const when = (n) => `<p class="when">${n.ages ? G.say(s, n.ages) : `${n.age}살`}</p>`;
+
+// 책이나 작품 소개: 줄거리와 나오는 사람
+const works = (x) => G.worksOf(s, x).map((w) => `<aside class="work"><h3>${w.icon} ${w.name}</h3><p>${w.story}</p>${w.people.length ? `<ul>${w.people.map(([who, what]) => `<li><b>${who}</b> ${what}</li>`).join('')}</ul>` : ''}</aside>`).join('');
 
 // ── 화면 ──
 const ORDER = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱'];
@@ -168,7 +173,7 @@ function passage(n) {
   const lines = (typeof n.lines === 'function' ? n.lines(life) : n.lines).map((l) => G.say(s, l));
   scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite">${lines.map((l) => `<li class="yet">${l}</li>`).join('')}</ul>
     <div class="after yet">${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${fx.trust < 0 ? '<p class="soft">해가 지나며 사람들의 믿음도 조금 옅어졌어요.</p>' : ''}${chips(fx)}</div>
-    <div class="row"><button class="btn" data-next></button></div><button type="button" class="all">한꺼번에 보기</button>`);
+    <div class="row"><button class="btn" data-next></button></div><button type="button" class="all">한꺼번에 보기</button>${works(n)}`);
   // 자리를 미리 잡아 두고 한 문장씩 보여 줘요. 그래서 단추가 늘 같은 자리에 있어요.
   const hidden = () => [...app.querySelectorAll('.days .yet')];
   const button = app.querySelector('[data-next]'); const all = app.querySelector('.all'); let timer;
@@ -216,7 +221,7 @@ function choice(n) {
       ${o || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${c.label} 자세히 보기">자세히</button>
       <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠올랐어요.</p>` : ''}${o ? details(o, { cost, win, lose }) : ''}</div>` : ''}</div>`;
   }).join('');
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><div class="cards">${cards}</div>${n.why ? `<p class="soft">${G.say(s, n.why)}</p>` : ''}`, true);
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p>${works(n)}<div class="cards">${cards}</div>${n.why ? `<p class="soft">${G.say(s, n.why)}</p>` : ''}`, true);
   on('.pick', (id) => act(() => G.choose(s, id)));
   app.querySelectorAll('.more').forEach((b) => b.addEventListener('click', () => {
     const box = b.nextElementSibling; box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden);
@@ -239,7 +244,7 @@ function mini(n) {
   row.querySelector('[data-pass]').addEventListener('click', () => done(null));
 }
 function writing(n) {
-  scene(n, `${when(n)}<h2>${n.title}</h2><p>${n.text}</p><label for="line">한 줄 쓰기 (60자까지, 이 기기에만 저장돼요)</label>
+  scene(n, `${when(n)}<h2>${n.title}</h2><p>${G.say(s, n.text)}</p>${works(n)}<label for="line">한 줄 쓰기 (60자까지, 이 기기에만 저장돼요)</label>
     <textarea id="line" maxlength="60"></textarea><div class="row"><button class="btn" data-id="ok">남기기</button><button class="btn quiet" data-id="skip">건너뛰기</button></div>`);
   on('[data-id]', (id) => { const text = id === 'ok' ? app.querySelector('textarea').value : ''; act(() => G.write(s, text)); });
 }
@@ -269,7 +274,7 @@ function result(n) {
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
-    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}
+    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 순간이 영혼에 새겨졌어요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${n.fact}</p>` : ''}

@@ -46,6 +46,9 @@
 | 깨진 토기에 구멍을 뚫고 묶어 쓴 것(암사동) | [우리문화신문의 국립중앙박물관 유물 소개](https://www.koya-culture.com/news/article.html?no=93318). ‘수리한 흔적으로 추정’한다고 해요 |
 | 신석기 시대의 애니미즘과 토테미즘, 오산리와 동삼동의 흙 곰 | 같은 사전 ‘신석기시대’ ([E0033063](https://encykorea.aks.ac.kr/Article/E0033063)). ‘있었을 것으로 추정하지만 증명하기는 어렵다’고 해서 게임에도 ‘있었을 것으로 보여요’라고 적었어요 |
 | 핏줄로 이어진 씨족과, 씨족이 모인 부족 | 같은 사전 ‘신분’ ([E0033021](https://encykorea.aks.ac.kr/Article/E0033021)) |
+| 책을 빌려주던 세책점과 빌린 책의 낙서 | 같은 사전 ‘세책’ ([E0080114](https://encykorea.aks.ac.kr/Article/E0080114)). 솥이나 비녀를 맡긴 일과 낙서는 [주간경향 기사](https://weekly.khan.co.kr/article/202110291427321). 게임에 나오는 낙서 글은 지어냈어요 |
+| 심청전, 흥부전, 춘향전, 홍길동전, 임경업전의 줄거리 | 같은 사전 [E0033945](https://encykorea.aks.ac.kr/Article/E0033945), [E0066012](https://encykorea.aks.ac.kr/Article/E0066012), [E0058064](https://encykorea.aks.ac.kr/Article/E0058064), [E0063994](https://encykorea.aks.ac.kr/Article/E0063994), [E0047369](https://encykorea.aks.ac.kr/Article/E0047369). 전하는 책마다 내용이 조금씩 달라 널리 알려진 줄거리로 적었어요 |
+| 왕오천축국전, 을지문덕전, 영화 〈아리랑〉의 내용 | 같은 사전 [E0039126](https://encykorea.aks.ac.kr/Article/E0039126), [E0042970](https://encykorea.aks.ac.kr/Article/E0042970), [E0034276](https://encykorea.aks.ac.kr/Article/E0034276) |
 | 역계경이 이천여 호와 남쪽으로 간 것 | 한국민족문화대백과사전 ([E0036563](https://encykorea.aks.ac.kr/Article/E0036563)) |
 | 다호리의 붓, 쇠도끼, 중국 돈(기원전 1세기) | 같은 사전 ([E0043418](https://encykorea.aks.ac.kr/Article/E0043418)) |
 | 천군과 소도, 오월과 시월의 제사 | 같은 사전 ‘소도’ ([E0030000](https://encykorea.aks.ac.kr/Article/E0030000)), ‘시월제’ ([E0077907](https://encykorea.aks.ac.kr/Article/E0077907)) |

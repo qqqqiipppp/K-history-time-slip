@@ -98,13 +98,14 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
     const { life } = s;
     for (const k of ['health', 'morale', 'trust']) assert.ok(life.stats[k] >= 0 && life.stats[k] <= 100);
     assert.ok(life.stats.food >= 0 && life.stats.skill <= 10);
-    if (s.screen === 'result') { if (life.result.text) look(s, life.result.text); return; }
+    if (s.screen === 'result') { if (life.result.text) look(s, life.result.text); assert.ok(G.worksOf(s, life.result).every(Boolean)); return; }
     if (s.screen !== 'node') return;
     const n = G.node(s);
     seen.add(`${life.era}.${n.id}`);
     look(s, n.title);
     if (n.text) look(s, n.text);
     if (n.fact) look(s, n.fact);
+    G.worksOf(s, n).forEach((w) => { look(s, w.story); w.people.forEach((p) => assert.equal(p.length, 2)); });
     if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
     if (n.type === 'job') assert.equal(G.jobs(s).length, 3);
     if (n.type === 'choice') {

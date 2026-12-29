@@ -3,6 +3,7 @@ import { RULES } from './rules.js';
 import { fill, josa } from './text.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
+import { WORKS } from './content/works.js';
 
 const BARS = ['health', 'morale', 'trust'];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -28,6 +29,8 @@ function shuffle(s, list) {
 
 export const eraOf = (s) => ERAS[s.life.era];
 const lazy = (v, life) => (typeof v === 'function' ? v(life) : v);
+// 장면이나 결과에 붙은 책과 작품 소개
+export const worksOf = (s, x) => [lazy(x.work, s.life) ?? []].flat().map((id) => WORKS[id]);
 export const say = (s, v) => fill(lazy(v, s.life) ?? '', s.life.name);
 
 // ── 태어나기 ──
@@ -329,7 +332,7 @@ export function choose(s, id, again = false) {
     s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
-  life.result = { label: c.label, grade, text, fx, gained, again, closer: closer(was, goal(s)) };
+  life.result = { label: c.label, grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work };
   if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';
 }
