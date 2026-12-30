@@ -312,7 +312,7 @@ function result(n) {
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}${warned()}
-      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">새 식구가 되어 살림을 이어요. 먹을 것과 재산은 그대로, <b>이웃의 믿음은 반만</b> 이어져요. 나머지는 내가 쌓아야 해요.</p>' : ''}
+      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">새 식구가 되어 살림을 이어요. 먹을 것과 재산은 그대로 받아요. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작해요. 나머지는 내가 쌓아야 해요.</p>' : ''}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
@@ -365,6 +365,7 @@ function imageInfo(b) {
       { head: '남은 사람의 기억', lines: [b.voice] },
       ...(b.link ? [{ head: '이어진 기억', lines: [plain(linkText(b))] }] : []),
       { head: `이번 생의 목표: ${b.wish.name}`, lines: [b.wish.text] },
+      ...(b.heir ? [{ head: `살림을 이은 사람: ${b.heir.who} ${b.heir.name}`, lines: b.heir.log.map((l) => `${l.age}살  ${l.text}`) }] : []),
       { head: '중요한 선택', lines: b.roads.map((r) => `${r.title} → ${r.took}`) },
       { head: '배운 것', lines: b.quizzes.map((q) => `${topicName(q.topic)}: ${quizMark(q)}`) },
       ...(b.writes.length ? [{ head: '내가 남긴 말', lines: b.writes.map((w) => `“${w.text}”`) }] : []),

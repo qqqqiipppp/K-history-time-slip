@@ -209,7 +209,7 @@ export const neo = {
     review: { type: 'quiz', review: true, scene: 'night', title: '꿈속의 물음', text: '이상한 꿈을 꾸었어요. 추운 강가에서 누군가 돌을 들고 나를 봐요. 어쩐지 전에도 헷갈렸던 것 같아요.' },
     q2: { type: 'quiz', scene: 'village', level: 'basic', topics: ['n-pot', 'n-spin', 'n-grind'], title: '화덕가의 겨울밤', text: '겨울밤, 아이들이 화덕가에 둘러앉았어요. 이웃집 꼬마가 집 안 물건을 하나씩 가리키며 눈을 반짝여요.' },
     dry: {
-      type: 'passage', scene: 'field', ages: '22~27살', title: '이상한 날씨', eat: 3,
+      type: 'passage', scene: 'field', ages: '24~27살', title: '이상한 날씨', eat: 3,
       lines: (l) => [
         l.flags.field === 'river' ? '봄부터 비가 그치지 않더니, 강물이 밭둑까지 차올랐어요.' : l.flags.field === 'hill' ? '여름 내내 비가 오지 않아 언덕 밭이 쩍쩍 갈라졌어요.' : '봄은 가물고 여름은 큰물이 졌어요. 두 밭이 번갈아 상했어요.',
         l.flags.seed ? '그래도 골라 둔 좋은 씨앗 덕분에 싹이 조금은 버텨 주었어요.' : '이삭이 여물지 못하고 고개를 떨구었어요.',
@@ -339,7 +339,7 @@ export const neo = {
       ],
     },
     calm: {
-      type: 'passage', scene: 'river', ages: '28~34살', title: '다시 찾아온 평온', eat: 2,
+      type: 'passage', scene: 'river', ages: '29~34살', title: '다시 찾아온 평온', eat: 2,
       lines: (l) => ['비가 알맞게 내리는 해가 이어졌어요.', l.flags.kept ? '윗마을 사람들이 지나갈 때마다 물고기를 한 마리씩 놓고 가요.' : l.flags.broke ? '윗마을 사람들은 강 건너로 돌아서 다녀요.' : '윗마을 사람들과는 눈인사를 나누는 사이예요.', '토기 빚던 할아버지는 마지막 토기를 구운 뒤 세상을 떠났어요. 무늬 새기는 뾰족한 뼈를 물려받았어요.'],
       fx: (l) => (l.flags.kept ? { food: 1 } : {}),
     },
@@ -470,7 +470,7 @@ export const neo = {
     },
     fate: { type: 'fate' },
     older: {
-      type: 'passage', scene: 'village', ages: '39~46살', title: '아이들이 자라는 소리', eat: 2,
+      type: 'passage', scene: 'village', ages: '40~46살', title: '아이들이 자라는 소리', eat: 2,
       lines: (l) => [l.flags.blaze ? '불탄 자리에 새 움집을 지었어요. 마을 사람 모두가 기둥을 하나씩 세웠어요.' : '마을에 움집이 몇 채 더 늘었어요. 새집을 지을 때마다 모두가 기둥을 하나씩 세웠어요.', '늘 고개를 갸웃하던 꼬마는 이제 어른 키만큼 자랐어요. 궁금한 것은 여전히 많아요.', '아침에 일어나면 무릎에서 뚝뚝 소리가 나요.', ...later(l, ['sea', 'empty', '풍년이 든 해에는 바닷가 사람에게 조 한 자루를 안겨 주었어요. 빈 토기를 흔들어 보이며 둘이 한참 웃었어요.'], ['cough', 'open', '그 겨울에 받은 토기를 하나씩 돌려주러 다니느라 봄 내내 바빴어요.'])],
     },
     q6: { type: 'quiz', scene: 'river', level: 'deep', topics: ['n-trade', 'n-dong'], title: '바다가 남긴 것', text: '이제 젊은이가 된 꼬마가 강 아래쪽을 가리키며 조개팔찌를 찬 듯 손목을 흔들어요. 바닷가 손님이 온 날이에요. 그날 일을 떠올려 봐요. 이번에는 조금 어려워요.' },

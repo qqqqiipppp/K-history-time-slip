@@ -141,7 +141,7 @@ function fastForward(s) {
 }
 export function startNow(s) { enter(s); }
 // 건너뛴 이야기에서 퀴즈의 근거가 되는 문장만 모아 '지나온 날들'에서 읽게 해요
-export const learned = (s) => s.life.known.flatMap((k) => k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/).filter((t) => t.includes('[['))).map((t) => bold(t));
+export const learned = (s) => s.life.known.flatMap((k) => k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/).filter((t) => t.includes('[['))).map((t) => bold(t.includes('“') === t.includes('”') ? t : t.replace(/[“”]/g, ''))); // 대사에서 한 문장만 떼면 짝 없는 따옴표가 남아요
 
 // ── 직업: 앞선 선택, 재능, 상태, 태어난 집, 전생의 버릇을 더해 어울리는 일을 골라요 ──
 export function jobs(s) {
@@ -549,7 +549,7 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
 export function next(s) {
   const n = node(s);
   s.life.redo = null;
-  if (s.life.result.quiz && s.life.result.more) { s.life.result = null; s.screen = 'node'; return; }
+  if (s.life.result.quiz && s.life.result.more && n.type === 'quiz') { s.life.result = null; s.screen = 'node'; return; }
   if (n.type === 'quiz' && hasMoreQuiz(s, n)) { s.life.result = null; enterQuiz(s, n); } else advance(s);
 }
 function hasMoreQuiz(s, n) {

@@ -487,3 +487,30 @@ test('내려다보기의 조건은 그 시대에 실제로 있는 장면과 선�
     }
   }
 });
+
+test('퀴즈를 틀린 화면에서 저장한 뒤 이야기가 바뀌어 자리가 밀려도 이어져요', () => {
+  const s = G.newGame(3);
+  let done = false;
+  playLife(s, { rand: rng(3), era: 'three', quiz: () => false, onStep: (g) => {
+    if (done || g.screen !== 'result' || !g.life.result.more) return;
+    const t = JSON.parse(JSON.stringify(g));
+    t.life.detour = null; t.life.idx = ERAS.three.flow.indexOf('teen'); // 퀴즈가 있던 자리에 이제 이야기 장면이 있어요
+    G.next(t);
+    assert.ok(t.screen !== 'node' || G.node(t).type !== 'passage' || t.life.result);
+    assert.ok(t.screen === 'look' || t.life.idx > ERAS.three.flow.indexOf('teen'));
+    done = true;
+  } });
+  assert.ok(done);
+});
+
+test('나이는 뒤로 가지 않아요', () => {
+  for (const era of ERA_ORDER) for (let n = 1; n <= 10; n++) {
+    let age = 0; let heir = false;
+    playLife(G.newGame(n * 13), { rand: rng(n), era, onStep: (g) => {
+      if (g.screen !== 'node') return;
+      const x = G.node(g); const now = Number(x.age ?? G.say(g, x.ages).match(/\d+/)?.[0] ?? NaN);
+      if (!!g.life.heir !== heir) { heir = !!g.life.heir; age = 0; }
+      if (now) { assert.ok(now >= age, `${era} ${x.id} ${age} → ${now}`); age = now; }
+    } });
+  }
+});

@@ -374,7 +374,7 @@ export const paleo = {
     },
     fate: { type: 'fate' },
     older: {
-      type: 'passage', scene: 'plain', ages: '33~41살', title: '빠르게 흐르는 해들', eat: 2,
+      type: 'passage', scene: 'plain', ages: '34~41살', title: '빠르게 흐르는 해들', eat: 2,
       lines: (l) => ['친구의 머리에 흰 가닥이 생겼어요. 그걸 가리키며 웃었더니, 친구가 내 머리에서 하나를 뽑아 코앞에 흔들어요.', '새벽에 태어난 아기는 어느새 하루 종일 따라다니며 고개를 백 번쯤 갸웃해요.', '눈이 침침해지고, 돌을 떼는 손이 조금 느려졌어요.', ...later(l, ['snow', 'marrow', '배고프던 겨울에 알아낸 대로, 이제 무리는 뼈 하나도 그냥 버리지 않아요.'], ['cough', 'draw', '땅에 그림을 그려 준 뒤로, 길을 나설 때마다 다들 내 나뭇가지부터 봐요.'])],
     },
     teach: {
