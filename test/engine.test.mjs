@@ -62,6 +62,7 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
     assert.equal(t.q.length, 2);
     t.q.forEach((q) => { assert.equal(new Set(q.options).size, 4, q.ask); assert.ok(q.why); });
     assert.notEqual(t.q[0].ask, t.q[1].ask);
+    t.q.forEach((q) => assert.ok(!/(아닌|않은|않는) (것|모형)은/.test(q.ask.replace(/<u>.*?<\/u>/g, '')), `아닌 것을 묻는 말에 밑줄이 없어요: ${q.ask}`));
   }
   const longest = TOPICS.flatMap((t) => t.q).filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length));
   assert.ok(longest.length <= TOPICS.length * 0.5, `정답만 가장 긴 문제 ${longest.length}개`); // 우연이면 넷 중 하나
