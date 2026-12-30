@@ -121,3 +121,14 @@ export function art(scene, era, alt = '') {
   const id = `sky-${scene}`;
   return `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="480" height="300" fill="url(#${id})"/><path d="M0 180l80-62 66 44 92-84 98 92 62-40 82 56v114H0z" fill="${c}" opacity=".75"/><path d="M0 216q120-28 240-8t240-6v98H0z" fill="${d}"/>${PROPS[scene](era)}</svg>`;
 }
+
+// 돌아보기에 쓰는 상태 그림
+const ICONS = {
+  health: '<path d="M24 41C10 31 5 24 5 16.5a9.5 9.5 0 0 1 19-2.5a9.5 9.5 0 0 1 19 2.5C43 24 38 31 24 41z" fill="#c8553d"/><path d="M11 17a5 5 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
+  morale: '<path d="M24 4c3 8 13 13 13 25a13 13 0 0 1-26 0c0-6 3-9 5-13c1 4 3 5 4 5c2-5 1-11 4-17z" fill="#dd8a2e"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-5 4-7 6-11z" fill="#f7d774"/>',
+  trust: '<circle cx="15" cy="13" r="7" fill="#e0b48c"/><path d="M3 42c0-13 4-19 12-19s11 6 11 19z" fill="#3f7486"/><circle cx="34" cy="16" r="6" fill="#d3a078"/><path d="M24 42c0-11 3-17 10-17s11 6 11 17z" fill="#7f9b5e"/><path d="M17 33q7 5 15 0" fill="none" stroke="#e0b48c" stroke-width="5" stroke-linecap="round"/>',
+  food: '<path d="M9 24C10 12 17 7 24 7s14 5 15 17z" fill="#fffdf4" stroke="#b9ab8c" stroke-width="2"/><path d="M17 15l3 2M26 12l3 2M24 19l3 1M32 18l2 2" stroke="#b9ab8c" stroke-width="2" stroke-linecap="round"/><path d="M4 23h40c0 10-6 17-13 18H17C10 40 4 33 4 23z" fill="#8d4f2f"/>',
+  wealth: '<path d="M17 13C6 21 4 29 6 36c1 5 6 6 18 6s17-1 18-6c2-7 0-15-11-23z" fill="#b98f56"/><path d="M17 13q-3-5-5-8q6 3 12 0q6 3 12 0q-2 3-5 8z" fill="#cfa86d"/><path d="M15 14h18" stroke="#8c3434" stroke-width="4" stroke-linecap="round"/><path d="M24 23l6 7-6 7-6-7z" fill="#f7d774"/>',
+  skill: '<path d="M21 19l6 3-9 21q-4 1-6-3z" fill="#a4703f"/><path d="M12 6l25 11q5 3 6 9l-6-2-2 4L9 16z" fill="#6c7a82"/><path d="M12 6l-3 10 6 3 3-10z" fill="#4c585f"/>',
+};
+export const icon = (k) => `<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg>`;

@@ -5,7 +5,7 @@ import { TOPICS } from './content/quizzes.js';
 import { photosAt } from './content/photos.js';
 import { recordsAt } from './content/records.js';
 import { GAMES, setSpeed } from './minigames.js';
-import { art } from './skin.js';
+import { art, icon } from './skin.js';
 import { saveBook } from './share.js';
 import { josa } from './text.js';
 
@@ -247,15 +247,21 @@ function wish() {
   on('.pick', (id) => act(() => G.setWish(s, id)));
 }
 
-function look() { // 나이대가 바뀔 때: 달라진 상태와 까닭을 보고 힘쓸 일을 하나 골라요
+function look() { // 나이대가 바뀔 때: 그림과 막대로 지금 상태를 보고 힘쓸 일을 하나 골라요. 달라진 까닭과 숫자는 접어 둬요
   const { life } = s; const list = G.lookBack(s); const wish = G.eraOf(s).wishes[life.wish];
-  show(`<div class="panel look"><p class="when">${G.node(s).until}살, 돌아보기</p><h2>지금 나는 어떤가요?</h2>
-    <p>그동안 달라진 것을 살펴보고, 앞으로 힘쓸 일을 <b>하나</b> 고릅니다.${list[0].again ? ' 고른 것은 지금 늘고, 해가 지나면 한 번 더 늘어납니다.' : ''}</p>
-    <div class="cards">${list.map((x) => `<div class="card"><button type="button" class="pick" data-id="${x.k}" ${x.plus ? '' : 'disabled'}>
-      <span class="label">${NAMES[x.k]} ${x.old === x.now ? x.now : `${x.old} → ${x.now}`}${x.name ? ` <span class="lv ${x.word}">${x.name}</span>` : ''}</span>
-      <span class="meta">${x.why ? `${x.why} ${x.v > 0 ? '+' : '−'}${Math.abs(x.v)}` : x.old === x.now ? '그대로' : ''}</span>${x.warn ? `<span class="meta bad">${x.warn}</span>` : ''}
-      <span class="do">${x.plus ? `<b>${FOCUS[x.k]}</b> ${NAMES[x.k]} +${x.plus}` : '이미 가득 참'}</span></button></div>`).join('')}</div>
-    <p class="soft">이번 생의 목표 ‘${wish.name}’: ${STAGE[G.goal(s).stage]}.</p></div>`);
+  const card = (x) => {
+    const full = x.k === 'skill' ? 10 : ['food', 'wealth'].includes(x.k) ? Math.max(12, x.now + x.plus) : 100;
+    const move = Math.sign(x.now - x.old);
+    return `<div class="card"><button type="button" class="pick" data-id="${x.k}" ${x.plus ? '' : 'disabled'}>${icon(x.k)}
+      <span class="label">${NAMES[x.k]}${x.word === 'low' ? ` <span class="lv low">${x.name}</span>` : ''}${move ? ` <span class="move ${move > 0 ? 'up' : 'down'}">${move > 0 ? '▲<span> 늘어남</span>' : '▼<span> 줄어듦</span>'}</span>` : ''}</span>
+      <span class="gauge ${x.word ?? ''}" role="img" aria-label="지금 ${x.now}, 고르면 ${x.now + x.plus}"><i style="width:${x.now / full * 100}%"></i><i class="more-if" style="width:${x.plus / full * 100}%"></i></span>
+      <span class="do">${x.plus ? FOCUS[x.k] : '이미 가득 참'}</span></button></div>`;
+  };
+  show(`<div class="panel look"><p class="when">${G.node(s).until}살, 돌아보기</p><h2>앞으로 무엇에 힘쓸까요?</h2>
+    <p>하나를 고르면 <span class="swatch" role="img" aria-label="줄무늬 칸"></span>만큼 늘어납니다.</p>
+    <div class="cards">${list.map(card).join('')}</div>
+    <details><summary>왜 달라졌는지 보기</summary><ul class="why">${list.map((x) => `<li><b>${NAMES[x.k]}</b> ${x.old === x.now ? `${x.now}, 그대로` : `${x.old} → ${x.now}${x.why ? `. ${x.why} ${x.v > 0 ? '+' : '−'}${Math.abs(x.v)}` : ''}`}${x.warn ? `. <span class="lv low">${x.warn}</span>` : ''}</li>`).join('')}</ul>
+    <p class="soft">이번 생의 목표 ‘${wish.name}’: ${STAGE[G.goal(s).stage]}.</p>${list[0].again ? '<p class="soft">고른 것은 해가 지나면 한 번 더 늘어납니다.</p>' : ''}</details></div>`);
   on('.pick', (id) => act(() => G.setFocus(s, id)));
 }
 function passage(n) {

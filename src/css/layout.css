@@ -99,9 +99,19 @@ ul.why { margin: 0; padding-left: 1.2em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 2px 12px; border-radius: 99px; font-size: 1rem; font-weight: 700; background: var(--paper-2); }
 .chip.up { color: var(--good); } .chip.down { color: var(--loss); }
-.look .cards { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); }
-.look .card > .pick { height: 100%; padding: 10px 14px; }
-.look .do { display: block; margin-top: 4px; }
+.look .cards { grid-template-columns: repeat(auto-fit, minmax(min(200px, 46%), 1fr)); }
+.look .card > .pick { display: grid; grid-template-columns: 48px 1fr; gap: 8px 10px; grid-template-rows: auto auto 1fr; align-items: center; height: 100%; padding: 12px; }
+.icon { display: block; width: 48px; height: 48px; }
+.look .move { display: inline-block; font-size: 1rem; } .move.up { color: var(--good); } .move.down { color: var(--low); }
+.look .gauge, .look .do { grid-column: 1 / -1; }
+.gauge { display: flex; height: 16px; border-radius: 8px; background: var(--paper-2); overflow: hidden; }
+.gauge i { background: var(--ink-soft); } .gauge.low i { background: var(--low); }
+.gauge i.more-if, .swatch { background: repeating-linear-gradient(135deg, #f2b63c 0 4px, #ffe09a 4px 8px); }
+.swatch { display: inline-block; width: 28px; height: 16px; border-radius: 4px; vertical-align: -2px; }
+.look .lv { font-size: 1rem; }
+@media (max-width: 599px) { .look .move span { position: absolute; clip-path: inset(50%); } .look .do { font-size: 1rem; } } /* 휴대폰에서는 화살표만 보여 줘요 */
+.look .do { align-self: end; font-weight: 700; text-align: center; padding: 6px 4px; border-radius: 8px; background: var(--paper-2); }
+.look summary { min-height: 44px; align-content: center; cursor: pointer; } .look details > * + * { margin-top: 8px; }
 .lv.low, .card .meta.bad { color: var(--low); } .lv.even { color: var(--even); } .lv.high { color: var(--high); }
 .warn { padding: 8px 12px; border-left: 4px solid var(--low); background: #fff; }
 .warn b { color: var(--low); }
