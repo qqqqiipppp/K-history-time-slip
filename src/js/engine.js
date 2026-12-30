@@ -339,7 +339,7 @@ function enterPassage(s, n) {
     merge(fx, addFx(life, { trust: life.stats.trust > 50 ? -RULES.fade : 0 }, '해가 지나며 서먹해져서'));
     merge(fx, addFx(life, { morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }, '들뜬 마음이 가라앉아서'));
   }
-  if (n.sky) (life.heir ?? life).after = n.lines(life).slice(0, -1).map((t) => say(s, t)); // 생애록에 남겨요
+  if (n.sky) (life.heir ?? life).after = n.lines(life).slice(1, -1).map((t) => say(s, t)); // 생애록에 남겨요
   const faded = fx.trust < 0 && !life.faded; // 서먹해졌다는 말은 한 생에 한 번만 해요
   if (faded) life.faded = true;
   life.result = { fx, hungry, focus, faded, earned: n.eat && life.path ? earns(s) : null };
@@ -492,6 +492,7 @@ function takeOver(s, id) {
   const { gender, call } = KIN[id];
   const { stats } = life;
   life.heir = { id, name: pick(s, era.names.filter((x) => x !== life.name)), gender: gender ?? pick(s, ['f', 'm']), call: call[life.gender === 'f' ? 0 : 1], stage: era.wishes[life.wish].done(life), stats, log: [] };
+  life.heir.told = era.wishes[life.wish].ends(life, life.heir.stage);
   life.stats = { ...RULES.start, food: stats.food, wealth: stats.wealth, trust: Math.round((stats.trust + 50) / 2) };
 }
 
@@ -660,7 +661,7 @@ function finishLife(s) {
     free: s.mode === 'free', decisions: life.decisions, job: job?.name ?? null,
     era: life.era, name: life.name, gender: life.gender, talent: life.talent, role: life.role, early: life.early,
     age: life.early ? era.earlyAge : era.lastAge, stats: { ...(life.heir?.stats ?? life.stats) }, log: life.log, roads: life.roads,
-    wish: { name: wish.name, stage, text: say(s, wish.ends[stage]) }, first: life.first ? { name: era.wishes[life.first].name, text: say(s, era.wishes[life.first].ends[2]) } : null, voice: say(s, era.voice),
+    wish: { name: wish.name, stage, text: say(s, life.heir?.told ?? wish.ends(life, stage)) }, first: life.first ? { name: era.wishes[life.first].name, text: say(s, era.wishes[life.first].ends(life, 2)) } : null, voice: say(s, era.voice),
     writes: life.writes, quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
     gained: life.gained, missed: life.early ? missed(s) : [], after: life.after ?? [],
     heir: life.heir ? { name: life.heir.name, who: KIN[life.heir.id].name, log: life.heir.log, after: life.heir.after } : null,

@@ -70,11 +70,13 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
   }
 });
 
-test('도감, 생애록처럼 알려 주는 글은 명사형으로 끝나요', () => {
+test('직업 설명과 생애록처럼 짧은 글은 명사형, 도감 설명과 알아 두기는 ‘~습니다’로 끝나요', () => {
   const polite = (t) => /[가-힣]요[.!]?$/.test(t ?? '');
-  assert.deepEqual(TOPICS.filter((t) => polite(t.note)).map((t) => t.id), []);
+  const formal = (t) => (t ?? '').replace(/\[\[[^|]*\||\]\]|<[^>]*>/g, '').trim().endsWith('니다.');
+  assert.deepEqual(TOPICS.filter((t) => !formal(t.note)).map((t) => t.id), []);
   for (const [id, era] of Object.entries(ERAS)) {
     for (const j of Object.values(era.jobs)) assert.ok(!polite(j.desc) && !polite(j.log), `${id} ${j.name}`);
+    for (const n of Object.values(era.nodes)) { if (typeof n.fact === 'string') assert.ok(formal(n.fact), n.fact); if (n.why && n.type !== 'quiz') assert.ok(!/[음함됨임짐남]\.$/.test(G.say({ life: { name: '솔', flags: {}, stats: RULES.start } }, n.why)), id); }
     for (const n of Object.values(era.nodes)) for (const c of n.choices ?? []) for (const r of [c.result, c.good, c.mid, c.bad]) assert.ok(!polite(r?.log), r?.log);
   }
 });
@@ -125,9 +127,9 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
     seen.add(`${life.era}.${n.id}`);
     look(s, n.title);
     if (n.text) look(s, n.text);
-    if (n.fact) look(s, n.fact);
+    if (n.fact) look(s, n.fact, true);
     G.worksOf(s, n).forEach((w) => { look(s, w.story, true); w.people.forEach((p) => assert.equal(p.length, 2)); });
-    if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
+    if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l, n.sky && l.startsWith('<b>'))); }
     if (n.type === 'quiz') assert.ok(G.quizView(s).story.some((k) => k.text.includes('class="key"')), `${life.quiz.topic} 읽은 이야기에 근거가 없어요`);
     if (n.type === 'job') assert.equal(G.jobs(s).length, 3);
     if (n.type === 'choice') {

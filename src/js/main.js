@@ -261,7 +261,7 @@ function look() { // 나이대가 바뀔 때: 달라진 상태와 까닭을 보�
 function passage(n) {
   const { life } = s; const { fx, hungry, earned } = life.result;
   const lines = (typeof n.lines === 'function' ? n.lines(life) : n.lines).map((l) => G.say(s, l));
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite">${lines.map((l) => `<li class="yet">${l}</li>`).join('')}</ul>
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><ul class="days" aria-live="polite">${lines.map((l) => `<li class="yet${n.sky && l.startsWith('<b>') ? ' fact' : ''}">${l}</li>`).join('')}</ul>
     <div class="after yet">${hungry ? '<p>먹을 것이 모자라 배를 곯았어요. 몸이 약해졌어요.</p>' : ''}${earned ? `<p class="soft">‘${G.eraOf(s).jobs[life.path].name}’ 일을 하며 ${{ trust: '사람들의 믿음을 얻었어요', morale: '기운을 얻었어요', health: '몸이 단단해졌어요' }[earned] ?? `${NAMES[earned]}${josa(NAMES[earned], '을/를')} 벌었어요`}.</p>` : ''}${life.result.faded ? '<p class="soft">해가 지나며 사람들과 조금 서먹해졌어요.</p>' : ''}${s.life.result.focus ? `<p class="gain">‘${FOCUS[s.life.result.focus]}’에 계속 힘쓴 덕분에 ${NAMES[s.life.result.focus]}${josa(NAMES[s.life.result.focus], '이/가')} 더 늘었어요.</p>` : ''}${chips(fx)}${warned()}</div>
     <div class="row"><button class="btn" data-next></button></div><button type="button" class="all">한꺼번에 보기</button>${works(n)}`);
   // 자리를 미리 잡아 두고 한 문장씩 보여 줘요. 그래서 단추가 늘 같은 자리에 있어요.
@@ -306,7 +306,7 @@ function choice(n) {
       ${o?.reasons.length || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${G.say(s, c.label)} 자세히 보기">자세히</button>
       <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠오름.</p>` : ''}${o?.reasons.length ? details(o) : ''}</div>` : ''}</div>`;
   }).join('');
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p>${works(n)}<div class="cards">${cards}</div>${n.why ? `<p class="soft">${G.say(s, n.why)}</p>` : ''}`, true);
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p>${works(n)}<div class="cards">${cards}</div>${n.why ? `<p class="soft tip">${G.say(s, n.why)}</p>` : ''}`, true);
   on('.pick', (id) => act(() => G.choose(s, id)));
   app.querySelectorAll('.more').forEach((b) => b.addEventListener('click', () => {
     const box = b.nextElementSibling; box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden);
@@ -317,12 +317,12 @@ function job(n) { // 앞선 선택을 더해 나온 일 셋 가운데 하나를 
   const shut = Object.values(all).filter((j) => j.need && !j.need(life) && j.need({ ...life, gender: life.gender === 'm' ? 'f' : 'm' })).map((j) => j.name); // 성별 때문에 빠진 일은 까닭을 알려 줘요
   scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><div class="cards">${list.map((j, i) => `<div class="card ${i ? '' : 'best'}"><button type="button" class="pick" data-id="${j.id}">
     ${i ? '' : '<span class="tag">가장 어울리는 일</span>'}<span class="label">${all[j.id].name}</span><span class="meta">${all[j.id].desc}</span></button>
-    <ul class="why detail">${(j.reasons.length ? j.reasons : ['해 본 적은 없지만 자리가 비어 있음.']).map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${shut.length ? `<p class="soft">그때는 대개 ${life.gender === 'm' ? '여자' : '남자'}가 맡던 일이라 이번 생에는 고를 수 없습니다: ${shut.join(', ')}.</p>` : ''}<p class="soft">${n.why}</p>`, true);
+    <ul class="why detail">${(j.reasons.length ? j.reasons : ['해 본 적은 없지만 자리가 비어 있음.']).map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${shut.length ? `<p class="soft">그때는 대개 ${life.gender === 'm' ? '여자' : '남자'}가 맡던 일이라 이번 생에는 고를 수 없습니다: ${shut.join(', ')}.</p>` : ''}<p class="soft tip">${n.why}</p>`, true);
   on('.pick', (id) => act(() => G.setJob(s, id)));
 }
 function mini(n) {
   const game = GAMES[n.game]; const opts = n.opts ?? {};
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><p class="soft">${G.say(s, n.why)}</p>
+  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><p class="soft tip">${G.say(s, n.why)}</p>
     <div class="box"><p class="gain">${opts.how ?? game.how}</p></div><div class="row"><button class="btn" data-start="1">시작하기</button><button class="btn quiet" data-start="0.6">천천히 하기</button><button class="btn quiet" data-pass>이야기로 넘기기</button></div>`, true);
   const done = (score, great) => act(() => G.finishMini(s, score, great));
   const row = app.querySelector('.row');
