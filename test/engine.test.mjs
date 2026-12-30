@@ -137,6 +137,24 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
   }
 });
 
+test('갑자기 죽지 않는 때: 방금 몸이 나아졌거나 30대에 시작했을 때', () => {
+  const life = { stats: { health: 50 }, startAge: 0 };
+  assert.ok(G.deathRisk(life) > 0);
+  assert.equal(G.deathRisk({ ...life, cared: true }), 0);
+  assert.equal(G.deathRisk({ ...life, startAge: 30 }), 0);
+  const s = G.newGame(5);
+  G.switchMode(s, 'free');
+  for (let i = 0; i < 20; i++) {
+    G.beginFree(s, 'joseon0', 'f', 30);
+    for (const id of ['drum', 'farmbook', 'last']) assert.ok(!s.life.out.includes(id), id);
+  }
+});
+test('고려 전기: 재산만 많이 모아도 내 물건을 알린 것이 돼요', () => {
+  const { done } = ERAS.goryeo1.wishes.name;
+  assert.equal(done({ stats: { skill: 2, wealth: 15 } }), 2);
+  assert.equal(done({ stats: { skill: 2, wealth: 9 } }), 1);
+});
+
 test('자유 모드: 어느 시대든 10·20·30대부터 시작해 끝까지 가고, 스토리는 그대로 남아요', () => {
   const s = G.newGame(3);
   G.beginBirth(s); G.setGender(s, 'f');

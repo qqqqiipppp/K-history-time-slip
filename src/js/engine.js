@@ -123,9 +123,11 @@ export function switchMode(s, mode) { // 하던 생을 넣어 두고 다른 모�
   s.parked = now;
   s.mode = mode;
 }
+const lateScene = (era, id, age) => era.nodes[id].choices && era.nodes[id].age >= age && era.flow.indexOf(id) < era.flow.indexOf('death');
 export function beginFree(s, eraId, gender, age) {
   beginBirth(s, eraId);
   s.life.startAge = age;
+  if (age >= 30) s.life.out = s.life.out.filter((id) => !lateScene(ERAS[eraId], id, age)); // 남은 이야기가 짧으니 번갈아 나오던 장면도 다 나와요
   s.life.gender = gender;
 }
 export const useful = (s) => s.soul.memories.filter((m) => opens(s.life.era, m.id, s.life.startAge, s.life.out).length); // 앞으로 쓸 곳이 있는 기억만 고르게 해요
@@ -325,6 +327,7 @@ export function earns(s) {
   return top ?? (era.wealth ? 'wealth' : 'food');
 }
 export function deathRisk(life) {
+  if (life.startAge >= 30 || life.cared) return 0; // 늦게 시작한 생과, 방금 몸이 나아진 때에는 갑자기 죽지 않아요
   const d = RULES.earlyDeath;
   return clamp(d.base + (50 - life.stats.health) * d.perHealth, d.min, d.max);
 }
@@ -451,6 +454,7 @@ export function choose(s, id, again = false) {
     s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
+  life.cared = (fx.health ?? 0) > 0;
   life.result = { label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work, short: paid.short };
   if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';

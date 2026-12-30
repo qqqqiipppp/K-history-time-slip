@@ -253,10 +253,10 @@ function choice(n) {
   const cards = G.choices(s).map((c) => {
     const o = c.check && G.odds(s.life, c.check);
     const old = c.memory && s.soul.memories.find((m) => m.id === c.memory);
-    const { cost, win, lose } = stakes(c); const short = G.outcomesOf(s.life, c).some((x) => x.short);
+    const { cost, win, lose } = stakes(c); const short = G.outcomesOf(s.life, c).find((x) => x.short);
     return `<div class="card ${c.memory ? 'memory' : ''}"><button type="button" class="pick" data-id="${c.id}">
       ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}<span class="say"><span class="label">${G.say(s, c.label)}</span>${o ? `<span class="chance ${o.word}">성공할 가능성 ${CHANCE[o.word]}</span>` : ''}</span>
-      <span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${G.say(s, c.note)}</span>` : ''}${short ? '<span class="meta">내줄 것이 모자라 몸으로 메워야 함</span>' : ''}</button>
+      <span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${G.say(s, c.note)}</span>` : ''}${short ? `<span class="meta">${short.fx.health > 0 ? '가진 것이 모자라 조금만 나음' : '내줄 것이 모자라 몸으로 메워야 함'}</span>` : ''}</button>
       ${o?.reasons.length || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${G.say(s, c.label)} 자세히 보기">자세히</button>
       <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠오름.</p>` : ''}${o?.reasons.length ? details(o) : ''}</div>` : ''}</div>`;
   }).join('');
@@ -315,7 +315,7 @@ function result(n) {
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
-    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${r.short ? '<p>내줄 것이 모자라서 굶고 품을 팔아 메웠어요.</p>' : ''}${chips(r.fx)}${warned()}
+    scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${r.short ? `<p>${r.fx.health > 0 ? '가진 것이 모자라서 몸이 조금만 나았어요.' : '내줄 것이 모자라서 굶고 품을 팔아 메웠어요.'}</p>` : ''}${chips(r.fx)}${warned()}
       ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">환생한 것이 아니라 같은 집의 식구로 이어 삽니다. 먹을 것과 재산은 그대로 받습니다. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작합니다. 나머지는 내가 쌓아야 합니다.</p>' : ''}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}

@@ -27,7 +27,7 @@ export const goryeo1 = {
       done: (l) => { const n = [l.flags.guest, l.flags.hosted, l.flags.captive].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['문은 있었지만 자주 닫혀 있었어요.', '비 오는 날 문을 두드린 사람은 누구나 국 한 그릇을 얻었어요.', '다섯 나라 말로 “잘 잤습니다.”를 들은 집이 되었어요. 목표를 이루었어요.'] },
     name: { name: '세상에 내 물건 알리기', desc: '기술이나 재산을 쌓으면 이루어짐.',
-      done: (l) => { const n = Number(l.stats.skill >= 8) + Number(l.stats.wealth >= 9) + Number(l.stats.skill >= 6); return Math.min(2, n); },
+      done: (l) => { const n = Number(l.stats.skill >= 8) + Number(l.stats.wealth >= 9) + Number(l.stats.skill >= 6); return l.stats.wealth >= 15 ? 2 : Math.min(2, n); },
       ends: ['물건은 벽란도를 넘지 못했어요. 그래도 이웃집 부엌마다 하나씩 있어요.', '송나라 배에 {이름}의 물건이 한 상자 실렸어요.', '바다 건너 시장에서도 고려 물건 하면 {이름}의 것을 찾았어요. 목표를 이루었어요.'] },
     peace: { name: '온 식구가 전쟁에서 무사하기', desc: '피란길과 전쟁 속에서 사람을 지키면 이루어짐.',
       done: (l) => { const n = [l.flags.refuge, l.flags.dam, l.stats.health >= 55].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
