@@ -111,7 +111,9 @@ function keys() {
 }
 // 이야기 글에 나온 그 시대의 중요한 낱말을 굵게 해요. 한 화면에서 같은 낱말은 처음 한 번만 해요.
 const teller = () => { const seen = new Set(); return (html) => mark(html, KEYWORDS[s.life.era], seen); };
-const when = (n) => `<p class="when">${n.ages ? G.say(s, n.ages) : `${n.age}살`}</p>`;
+// 나이 옆은 나중에 함께 나이 먹는 캐릭터가 설 자리예요. 지금은 비워 두고, 나이가 아닌 말(‘세상을 떠난 뒤’)에는 두지 않아요
+const aged = (text) => `<p class="when">${text}${/\d살/.test(text) ? '<span class="self" aria-hidden="true"></span>' : ''}</p>`;
+const when = (n) => aged(n.ages ? G.say(s, n.ages) : `${n.age}살`);
 
 // 책이나 작품 소개: 줄거리와 나오는 사람
 const works = (x) => G.worksOf(s, x).map((w) => `<aside class="work"><h3>${w.icon} ${w.name}</h3><p>${w.story}</p>${w.people.length ? `<ul>${w.people.map(([who, what]) => `<li><b>${who}</b> ${what}</li>`).join('')}</ul>` : ''}</aside>`).join('');
@@ -263,7 +265,7 @@ function look() { // 나이대가 바뀔 때: 그림과 막대로 지금 상태�
       <span class="gauge ${x.word ?? ''}" role="img" aria-label="지금 ${x.now}, 고르면 ${x.now + x.plus}"><i style="width:${x.now / full * 100}%"></i><i class="more-if" style="width:${x.plus / full * 100}%"></i></span>
       <span class="do">${x.plus ? FOCUS[x.k] : '이미 가득 참'}</span></button></div>`;
   };
-  show(`<div class="panel look"><p class="when">${G.node(s).until}살, 돌아보기</p><h2>앞으로 무엇에 힘쓸까요?</h2>
+  show(`<div class="panel look">${aged(`${G.node(s).until}살, 돌아보기`)}<h2>앞으로 무엇에 힘쓸까요?</h2>
     <p>하나를 고르면 <span class="swatch" role="img" aria-label="줄무늬 칸"></span>만큼 늘어납니다.</p>
     <div class="cards">${list.map(card).join('')}</div>
     <details><summary>왜 달라졌는지 보기</summary><ul class="why">${list.map((x) => `<li><b>${NAMES[x.k]}</b> ${x.old === x.now ? `${x.now}, 그대로` : `${x.old} → ${x.now}${x.why ? `. ${x.why} ${x.v > 0 ? '+' : '−'}${Math.abs(x.v)}` : ''}`}${x.warn ? `. <span class="lv low">${x.warn}</span>` : ''}</li>`).join('')}</ul>
