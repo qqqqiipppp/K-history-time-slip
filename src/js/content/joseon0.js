@@ -10,7 +10,7 @@ const BYEOL = [ // 별
 export const joseon0 = {
   name: '조선 건국기', when: '14세기 말~15세기 · 한양', zero: 1384, home: 'wall', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
-  names: { m: ['막동이', '검둥이', '타내', '올미동', '우루미', '어리딩'], f: ['분이', '사월이', '수월', '동금'], high: { m: ['사빈', '사수', '여필'], f: ['큰아기', '작은아기'] } },
+  names: { m: ['막동이', '검둥이', '타내', '막송', '말생'], f: ['분이', '사월이', '수월', '동금'], high: { m: ['사빈', '사수', '여필'], f: ['큰아기', '작은아기'] } },
   roleTitle: '태어난 신분',
   roles: {
     noble: { name: '글 읽는 선비 집', rank: 2, weight: 1, fx: { food: 1, wealth: 4 }, desc: '아버지는 새 나라를 세우자는 사람들과 밤새 이야기해요. 어머니는 문밖을 자꾸 살펴요.' },
