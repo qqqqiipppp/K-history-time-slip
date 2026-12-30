@@ -534,3 +534,60 @@ test('나이는 뒤로 가지 않아요', () => {
     } });
   }
 });
+
+// ── 새 기억과 생애록 ──
+const results = (c) => [c.result, c.good, c.mid, c.bad].filter((x) => x && typeof x !== 'function');
+test('기억이 없어도 시대마다 새 기억을 얻어요. 고려부터는 병이 나기 전에도 얻어요', () => {
+  for (const [id, era] of Object.entries(ERAS)) {
+    const given = (n) => (n.choices ?? []).filter((c) => !c.memory).flatMap(results).filter((o) => o.memory);
+    const before = era.flow.slice(0, era.flow.indexOf('fate')).filter((x) => era.nodes[x]).flatMap((x) => given(era.nodes[x]));
+    const kinds = new Set(Object.values(era.nodes).flatMap(given).map((o) => o.memory));
+    assert.ok(kinds.size, id);
+    if (ERA_ORDER.indexOf(id) >= ERA_ORDER.indexOf('goryeo1')) assert.ok(before.length && kinds.size >= 3, `${id} ${[...kinds]}`);
+    for (const o of Object.values(era.nodes).flatMap(given)) { assert.ok(MEMORIES[o.memory]); if (id !== 'paleo' && id !== 'neo') assert.ok(o.memoryScene, o.log); }
+  }
+});
+
+test('생애록의 남은 사람은 내가 하지 않은 일을 말하지 않아요', () => {
+  const says = (era, flags) => { const l = { flags, stats: { ...RULES.start }, early: false }; return ERAS[era].voice(l); };
+  const never = [ // [시대, 그 표시가 켜지는 선택, 나오면 안 되는 말]
+    ['joseon2', { 'work.pot': 'sign', nameKept: true, proud: true }, '화성'],
+    ['joseon2', { 'work.inn': 'poor', shared: true }, '흉년'],
+    ['empire', { water: 'carry', gave: true }, '아끼던 것'],
+    ['empire', { school: 'window', taught: true }, '야학'],
+    ['joseon0', { letter: 'mine', wrote: true }, '내 이름을 써 준'],
+    ['joseon0', { farmbook: 'kid', taught: true }, '기역'],
+    ['joseon0', { 'work.build': 'why', helped: true }, '북 치러'],
+    ['joseon1', { maksae: 'plead', saved: true, friend: true }, '주먹밥'],
+    ['joseon1', { 'work.exam': 'tell', opened: true }, '담장 안에서'],
+    ['goryeo1', { flee: 'sled', refuge: true }, '업었지'],
+    ['goryeo2', { fair: 'in', kept: true, proud: true }, '숨겨 준'],
+    ['goryeo2', { 'work.inlay': 'mark', proud: true }, '고향을 물으면'],
+    ['goryeo3', { cough: 'care', across: true }, '자루에 쌀'],
+    ['goryeo3', { last3: 'kids', taught: true }, '다시 새기면'],
+    ['imjin', { 'work.fish': 'find', keptNames: true }, '적은 책'],
+    ['imjin', { 'work.inn': 'one', welcomed: true }, '국부터'],
+    ['open', { donghak: 'letters', paper: true }, '태웠을'],
+    ['colony', { words: 'school', taught: true }, '첫 글자'],
+    ['colony', { 'work.sing': 'sing', cheer: true }, '따라 했어요'],
+    ['ns', { assassin: 'care', freed: true }, '쇠사슬'],
+    ['ns', { last: 'name', taught: true }, '별을 보고'],
+    ['neo', { 'work.heal': 'guest', gave: true }, '씨앗'],
+    ['bronze', { 'work.rice': 'weak', shared: true }, '곡식을 들고'],
+    ['gojo', { envoy: 'truth', saved: true }, '손을 놓지'],
+    ['three', { rank: 'all', tookIn: true, spoke: true }, '이름을 불러 준'],
+  ];
+  for (const [era, flags, word] of never) assert.ok(!says(era, flags).includes(word), `${era} ${word}: ${says(era, flags)}`);
+  assert.ok(says('joseon2', { signed: 'name', nameKept: true }).includes('화성'));
+  assert.ok(says('joseon2', { 'work.pot': 'sign', nameKept: true, proud: true }).includes('항아리'));
+});
+
+test('쓰지 않은 글을 썼다고, 켜지 않은 야학을 켰다고 하지 않아요', () => {
+  const life = (extra) => ({ name: '봄', writes: [], decisions: 1, flags: { novel: 'sim' }, stats: { ...RULES.start }, ...extra });
+  assert.ok(!/낙서했던|답글/.test(ERAS.joseon2.nodes.write2.text(life())));
+  assert.ok(/낙서했던/.test(ERAS.joseon2.nodes.write2.text(life({ writes: [{ text: '재미있다' }] }))));
+  assert.ok(!/스무 살에 쓴/.test(ERAS.joseon1.nodes.write2.text(life())));
+  assert.ok(!/띄운/.test(ERAS.ns.nodes.write2.text(life())));
+  assert.ok(!/줄을 감/.test(ERAS.joseon2.nodes.last.choices.find((c) => c.id === 'true').label));
+  assert.ok(!ERAS.empire.nodes.above.lines(life({ flags: { school: 'window', taught: true } })).join().includes('야학의 불빛'));
+});

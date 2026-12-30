@@ -1,5 +1,5 @@
 // 두 번째 생: 약 5천 년 전, 한강 가의 마을. 인물은 모두 지어낸 인물이에요.
-import { END, hi, lo, later, sky } from './make.js';
+import { END, hi, lo, later, sky, met } from './make.js';
 const is = (life, id, v) => life.flags[id] === v;
 const CRAFT = { pot: '토기 빚기', farm: '밭일', net: '그물 엮기', cloth: '옷 짓기', boat: '배 젓기', heal: '아픈 사람 돌보기' };
 
@@ -54,7 +54,7 @@ export const neo = {
   voice: (l) => {
     if (l.flags.taught) return '이웃집 젊은이는 이제 혼자서도 곡식을 고르게 나눠요. 첫 그릇은 {이름|이/가} 앉던 자리에 놓아요.';
     if (l.flags.kept) return '윗마을 어른은 씨 뿌리는 날이면 {이름|이/가} 걸어오던 강둑을 한참 바라봐요.';
-    if (l.flags.gave) return '윗마을 어른은 가을마다 가장 굵은 이삭 하나를 강둑에 놓고 가요. {이름|이/가} 나눠 준 씨앗에서 난 거예요.';
+    if (met(l, 'visitor=give|visitor=deal|visitor=plain') && l.flags.gave) return '윗마을 어른은 가을마다 가장 굵은 이삭 하나를 강둑에 놓고 가요. {이름|이/가} 나눠 준 씨앗에서 난 거예요.';
     if (l.flags.broke) return '친구는 윗마을 쪽을 볼 때마다 {이름}의 토기를 쓰다듬어요. 오래 미안해하던 마음을 아나 봐요.';
     return '갈돌 소리가 들리면 친구는 {이름|이/가} 왔나 하고 고개를 들어요.';
   },

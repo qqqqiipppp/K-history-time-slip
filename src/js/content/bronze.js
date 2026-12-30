@@ -1,5 +1,5 @@
 // 세 번째 생: 약 2,700년 전, 금강 가의 농사 마을. 인물은 모두 지어낸 인물이에요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky } from './make.js';
+import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, met } from './make.js';
 
 export const bronze = {
   name: '청동기 시대', when: '약 2,700년 전 · 금강 가', home: 'village',
@@ -37,7 +37,7 @@ export const bronze = {
   voice: (l) => {
     if (l.flags.taught) return '별 보는 법을 배운 젊은이: “별을 보고 씨 뿌릴 날을 헤아리는 법, 아직도 그대로 하고 있습니다.”';
     if (l.flags.sharedWater) return '친구: “물을 나눠 쓰던 해부터 논둑에서 고함 소리가 사라졌어.”';
-    if (l.flags.shared) return '친구: “우리 집 그릇이 비었을 때 먼저 곡식을 들고 온 사람이야.”';
+    if (met(l, 'dolmen=feast|store=lend|store=open|law=why') && l.flags.shared) return '친구: “우리 집 그릇이 비었을 때 먼저 곡식을 들고 온 사람이야.”';
     return '친구: “도랑가에 앉으면 {이름|이/가} 돌을 던지던 소리가 들리는 것 같아.”';
   },
   flow: ['birth', 'moat', 'review', 'ears', 'reap', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'dolmen', 'cast', 'q3', 'dry', 'water', 'q4', 'store', 'older0', 'q5', 'cough', 'fate', 'older', 'q6', 'law', 'sky', 'q7', 'write2', 'death', 'above', 'retry', 'book'],

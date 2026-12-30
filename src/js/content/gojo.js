@@ -1,5 +1,5 @@
 // 네 번째 생: 기원전 138년쯤 태어나 고조선의 마지막을 겪는 삶. 우거왕 말고는 모두 지어낸 인물이에요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky } from './make.js';
+import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, met } from './make.js';
 
 export const gojo = {
   name: '고조선', when: '기원전 2세기 · 왕검성', zero: -139, home: 'wall',
@@ -34,7 +34,7 @@ export const gojo = {
   },
   voice: (l) => {
     if (l.flags.newcomer) return '담비: “말이 안 통하던 날 물부터 건네준 사람이에요.”';
-    if (l.flags.saved) return '솔개: “그 난리 속에서 내 손을 놓지 않은 건 {이름}뿐이었어.”';
+    if (met(l, 'siege=kids|siege=pot|fall=lead|fall=nurse') && l.flags.saved) return '솔개: “그 난리 속에서 내 손을 놓지 않은 건 {이름}뿐이었어.”';
     if (l.flags.taught) return '담비: “배운 대로 했더니 되던데요? 늘 그 말이 하고 싶었어요.”';
     return '솔개: “성벽 위에서 같이 먹던 구운 콩 맛이 아직도 생각나.”';
   },
@@ -112,7 +112,7 @@ export const gojo = {
     q3: quiz('wall', 'basic', ['g-wiman', 'g-trade', 'g-sword2'], '성벽 위의 물음', '성벽 위에서 담비가 물어요. “우리 임금님 할아버지는 어디서 왔어요?”'),
     war0: pass('wall', '28~30살', '닫힌 성문', (l) => ['한나라 군대가 육지와 바다로 왔어요. 왕검성은 문을 닫고 버텼어요.', '첫 싸움에서는 우리가 이겼대요. 그런데 한 해가 다 되도록 군대가 물러가지 않아요.', '솔개가 처음으로 아주 작은 목소리로 말했어요. “무섭다.”', ...later(l, ['envoy', 'hone', '성벽을 고치는 사람들 손에 내가 갈아 준 도끼가 들려 있어요.'])], { eat: 3, fx: () => ({ morale: -4 }) }),
     siege: choice('night', 30, '성안의 마지막 항아리', (l) => (is(l, 'envoy', 'food') ? '묻어 둔 항아리도 하나만 남았어요. ' : '성안의 곡식이 바닥나고 있어요. ') + '골목 끝 집에는 아이 넷이 있는데 사흘째 굴뚝에 연기가 안 나요. 군사들도 배가 고프대요.', '성이 에워싸이면 가장 먼저 모자라는 것은 먹을 것.', [
-      c('kids', '아이 넷 있는 집에 가져가요', o('t8 f-3 m4', '아이들은 죽 한 숟갈마다 고맙다고 했어요. 네 명이 돌아가며 말해서 한참 걸렸어요.', '성이 에워싸였을 때 굶는 아이들에게 죽을 줌.', { flags: { saved: true } })),
+      c('kids', '아이 넷 있는 집에 가져가요', o('t8 f-3 m4', '아이들은 죽 한 숟갈마다 고맙다고 했어요. 네 명이 돌아가며 말해서 한참 걸렸어요.', '성이 에워싸였을 때 굶는 아이들에게 죽을 줌.', { flags: { saved: true }, memory: 'share', memoryScene: '{이름|이/가} 에워싸인 성에서 아이 넷 있는 집에 죽을 가져다주던 날' })),
       c('army', '성을 지키는 군사들에게 보내요', o('t5 f-3', '성벽 위로 뜨거운 김이 올라갔어요. 솔개가 그릇 밑바닥까지 긁어 먹었어요.', '성을 지키는 군사들에게 밥을 보냄.')),
       c('hide', '우리 식구가 먹을 만큼 숨겨요', o('f2 t-6 m-4', '밤마다 이불을 뒤집어쓰고 콩을 씹었어요. 씹는 소리가 천둥 같았어요.', '남은 곡식을 숨겨 식구끼리 먹음.')),
       c('pot', '골목에 큰 솥 하나를 걸자고 해요', o('t9 f-3 m6', '집집마다 한 줌씩 넣으니 묽은 죽이 한 솥 되었어요. 그날 골목에서는 오랜만에 웃음소리가 났어요.', '골목 사람들과 큰 솥에 죽을 끓여 나눔.', { flags: { saved: true }, memory: 'share', memoryScene: '{이름|이/가} 에워싸인 성안에서 골목 사람들과 솥 하나를 나누던 날' }), { memory: 'share', note: '내 항아리를 모두가 보는 데서 여는 길' }),

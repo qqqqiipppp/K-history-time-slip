@@ -1,5 +1,5 @@
 // 다섯 번째 생: 626년쯤 신라 서라벌에 태어나 삼국 통일을 겪는 삶. 선덕여왕, 아비지, 원효, 김유신은 실제 인물이고 대사는 지어냈어요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, heir, left, thanks, again } from './make.js';
+import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, heir, left, thanks, again, met } from './make.js';
 
 // 지붕 끝 둥근 기와의 연꽃무늬: 테두리, 꽃잎, 가운데
 const round = (r, bump, n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; const q = r + bump * Math.abs(Math.sin(a * 4)); return [240 + q * Math.cos(a), 150 + q * Math.sin(a)]; });
@@ -40,7 +40,7 @@ export const three = {
     farm: { name: '소로 밭을 가는 농부', desc: '소에 쟁기를 걸어 땅을 깊이 가는 일.', lean: { field: 1 }, talent: 'body', home: ['common'], fx: { food: 4, health: -2 }, text: '소와 눈을 맞추는 데만 한 달이 걸렸어요. 소가 고개를 끄덕인 날부터 밭이 쉬워졌어요.', log: '소에 쟁기를 걸어 밭 가는 법을 배움.' },
   },
   voice: (l) => {
-    if (l.flags.tookIn) return '마로: “나라가 없어진 날, 내 이름을 불러 준 사람은 {이름}이었소.”';
+    if (met(l, 'shelter=in|shelter=work|shelter=table|shelter=house')) return '마로: “나라가 없어진 날, 내 이름을 불러 준 사람은 {이름}이었소.”';
     if (l.flags.taught) return '초롱: “스승님은 늘 ‘다시 해 봐.’라고 하셨습니다. 화내신 적이 한 번도 없었습니다.”';
     if (l.flags.spoke) return '초롱: “다들 입을 다물 때 혼자 말하던 분입니다.”';
     return '초롱: “탑 그림자가 우리 집까지 오면 꼭 {이름|이/가} 놀러 왔어요.”';
