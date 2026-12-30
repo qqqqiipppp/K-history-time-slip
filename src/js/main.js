@@ -71,7 +71,7 @@ const photo = (id, all) => photosAt(id).slice(0, all ? 99 : 1).map((p) => // 유
   `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
     <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>`).join('');
 const record = (id) => recordsAt(id).map((r) => // 옛 책과 문서의 구절을 쉬운 말로
-  `<blockquote class="record"><b>옛 기록</b> ${r.easy}<small>${r.book} · 원문을 쉽게 풀어 쓴 글 · <a href="${r.url}" target="_blank" rel="noopener">원문 보기</a></small></blockquote>`).join('');
+  `<blockquote class="record"><b>옛 기록</b> ${r.easy}<small>${r.book.replace(/』, (.+)/, '』, $1에 쓴 책')} · 원문을 쉽게 풀어 쓴 글 · <a href="${r.url}" target="_blank" rel="noopener">원문 보기</a></small></blockquote>`).join('');
 const picture = (scene) => `<div class="art">${art(scene, s?.life?.era ?? 'paleo')}</div>`;
 // 가계도: 자식 세대로 이어지는 시대에서 지금 누구로 사는지 늘 보여 줘요
 function tree() {
