@@ -67,7 +67,7 @@ h3 { font-size: 1.05rem; }
 .card { position: relative; }
 .card:has(.more) .label { padding-right: 62px; }
 @media (min-width: 600px) { .say { grid-template-columns: 1fr auto; align-items: baseline; } .card:has(.more) .say { padding-right: 62px; } .card:has(.more) .say .label { padding-right: 0; } }
-.card.memory:has(.more) .tag { display: block; padding-right: 62px; }
+.card:has(.more) .tag { display: block; padding-right: 62px; }
 .card .more { position: absolute; top: 4px; right: 4px; min-width: 60px; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink-soft); font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
 .card .detail { padding: 10px 16px 14px; border-top: 1px solid var(--line); font-size: 1rem; }
 .card .detail:not([hidden]) { display: grid; gap: 6px; }

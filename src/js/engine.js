@@ -107,7 +107,7 @@ const scenesLeft = (s) => { const { life } = s; const era = eraOf(s); return era
 // 남은 일이 모두 잘 풀렸을 때의 모습. 이래도 이룰 수 없는 목표는 새 목표로 내놓지 않아요.
 function best(s) {
   const { life } = s; const { stats } = life;
-  const cards = scenesLeft(s).flatMap((n) => n.choices).filter((c) => !c.memory || c.memory === life.memory);
+  const cards = scenesLeft(s).flatMap((n) => n.choices).filter((c) => (!c.memory || c.memory === life.memory) && (!c.job || !life.path || c.job === life.path));
   const flags = Object.assign({ ...life.flags }, ...cards.flatMap((c) => outcomesOf(life, c)).map((o) => o.flags));
   return { ...life, flags, stats: { ...stats, health: stats.health + 15, trust: stats.trust + 15, morale: stats.morale + 15, skill: stats.skill + 2, food: stats.food + 5, wealth: stats.wealth + 5 } };
 }
@@ -369,7 +369,7 @@ function enterFate(s) {
 export function choices(s) {
   const { life } = s;
   return node(s).choices.filter((c) => (!c.memory || c.memory === life.memory) && (!c.when || c.when(life)))
-    .sort((a, b) => !!b.memory - !!a.memory || !!b.shut - !!a.shut); // 전생 기억으로 열린 카드, 상태에 따라 열린 카드를 위에 보여 줘요
+    .sort((a, b) => !!b.memory - !!a.memory || !!b.job - !!a.job || !!b.shut - !!a.shut); // 전생 기억으로 열린 카드, 직업으로 열린 카드, 상태에 따라 열린 카드를 위에 보여 줘요
 }
 export function odds(life, check) {
   const C = RULES.chance;
@@ -465,7 +465,7 @@ export function choose(s, id, again = false) {
   if (n.key) {
     life.roads.push({
       title: n.title, took: c.label,
-      others: n.choices.filter((x) => x.id !== c.id && x.road && (list.includes(x) || (!x.own && !list.some((y) => y.id === x.id)))).map((x) => ({
+      others: n.choices.filter((x) => x.id !== c.id && x.road && (list.includes(x) || (!x.own && !x.job && !list.some((y) => y.id === x.id)))).map((x) => ({
         label: list.includes(x) ? x.label : x.shut ?? '전생 기억이 있어야 열리는 길', road: list.includes(x) ? say(s, x.road) : null,
       })),
     });

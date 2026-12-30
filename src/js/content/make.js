@@ -6,6 +6,11 @@ export const fx = (text) => Object.fromEntries(text.split(' ').filter(Boolean).m
 export const o = (change, text, log, extra = {}) => ({ fx: fx(change), text, log, ...extra });
 // 선택지. result가 배열이면 [잘됨, 반쯤, 안됨]이에요.
 export const c = (id, label, result, opts = {}) => ({ id, label, ...opts, ...(Array.isArray(result) ? { good: result[0], mid: result[1], bad: result[2] } : { result }) });
+// 그 직업이라서 할 수 있는 선택지. 시대마다 후반의 큰일 하나에 직업별로 하나씩 있어요. 일이 잘되면 byJob을 적어 내려다보기에서 돌아와요.
+export const byJob = (job, label, result, opts = {}) => {
+  const mark = (x) => ({ ...x, flags: { ...x.flags, byJob: true } });
+  return c(`job-${job}`, label, Array.isArray(result) ? [mark(result[0]), mark(result[1]), result[2]] : mark(result), { ...opts, job, when: (l) => l.path === job });
+};
 export const choice = (scene, age, title, text, why, choices, extra = {}) => ({ type: 'choice', scene, age, title, text, why, choices, ...extra });
 export const pass = (scene, ages, title, lines, extra = {}) => ({ type: 'passage', scene, ages, title, lines, ...extra });
 export const mini = (scene, age, game, title, text, why, scores, skip, extra = {}) => ({ type: 'mini', scene, age, game, title, text, why, scores, skip, ...extra });

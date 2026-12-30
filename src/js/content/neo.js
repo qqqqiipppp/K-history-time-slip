@@ -1,5 +1,5 @@
 // 두 번째 생: 약 5천 년 전, 한강 가의 마을. 인물은 모두 지어낸 인물이에요.
-import { END, hi, lo, later, sky, met } from './make.js';
+import { END, hi, lo, later, sky, met, o, byJob } from './make.js';
 const is = (life, id, v) => life.flags[id] === v;
 const CRAFT = { pot: '토기 빚기', farm: '밭일', net: '그물 엮기', cloth: '옷 짓기', boat: '배 젓기', heal: '아픈 사람 돌보기' };
 
@@ -37,7 +37,7 @@ export const neo = {
       done: (l) => { // 마지막에 제안을 거절하면 ‘조금 이룸’까지만 돼요
         const helped = l.flags.kept || l.flags.gave;
         if (is(l, 'joint', 'apart')) return helped ? 1 : 0;
-        return l.flags.joined || (is(l, 'joint', 'meet') && helped) ? 2 : helped || l.flags.near || is(l, 'joint', 'meet') ? 1 : 0;
+        return l.flags.joined || ((is(l, 'joint', 'meet') || l.flags.together) && helped) ? 2 : helped || l.flags.near || l.flags.together || is(l, 'joint', 'meet') ? 1 : 0;
       },
       ends: ['윗마을과는 끝내 서먹했어요. 강을 사이에 두고 연기만 바라보았어요.', '윗마을과 가끔 물고기와 곡식을 바꾸는 사이가 되었어요.', '두 마을 아이들이 함께 뛰어놀게 되었어요. 목표를 이루었어요.'],
     },
@@ -508,6 +508,12 @@ export const neo = {
         { id: 'meet', label: '따로 살되 가을마다 모여요', result: (l) => ({ text: '해마다 도토리가 떨어질 때 강가에 모이기로 했어요. ' + (is(l, 'acorn', 'pair') ? '친구가 벌써 바구니를 챙겨 갈돌 미는 시늉을 해요. 여덟 살 때처럼 함께 갈자는 거예요.' : '첫해에는 서먹했지만, 아이들은 하루 만에 친구가 되었어요.'), fx: { trust: 6, morale: 4, food: -1 }, log: '해마다 가을에 두 마을이 모이는 날을 만듦.' }) },
         { id: 'apart', label: '우리 마을은 우리끼리 살아요', result: { text: '윗마을 어른은 고개를 끄덕이고 돌아갔어요. 익숙한 하루가 이어졌어요. 토기는 그득하고, 강 건너는 조용해요.', fx: { food: 3, trust: -3 }, log: '윗마을의 제안을 거절하고 우리 마을을 지킴.' } },
         { id: 'walk', label: '윗마을까지 함께 걸어가 봐요', ...hi('h', 60), result: { text: '아직 다리가 튼튼해요. 어른을 부축해 반나절 길을 걸었어요. 윗마을 아이들이 새처럼 두 팔을 저으며 마중 나왔어요. 걸어 보니 그리 멀지 않았어요.', fx: { trust: 7, morale: 5, health: -4 }, flags: { near: true }, log: '윗마을 어른과 함께 걸어 두 마을 사이에 길을 냄.' } },
+        byJob('pot', '두 마을이 함께 쓸 큰 토기를 빚어요', o('t6 m4 h-4', '윗마을 흙과 우리 마을 흙을 섞어 어른 허리까지 오는 토기를 빚었어요. 사흘 동안 허리를 펴지 못했어요. 굽는 날에는 두 마을 사람이 함께 불을 지켰어요.', '두 마을의 흙을 섞어 함께 쓸 큰 토기를 빚음.', { flags: { together: true } })),
+        byJob('farm', '두 마을 사이의 빈 땅을 함께 갈아요', [o('f4 t6 h-2', '돌을 골라내고 조를 뿌렸어요. 가을에 두 마을이 한 줄로 서서 이삭을 거뒀어요. 똑같이 나눴는데도 토기가 가득 찼어요.', '윗마을과 함께 새 밭을 일구어 조를 거둠.', { flags: { together: true } }), o('f2 t2 h-6', '돌이 많아 밭은 반만 갈았어요. 그래도 두 마을 아이들이 새를 함께 쫓았어요.', '윗마을과 작은 밭을 일굼.', { flags: { together: true } }), o('h-9 m-3', '큰비가 와서 씨앗이 다 쓸려 갔어요. 돌을 나르던 허리만 아파요.', '함께 일구던 밭이 큰비에 쓸려 감.')], { check: { base: 0.42, talent: 'body', path: 'farm', health: true } }),
+        byJob('net', '강에 큰 그물을 치고 끝을 하나씩 잡자고 해요', o('f3 t5 h-4', '그물 한쪽은 우리가, 다른 쪽은 윗마을이 잡았어요. 찬물에 반나절을 서 있느라 다리가 저렸어요. 잡은 물고기는 똑같이 나눴어요.', '윗마을 사람들과 그물을 함께 당김.', { flags: { together: true } })),
+        byJob('cloth', '윗마을 아이들의 해진 옷을 기워 줘요', o('t7 m3 h-5', '뼈바늘로 옷 일곱 벌을 기웠어요. 며칠 동안 눈이 침침하고 손끝이 따가웠어요. 아이들이 기운 자리를 자랑하며 우리 마을로 놀러 와요.', '윗마을 아이들의 해진 옷을 기워 줌.', { flags: { together: true } })),
+        byJob('boat', '통나무배로 두 마을 사람을 건네줘요', o('t7 m5 h-6', '아침에는 윗마을로, 저녁에는 우리 마을로 배를 저었어요. 어깨가 뻐근했지만, 배가 닿을 때마다 아이들이 물가로 달려 나왔어요.', '통나무배로 두 마을 사람을 날마다 건네줌.', { flags: { together: true } })),
+        byJob('heal', '말린 풀을 챙겨 윗마을의 아픈 사람을 살피러 가요', o('t9 f-2 h-3', '윗마을에는 배앓이하는 아이가 셋 있었어요. 묽은 죽을 끓여 먹이고 밤새 배를 문질러 줬어요. 아침에 아이 어머니가 내 손을 오래 잡고 있었어요.', '윗마을의 아픈 아이들을 밤새 돌봄.', { flags: { together: true } })),
       ],
     },
     write2: { type: 'write', scene: 'night', age: 55, title: '남기고 싶은 말', text: '화덕 불이 낮게 타올라요. 다음에 태어날 나에게, 또는 남은 사람들에게 전하고 싶은 마음을 적어 볼까요?' },
@@ -520,7 +526,7 @@ export const neo = {
     q7: { type: 'quiz', scene: 'village', level: 'basic', title: '손주들의 보물', text: '손주들이 갈돌, 토기 조각, 조개껍데기를 들고 와 무릎에 매달려요. 하나씩 만져 보며 지나온 날을 떠올려 봐요.' },
     retry: { type: 'quiz', scene: 'soul', end: true, retryAll: true, title: '다시 떠오른 물음', text: '아까 헷갈린 것이 다른 모습으로 다시 떠올라요. 맞히면 도감이 열려요.' },
     above: sky([
-      ['joined|joint=meet', '가을이 되자 두 마을 사람들이 한자리에 모여요. 처음 손을 잡자고 한 사람 가운데 내가 있었어요. 이제는 누가 어느 마을 사람인지 헷갈려요.'],
+      ['joined|joint=meet|together', '가을이 되자 두 마을 사람들이 한자리에 모여요. 처음 손을 잡자고 한 사람 가운데 내가 있었어요. 이제는 누가 어느 마을 사람인지 헷갈려요.'],
       ['joint=walk', '두 마을 사이의 길이 넓어졌어요. 내가 윗마을 어른과 처음 걸은 길이에요. 오늘은 신랑 신부가 그 길을 걸어가요.'],
       ['joint=apart', '두 마을은 아직 따로 살아요. 내가 제안을 거절한 뒤로 길에 풀이 자랐어요. 그런데 아이들이 풀숲에 몰래 새 길을 냈어요.'],
       ['council=table', '초승달이 뜨면 온 마을이 큰 토기 앞에 모여요. 함께 끓여 먹자고 한 첫날 밤부터예요. 혼자 굶는 집이 없어요.'],

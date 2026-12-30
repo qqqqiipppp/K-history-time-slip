@@ -232,6 +232,24 @@ test('시대마다 상태가 높을 때와 낮을 때만 열리는 선택지가 
   }
 });
 
+test('직업마다 후반의 큰일에서 그 직업만의 선택지가 하나씩 열리고, 얻는 것과 잃는 것이 함께 있어요', () => {
+  for (const [id, era] of Object.entries(ERAS)) {
+    const scenes = Object.values(era.nodes).filter((n) => n.choices?.some((c) => c.job));
+    assert.equal(scenes.length, 1, id);
+    const [n] = scenes;
+    assert.ok(era.flow.indexOf(n.id) > era.flow.indexOf('work'), `${id} ${n.id}`);
+    assert.deepEqual(n.choices.filter((c) => c.job).map((c) => c.job).sort(), Object.keys(era.jobs).sort(), id);
+    const s = G.newGame(1); G.beginBirth(s, id); s.life.idx = era.flow.indexOf(n.id);
+    for (const job of Object.keys(era.jobs)) {
+      s.life.path = job;
+      const mine = G.choices(s).filter((c) => c.job);
+      assert.deepEqual(mine.map((c) => c.job), [job], `${id} ${job}`);
+      const got = [mine[0].result ?? [mine[0].good, mine[0].bad]].flat().flatMap((o) => Object.values(o.fx));
+      assert.ok(got.some((v) => v > 0) && got.some((v) => v < 0), `${id} ${job}`);
+    }
+  }
+});
+
 test('숨긴 잘못은 뒤 장면에서 돌아오고, 이번 생에 그 일을 했을 때만 털어놓을 수 있어요', () => {
   const wrongs = { bronze: ['work.rice', 'mine', 'dry', 'water', 'honest'], gojo: ['siege', 'hide', 'newhome', 'share', 'confess'], three: ['maro', 'pass', 'ally', 'letter', 'sorry'], ns: ['assassin', 'none', 'close', 'last', 'letter'],
     goryeo1: ['work.trade', 'mix', 'wall', 'divide', 'repay'], goryeo2: ['gate', 'lie', 'change', 'home', 'sorry'], goryeo3: ['boatrice', 'no', 'sister', 'land0', 'tell'], joseon0: ['drum', 'busy', 'mid', 'letter', 'sorry'],

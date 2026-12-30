@@ -301,7 +301,7 @@ function choice(n) {
     const old = c.memory && s.soul.memories.find((m) => m.id === c.memory);
     const { cost, win, lose } = stakes(c); const short = G.outcomesOf(s.life, c).find((x) => x.short);
     return `<div class="card ${c.memory ? 'memory' : ''}"><button type="button" class="pick" data-id="${c.id}">
-      ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}<span class="say"><span class="label">${G.say(s, c.label)}</span>${o ? `<span class="chance ${o.word}">성공할 가능성 ${CHANCE[o.word]}</span>` : ''}</span>
+      ${c.memory ? `<span class="tag">전생 기억 · ${MEMORIES[c.memory].spark}</span>` : ''}${c.job ? `<span class="tag">${G.eraOf(s).jobs[c.job].name}${josa(G.eraOf(s).jobs[c.job].name, '이라서/라서')} 할 수 있는 일</span>` : ''}<span class="say"><span class="label">${G.say(s, c.label)}</span>${o ? `<span class="chance ${o.word}">성공할 가능성 ${CHANCE[o.word]}</span>` : ''}</span>
       <span class="odds">${effect(win, true, o ? '성공하면' : '')}${effect(lose, false, o ? '실패하면' : '')}${effect(cost, false, '성공해도 실패해도')}</span>${c.note ? `<span class="meta">${G.say(s, c.note)}</span>` : ''}${short ? `<span class="meta">${short.fx.health > 0 ? '가진 것이 모자라 조금만 나음' : '내줄 것이 모자라 몸으로 메워야 함'}</span>` : ''}</button>
       ${o?.reasons.length || old ? `<button type="button" class="more" aria-expanded="false" aria-label="${G.say(s, c.label)} 자세히 보기">자세히</button>
       <div class="detail" hidden>${old ? `<p>${ERAS[old.era]?.name ?? ''}, ${old.scene}이 떠오름.</p>` : ''}${o?.reasons.length ? details(o) : ''}</div>` : ''}</div>`;
