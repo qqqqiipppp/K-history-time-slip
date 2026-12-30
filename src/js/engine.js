@@ -195,8 +195,9 @@ export function setJob(s, id) {
 // ── 상태값 ──
 function addFx(life, fx = {}, why) { // why: 돌아보기에서 보여 줄 까닭
   const real = {};
-  for (const [k, v] of Object.entries(fx)) {
+  for (let [k, v] of Object.entries(fx)) {
     const before = life.stats[k];
+    if ((k === 'trust' || k === 'morale') && v > 0 && before >= RULES.level.high) v = Math.ceil(v / 2); // 이미 높으면 절반만 늘어요
     life.stats[k] = BARS.includes(k) ? clamp(before + v, 0, 100) : clamp(before + v, 0, k === 'skill' ? 10 : 99);
     if (life.stats[k] !== before) real[k] = life.stats[k] - before;
   }
