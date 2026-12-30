@@ -46,6 +46,7 @@ export const joseon1 = {
     if (l.flags.friend || l.early) return '막새: “바람이 동쪽에서 불면 {이름} 냄새가 나. 먹 냄새랑 풀 냄새.”';
     return '연두: “절하는 법은 엄하게, 넘어진 아이는 다정하게. 그런 분이셨습니다.”';
   },
+  either: [['brush', 'fire']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'wall', 'review', 'rooster', 'brush', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'wedding', 'q3', 'fire', 'maksae', 'q4', 'cough', 'fate', 'letter0', 'q5', 'school', 'q6', 'yulgok', 'bandit', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('school', '0~7살', '담장이 많은 마을', (l) => [

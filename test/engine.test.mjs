@@ -102,9 +102,9 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       const b = s.soul.books[0];
       early += b.early;
       const all = era.flow.filter((id) => era.nodes[id]?.type === 'quiz' && !era.nodes[id].review && !era.nodes[id].retryAll && id !== 'q9').length;
-      assert.ok(all >= 7 && all <= 8 && b.quizzes.length >= (b.early ? 4 : all), `${eraId} 퀴즈 ${b.quizzes.length}`);
+      assert.ok(b.quizzes.length >= (b.early ? 1 : 4) && b.quizzes.length <= Math.ceil(all / 2) + 1, `${eraId} 퀴즈 ${b.quizzes.length}`); // 이웃한 둘 중 하나만 나와요
       assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
-      const more = era.flow.includes('heir') ? 4 : 0; // 살림을 이을 사람과 그 뒤의 선택
+      const more = era.flow.includes('heir') ? 3 : 0; // 살림을 이을 사람과 그 뒤의 선택
       assert.equal(!!b.heir, more > 0); assert.ok(b.after.length >= 2);
       assert.ok(b.decisions >= (b.early ? 6 : 8) + more && b.decisions <= 15 + more, `${eraId} 결정 ${b.decisions}번`);
       assert.ok(b.wish.text && b.voice && b.job);
@@ -194,7 +194,7 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
   const s = G.newGame(9);
   playLife(s, { rand: rng(9), quiz: () => false });
   const missed = [...s.soul.review];
-  assert.ok(missed.length >= 5);
+  assert.ok(missed.length >= 3);
   G.reincarnate(s);
   const met = [];
   playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review' && !v.tried.length) met.push(v.topic.id); return true; } });
@@ -346,6 +346,7 @@ test('이름은 직접 쓰고, 비워 두면 시대에 어울리는 이름이 �
 });
 
 test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 잇달아 나오지 않아요', () => {
+  const total = {};
   for (const era of ERA_ORDER) for (let i = 1; i < 30; i++) {
     const s = G.newGame(i); let run = 0; let again = 0;
     playLife(s, { rand: rng(i * 31), era, quiz: () => false, onStep: (g) => {
@@ -356,8 +357,9 @@ test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 �
       again += !!n.recall;
       assert.ok(run <= 1, `${era} 퀴즈가 ${run}번 잇달아 나와요`);
     } });
-    if (!s.soul.books[0].early) assert.ok(again >= 2, `${era} 다시 만난 문제 ${again}`);
+    total[era] = (total[era] ?? 0) + again;
   }
+  for (const era of ERA_ORDER) assert.ok(total[era] >= 20, `${era} 다시 만난 문제 ${total[era]}`); // 서른 생쯤에
 });
 
 test('슬기를 쓰면 안된 일을 되돌려 다시 하고, 적어도 반쯤은 돼요', () => {
@@ -406,7 +408,7 @@ test('퀴즈를 틀리면 손해를 보고, 고른 보기를 지운 채 다시 �
   const s = G.newGame(4); G.beginBirth(s, 'joseon2'); G.setGender(s, 'm'); G.setWish(s, 'name' in ERAS.joseon2.wishes ? 'name' : Object.keys(ERAS.joseon2.wishes)[0]);
   s.life.stats.wealth = 5;
   s.life.known = TOPICS.map((t) => ({ ids: [`${t.id}.a`, `${t.id}.b`], text: `[[${t.id}|근거]]예요.` })); // 앞 이야기를 다 읽은 것으로 해요
-  s.life.idx = ERAS.joseon2.flow.indexOf('q1') - 1; G.advance(s);
+  s.life.out = []; s.life.idx = ERAS.joseon2.flow.indexOf('q1') - 1; G.advance(s);
   const { topic } = s.life.quiz;
   G.answer(s, 2);
   assert.equal(s.life.stats.wealth, 4); assert.equal(s.soul.codex[topic], 0); assert.equal(s.life.wit, 0);
@@ -452,7 +454,7 @@ test('돌아보기: 한 생에 한 번에서 네 번, 힘쓰기로 한 일은 �
   for (const era of ERA_ORDER) for (let n = 1; n <= 20; n++) {
     const s = G.newGame(n * 31);
     let looks = 0; let chosen = null;
-    playLife(s, { rand: rng(n), era, onStep: (g) => {
+    playLife(s, { rand: rng(n), era, focus: (l) => (chosen = l[n % l.length].k), onStep: (g) => {
       if (g.life.result?.focus) { assert.equal(g.life.result.focus, chosen); again++; }
       if (g.screen === 'look') {
         looks++;
@@ -461,7 +463,6 @@ test('돌아보기: 한 생에 한 번에서 네 번, 힘쓰기로 한 일은 �
         G.setFocus(copy, 'trust');
         assert.ok(copy.life.stats.trust >= g.life.stats.trust && copy.screen === 'node');
       }
-      chosen = g.life.focus ?? chosen;
     } });
     assert.ok(looks >= 1 && looks <= 4, `${era} ${looks}`);
   }
@@ -523,7 +524,7 @@ test('살림을 이으면 재산은 그대로, 믿음은 반만 이어지고, �
       }
     } });
     const b = s.soul.books[0];
-    assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.equal(b.heir.log.length, 4); // 선택 셋과 미니게임 하나
+    assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.equal(b.heir.log.length, 3); // 선택 둘과 미니게임 하나
     assert.ok(b.quizzes.some((q) => ERAS[era].nodes.q9.topics.includes(q.topic)), `${era} 다음 세대의 퀴즈`);
   }
 });

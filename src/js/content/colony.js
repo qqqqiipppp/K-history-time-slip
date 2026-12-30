@@ -54,6 +54,7 @@ export const colony = {
     if (met(l, 'manse=first|dawn=shout')) return '메아리: “{이름|이/가} 만세를 부르면 제가 따라 했어요. 제가 제일 잘하는 일이거든요. 일이거든요!”';
     return '메아리: “좋은 친구였어요. 친구였어요. …정말이에요. 정말이에요.”';
   },
+  either: [['sword', 'student']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'stake', 'review', 'sword', 'q1', 'seoul', 'flag', 'manse', 'write1', 'job', 'q2', 'child', 'q3', 'work', 'q4', 'student', 'cough', 'fate', 'far', 'q5', 'words', 'q6', 'name', 'dark', 'q7', 'dawn', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('river', '0~9살', '끝말을 따라 하는 아이', (l) => [

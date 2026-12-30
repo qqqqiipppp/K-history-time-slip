@@ -63,7 +63,7 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
     role: pickRole(s, era), wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
     quizzes: [], known: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
-    gained: [], leanFrom: [], out: (era.either ?? []).map((pair) => pick(s, pair)), startAge: 0, decisions: 0,
+    gained: [], leanFrom: [], out: [...(era.either ?? []).map((pair) => pick(s, pair)), ...quizzesOut(s, era)], startAge: 0, decisions: 0,
   };
   addFx(s.life, era.roles[s.life.role].fx);
   lookFrom(s.life, 0);
@@ -128,7 +128,7 @@ export function beginFree(s, eraId, gender, age) {
   s.life.startAge = age;
   s.life.gender = gender;
 }
-export const useful = (s) => s.soul.memories.filter((m) => opens(s.life.era, m.id, s.life.startAge).length); // 앞으로 쓸 곳이 있는 기억만 고르게 해요
+export const useful = (s) => s.soul.memories.filter((m) => opens(s.life.era, m.id, s.life.startAge, s.life.out).length); // 앞으로 쓸 곳이 있는 기억만 고르게 해요
 export function afterBirth(s) { s.screen = useful(s).length ? 'memory' : 'wish'; }
 // 20대, 30대로 시작하면 그 전의 일을 무작위로 겪은 것으로 하고 줄거리만 보여 줘요.
 function fastForward(s, again) {
@@ -184,7 +184,7 @@ export function setJob(s, id) {
   life.decisions += 1;
   life.jobAge = n.age;
   life.flags.job = id;
-  read(s, j.text);
+  read(s, j.text, n.fact);
   const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}), `‘${j.name}’ 일을 시작해서`);
   const text = say(s, j.text) + (best ? ' 처음인데도 몸에 꼭 맞는 옷을 입은 것 같았어요.' : '');
   life.log.push({ age: n.age, text: say(s, j.log), key: false });
@@ -514,9 +514,20 @@ function enterQuiz(s, n) {
     if (!free.length) return advance(s);
     const near = free.filter((t) => n.topics?.includes(t.id));
     const pool = near.length ? near : free;
-    const fresh = pool.filter((t) => !s.soul.codex[t.id]); // 도감이 덜 열린 주제를 먼저 내요
+    const fresh = [pool, free].map((l) => l.filter((t) => !s.soul.codex[t.id])).find((l) => l.length) ?? []; // 도감이 덜 열린 주제를 먼저 내요
     startQuiz(s, pick(s, fresh.length ? fresh : pool).id, 'new');
   }
+}
+// 한 생이 수업 시간에 끝나도록 이웃한 퀴즈 둘 가운데 하나만 내요. 도감에 아직 못 연 주제가 많은 쪽을 남겨서, 다시 태어나면 다른 퀴즈가 나와요.
+function quizzesOut(s, era) {
+  const ids = era.flow.slice(0, era.flow.indexOf('death')).filter((id) => era.nodes[id]?.level); // 살림을 이은 뒤의 퀴즈는 늘 나와요
+  const left = (id) => (era.nodes[id].topics ?? []).filter((t) => !s.soul.codex[t]).length;
+  return ids.flatMap((id, i) => {
+    if (i % 2 === 0) return [];
+    const pair = [ids[i - 1], id];
+    const [a, b] = pair.map(left);
+    return [a + b ? pair[rand(s) * (a + b) < a ? 1 : 0] : pick(s, pair)];
+  });
 }
 const knows = (life, topic, v) => !life.known || life.known.some((k) => k.ids.includes(`${topic}.${'ab'[v]}`));
 const about = (life, topic) => (life.known ?? []).filter((k) => k.ids.some((id) => id.startsWith(`${topic}.`)));
@@ -623,8 +634,8 @@ function finishLife(s) {
   s.screen = 'book';
 }
 // 이 시대에서 기억이 새 선택지를 여는 장면들
-export function opens(eraId, memory, from = 0) {
-  return Object.values(ERAS[eraId].nodes).filter((n) => (n.age ?? from) >= from && n.choices?.some((c) => c.memory === memory)).map((n) => n.title);
+export function opens(eraId, memory, from = 0, out = []) {
+  return Object.entries(ERAS[eraId].nodes).filter(([id]) => !out.includes(id)).map(([, n]) => n).filter((n) => (n.age ?? from) >= from && n.choices?.some((c) => c.memory === memory)).map((n) => n.title);
 }
 export function reincarnate(s) {
   if (s.mode === 'free') { s.life = null; s.screen = 'pick'; return; }

@@ -46,6 +46,7 @@ export const imjin = {
     if (met(l, 'ship=others|welcome=soup|welcome=yard')) return '돌아온 사람: “아무것도 묻지 않고 국부터 주셨습니다. 그래서 울 수 있었습니다.”';
     return '이웃: “문에 늘 등불이 하나 걸려 있었어요. 누구를 기다리는지는 묻지 않았고요.”';
   },
+  either: [['row', 'wing'], ['child', 'list']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'rumor', 'review', 'flee', 'row', 'job', 'taken', 'wing', 'q1', 'write1', 'work', 'q2', 'ship', 'q3', 'book0', 'q4', 'cough', 'fate', 'kwang', 'q5', 'names', 'q6', 'winter', 'welcome', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'heir', 'gift', 'cold', 'dig', 'q9', 'child', 'list', 'pass', 'above2', 'retry', 'book'],
   nodes: {
     birth: pass('sea', '0~7살', '솥을 이고 다니는 아이', (l) => [

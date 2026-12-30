@@ -49,6 +49,7 @@ export const goryeo2 = {
     if (l.flags.taught) return '도망쳐 온 이웃: “그때 가르쳐 주신 일로 이제 온 식구가 밥을 먹습니다.”';
     return '차돌: “밥 먹을 때 돌이 씹히면 {이름|이/가} 웃던 얼굴이 떠올라.”';
   },
+  either: [['gate', 'fair']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'extra', 'review', 'crown', 'herb', 'rise', 'teen', 'q1', 'job', 'write1', 'work', 'q2', 'gate', 'crane', 'q3', 'change', 'q4', 'north', 'cough', 'fate', 'after', 'q5', 'fair', 'q6', 'home', 'q7', 'last', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('town', '0~7살', '떠날 수 없는 마을', (l) => [

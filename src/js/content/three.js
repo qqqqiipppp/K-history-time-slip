@@ -45,6 +45,7 @@ export const three = {
     if (l.flags.spoke) return '초롱: “다들 입을 다물 때 혼자 말하던 분입니다.”';
     return '초롱: “탑 그림자가 우리 집까지 오면 꼭 {이름|이/가} 놀러 왔어요.”';
   },
+  either: [['comet', 'loom'], ['levy', 'letter'], ['rank', 'bell'], ['famine', 'bolt']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'granny', 'review', 'star', 'comet', 'loom', 'job', 'teen', 'q1', 'maro', 'write1', 'tower', 'q2', 'work', 'q3', 'levy', 'wonhyo', 'q4', 'ally', 'letter', 'cough', 'fate', 'fallen', 'shelter', 'q5', 'unify', 'q6', 'rank', 'bell', 'q7', 'last', 'write2', 'death', 'above', 'heir', 'gift', 'news', 'q9', 'famine', 'bolt', 'lotus', 'pass', 'above2', 'retry', 'book'],
   nodes: {
     birth: pass('town', '0~7살', '바둑판 같은 서울', (l) => [

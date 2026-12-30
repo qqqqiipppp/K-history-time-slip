@@ -184,7 +184,7 @@ function memory() {
   let picked = null;
   show(`${picture('soul')}<div class="panel"><h2>손에 쥐고 갈 기억 하나</h2>
     <p>갓 태어난 ‘${s.life.name}’의 작은 손이 꼭 쥐어져 있어요. 전생의 기억 가운데 하나만 쥘 수 있어요. 카드를 누른 다음 정해요.</p>
-    <div class="cards">${G.useful(s).map((m) => { const d = MEMORIES[m.id]; return `<div class="card" data-card="${m.id}"><button type="button" class="pick" data-id="${m.id}"><span class="label">${d.name}</span><span class="meta">${m.scene}</span><span class="meta">이 기억이 도움 되는 장면: ${G.opens(s.life.era, m.id, s.life.startAge).map((x) => `‘${x}’`).join(', ')}</span><span class="meta">힘든 점: ${d.burden}</span></button></div>`; }).join('')}</div>
+    <div class="cards">${G.useful(s).map((m) => { const d = MEMORIES[m.id]; return `<div class="card" data-card="${m.id}"><button type="button" class="pick" data-id="${m.id}"><span class="label">${d.name}</span><span class="meta">${m.scene}</span><span class="meta">이 기억이 도움 되는 장면: ${G.opens(s.life.era, m.id, s.life.startAge, s.life.out).map((x) => `‘${x}’`).join(', ')}</span><span class="meta">힘든 점: ${d.burden}</span></button></div>`; }).join('')}</div>
     <div class="row"><button class="btn" data-take disabled>이 기억을 쥐고 태어나기</button><button class="btn quiet" data-none>모두 놓고 태어나기</button></div></div>`, { era: 'soul' });
   const take = app.querySelector('[data-take]');
   on('.pick', (id) => { picked = id; app.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.dataset.card === id)); take.disabled = false; });

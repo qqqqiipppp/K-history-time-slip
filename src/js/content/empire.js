@@ -43,6 +43,7 @@ export const empire = {
     if (is(l, 'debt', 'ring')) return '이웃: “나랏빚을 갚자고 아끼던 것을 내놓은 사람이에요. 빈손인데도 허리는 꼿꼿했지요.”';
     return '느루: “미안하네, 또 늦었어. 그래도 자네 이야기를 전하는 데는 안 늦겠네.”';
   },
+  either: [['water', 'type']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'water', 'review', 'school', 'teen', 'q1', 'write1', 'type', 'q2', 'crowd', 'q3', 'job', 'work', 'q4', 'treaty', 'q5', 'debt', 'q6', 'cough', 'fate', 'hero', 'night', 'q7', 'leave', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('town', '0~7살', '늘 늦는 친구', (l) => [

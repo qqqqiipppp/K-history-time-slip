@@ -40,6 +40,7 @@ export const bronze = {
     if (met(l, 'dolmen=feast|store=lend|store=open|law=why') && l.flags.shared) return '친구: “우리 집 그릇이 비었을 때 먼저 곡식을 들고 온 사람이야.”';
     return '친구: “도랑가에 앉으면 {이름|이/가} 돌을 던지던 소리가 들리는 것 같아.”';
   },
+  either: [['moat', 'ears'], ['store', 'sky']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'moat', 'review', 'ears', 'reap', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'dolmen', 'cast', 'q3', 'dry', 'water', 'q4', 'store', 'older0', 'q5', 'cough', 'fate', 'older', 'q6', 'law', 'sky', 'q7', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('village', '0~7살', '도랑 안쪽 마을', (l) => [

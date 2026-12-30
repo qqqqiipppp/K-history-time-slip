@@ -48,6 +48,7 @@ export const joseon0 = {
     if (is(l, 'drum', 'walk')) return '개똥: “북 치러 갈 때 옆에서 같이 걸어 준 사람이 {이름}이야.”';
     return '개똥: “내 이름을 놀리지 않은 첫 친구였어. 딱 한 번 웃었지만.”';
   },
+  either: [['paper', 'drum'], ['farmbook', 'last']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'cotton0', 'review', 'move', 'wall', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'paper', 'drum', 'q3', 'king', 'q4', 'cough', 'fate', 'mid', 'farmbook', 'clock', 'q6', 'rain', 'q5', 'letter', 'write0', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('night', '0~7살', '두 나라 사이의 아이', (l) => [

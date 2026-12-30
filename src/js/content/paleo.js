@@ -53,6 +53,7 @@ export const paleo = {
     return '추운 밤이면 친구는 {이름|이/가} 앉던 자리를 오래 바라봐요.';
   },
   // 배운 내용은 두 장면쯤 지난 뒤에 물어요.
+  either: [['berry', 'leave']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'ember', 'knap', 'berry', 'learn', 'teen', 'q1', 'move', 'write1', 'q2', 'hunt', 'deer', 'winter', 'q3', 'snow', 'spring', 'q4', 'stranger', 'work', 'q5', 'fever', 'cough', 'fate', 'older', 'q6', 'teach', 'leave', 'q7', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: {

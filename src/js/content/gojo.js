@@ -38,6 +38,7 @@ export const gojo = {
     if (l.flags.taught) return '담비: “배운 대로 했더니 되던데요? 늘 그 말이 하고 싶었어요.”';
     return '솔개: “성벽 위에서 같이 먹던 구운 콩 맛이 아직도 생각나.”';
   },
+  either: [['signal', 'envoy'], ['market', 'siege']], // 한 생에 둘 중 하나만 나와요
   flow: ['birth', 'market', 'review', 'story', 'iron', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'signal', 'envoy', 'q3', 'war0', 'siege', 'q4', 'road', 'fall', 'stay', 'south', 'q5', 'cough', 'fate', 'newhome', 'q6', 'share', 'sodo', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('wall', '0~7살', '성벽 아래의 아이', (l) => [
