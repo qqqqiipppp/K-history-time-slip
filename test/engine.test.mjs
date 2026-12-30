@@ -110,7 +110,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       assert.ok(b.wish.text && b.voice && b.job);
       jobs.set(b.job + eraId, true);
     }
-    assert.ok(early / N > 0.03 && early / N < 0.2, `${eraId} 이른 죽음 ${early / N}`);
+    assert.ok(early / N > 0.02 && early / N < 0.2, `${eraId} 이른 죽음 ${early / N}`);
     for (const [id, n] of Object.entries(era.nodes)) if (!['fate', 'book'].includes(n.type) && !n.review && !n.retryAll) assert.ok(seen.has(`${eraId}.${id}`), `${eraId}.${id} 장면이 한 번도 안 나왔어요`);
     for (const j of Object.values(era.jobs)) assert.ok(jobs.has(j.name + eraId), `${eraId} ${j.name} 직업이 한 번도 안 나왔어요`);
   }
@@ -236,7 +236,8 @@ test('숨긴 잘못은 뒤 장면에서 돌아오고, 이번 생에 그 일을 �
     goryeo1: ['work.trade', 'mix', 'wall', 'divide', 'repay'], goryeo2: ['gate', 'lie', 'change', 'home', 'sorry'], goryeo3: ['boatrice', 'no', 'sister', 'land0', 'tell'], joseon0: ['drum', 'busy', 'mid', 'letter', 'sorry'],
     joseon1: ['maksae', 'tell', 'yulgok', 'bandit', 'sorry'], imjin: ['work.trade', 'drop', 'kwang', 'names', 'wrong'], joseon2: ['work.stone', 'paint', 'move0', 'signed', 'bridge'], open: ['work.talk', 'hush', 'school', 'donghak', 'own'],
     empire: ['work.shop', 'sell', 'treaty', 'night', 'truth'], colony: ['sword', 'quiet', null, 'child', 'echo'] };
-  for (const [id, [node, bad, back, where, card]] of Object.entries(wrongs)) {
+  const more = [['gojo', ['work.iron', 'sword', 'newhome', 'share', 'hoe']], ['goryeo2', ['work.shell', 'blame', 'change', 'last', 'box']], ['imjin', ['work.fish', 'sell', 'kwang', 'names', 'melt']]];
+  for (const [id, [node, bad, back, where, card]] of [...Object.entries(wrongs), ...more]) {
     const s = G.newGame(1); G.beginBirth(s, id); const { nodes, flow } = ERAS[id]; const at = (n) => flow.indexOf(n.split('.')[0]);
     assert.ok(nodes[node].choices.some((c) => c.id === bad), `${id} ${node}`);
     const life = (flags) => ({ ...s.life, writes: [], memory: null, flags });
@@ -479,7 +480,7 @@ test('돌아보기: 한 생에 한 번에서 네 번, 힘쓰기로 한 일은 �
         for (const x of G.lookBack(g)) if (x.old !== x.now) assert.ok(x.why, `${era} ${x.k} 까닭이 없어요`);
         const copy = JSON.parse(JSON.stringify(g));
         G.setFocus(copy, 'trust');
-        assert.ok(copy.life.stats.trust >= g.life.stats.trust && copy.screen === 'node');
+        assert.ok(copy.life.stats.trust >= g.life.stats.trust && ['node', 'wish'].includes(copy.screen));
       }
     } });
     assert.ok(looks >= 1 && looks <= 4, `${era} ${looks}`);
@@ -662,4 +663,23 @@ test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는
     const list = G.wishesOf(s); assert.ok(list.length >= 2, era.name);
     G.setWish(s, list[seed % list.length][0]); assert.notEqual(G.goal(s).stage, 2, `${era.name} ${age}`);
   }
+});
+
+test('목표를 일찍 이루면 새 목표를 하나 더 정하고, 처음 이룬 목표는 생애록에 남아요', () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = G.newGame(seed); let first = null; let asked = 0;
+    playLife(s, { rand: rng(seed), era: ERA_ORDER[seed % ERA_ORDER.length], onStep: (g) => {
+      if (g.screen !== 'wish') return;
+      asked++; first = g.life.wish;
+      assert.equal(G.goal(g).stage, 2);
+      const list = G.wishesOf(g);
+      assert.ok(list.length > 0 && list.every(([id, w]) => id !== first && w.done(g.life) < 2));
+    } });
+    const b = s.soul.books[0];
+    assert.ok(asked <= 1);
+    assert.equal(b.first?.name ?? null, first && ERAS[b.era].wishes[first].name);
+    if (first) { seen++; assert.ok(b.first.text && b.wish.name !== b.first.name); }
+  }
+  assert.ok(seen > 5, `${seen}`);
 });

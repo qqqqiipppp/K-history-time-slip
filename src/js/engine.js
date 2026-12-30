@@ -102,8 +102,19 @@ export function yearText(s) {
   return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년${late}`;
 }
 // 자유 모드에서 늦게 시작하면, 그 전에 이미 결과가 정해지는 목표는 고르지 않게 해요
-export const wishesOf = (s) => Object.entries(eraOf(s).wishes).filter(([, w]) => !(s.life.startAge > w.until));
+export const wishesOf = (s) => Object.entries(eraOf(s).wishes).filter(([, w]) => (s.life.wish ? node(s).until <= (w.until ?? 99) && w.done(s.life) < 2 && w.done(best(s)) === 2 : !(s.life.startAge > w.until)));
+const scenesLeft = (s) => { const { life } = s; const era = eraOf(s); return era.flow.slice(life.idx + 1, era.flow.indexOf('death')).filter((id) => !life.out.includes(id)).map((id) => at(era, life, id)).filter((n) => n?.choices); };
+// 남은 일이 모두 잘 풀렸을 때의 모습. 이래도 이룰 수 없는 목표는 새 목표로 내놓지 않아요.
+function best(s) {
+  const { life } = s; const { stats } = life;
+  const cards = scenesLeft(s).flatMap((n) => n.choices).filter((c) => !c.memory || c.memory === life.memory);
+  const flags = Object.assign({ ...life.flags }, ...cards.flatMap((c) => outcomesOf(life, c)).map((o) => o.flags));
+  return { ...life, flags, stats: { ...stats, health: stats.health + 15, trust: stats.trust + 15, morale: stats.morale + 15, skill: stats.skill + 2, food: stats.food + 5, wealth: stats.wealth + 5 } };
+}
+// 목표를 일찍 이루었으면 돌아볼 때 새 목표를 하나 더 정해요. 처음 이룬 것은 그대로 남아요.
+const wishDue = (s) => !s.life.first && goal(s).stage === 2 && scenesLeft(s).length >= RULES.look.wish && wishesOf(s).length > 0;
 export function setWish(s, id) {
+  if (s.life.wish) { s.life.first = s.life.wish; s.life.wish = id; s.screen = 'node'; advance(s); return; }
   s.life.wish = id;
   if (!s.life.startAge) { advance(s); return; }
   const before = JSON.stringify({ life: s.life, memories: s.soul.memories });
@@ -275,6 +286,7 @@ export function setFocus(s, k) {
   lookFrom(life, node(s).until);
   addFx(life, { [k]: RULES.look.focus[k] }, '지난번 돌아보기에서 힘써서');
   life.focus = k;
+  if (wishDue(s)) { s.screen = 'wish'; return; }
   s.screen = 'node';
   advance(s);
 }
@@ -627,7 +639,7 @@ function finishLife(s) {
     free: s.mode === 'free', decisions: life.decisions, job: job?.name ?? null,
     era: life.era, name: life.name, gender: life.gender, talent: life.talent, role: life.role, early: life.early,
     age: life.early ? era.earlyAge : era.lastAge, stats: { ...(life.heir?.stats ?? life.stats) }, log: life.log, roads: life.roads,
-    wish: { name: wish.name, stage, text: say(s, wish.ends[stage]) }, voice: say(s, era.voice),
+    wish: { name: wish.name, stage, text: say(s, wish.ends[stage]) }, first: life.first ? { name: era.wishes[life.first].name, text: say(s, era.wishes[life.first].ends[2]) } : null, voice: say(s, era.voice),
     writes: life.writes, quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
     gained: life.gained, missed: life.early ? missed(s) : [], after: life.after ?? [],
     heir: life.heir ? { name: life.heir.name, who: KIN[life.heir.id].name, log: life.heir.log, after: life.heir.after } : null,

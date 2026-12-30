@@ -180,11 +180,23 @@ function birth() {
     <div class="row"><button class="btn" data-id="f">여자아이</button><button class="btn" data-id="m">남자아이</button></div>`}</div>`);
   on('[data-id]', (id) => { const name = app.querySelector('#name').value; act(() => { G.setName(s, name); if (id === 'go') G.afterBirth(s); else G.setGender(s, id); }); });
 }
+const helps = (id) => `이 기억이 도움 되는 장면: ${G.opens(s.life.era, id, s.life.startAge, s.life.out).map((x) => `‘${x}’`).join(', ')}`;
 function memory() {
   let picked = null;
+  const list = G.useful(s);
+  if (list.length === 1) { // 한 장뿐이면 고를 것이 없으니 이야기로 보여 줘요
+    const [m] = list; const d = MEMORIES[m.id];
+    show(`${picture('soul')}<div class="panel"><h2>손에 쥐고 온 기억</h2>
+      <p>갓 태어난 ‘${s.life.name}’의 작은 손이 꼭 쥐어져 있어요. 펴 보니 전생의 기억 하나가 들어 있어요.</p>
+      <p class="gain"><b>${d.name}</b>. ${m.scene}.</p>
+      <p class="soft">${helps(m.id)}. 힘든 점: ${d.burden}</p>
+      <div class="row"><button class="btn" data-go>계속하기</button></div></div>`, { era: 'soul' });
+    app.querySelector('[data-go]').addEventListener('click', () => act(() => G.setMemory(s, m.id)));
+    return;
+  }
   show(`${picture('soul')}<div class="panel"><h2>손에 쥐고 갈 기억 하나</h2>
     <p>갓 태어난 ‘${s.life.name}’의 작은 손이 꼭 쥐어져 있어요. 전생의 기억 가운데 하나만 쥘 수 있어요. 카드를 누른 다음 정해요.</p>
-    <div class="cards">${G.useful(s).map((m) => { const d = MEMORIES[m.id]; return `<div class="card" data-card="${m.id}"><button type="button" class="pick" data-id="${m.id}"><span class="label">${d.name}</span><span class="meta">${m.scene}</span><span class="meta">이 기억이 도움 되는 장면: ${G.opens(s.life.era, m.id, s.life.startAge, s.life.out).map((x) => `‘${x}’`).join(', ')}</span><span class="meta">힘든 점: ${d.burden}</span></button></div>`; }).join('')}</div>
+    <div class="cards">${list.map((m) => { const d = MEMORIES[m.id]; return `<div class="card" data-card="${m.id}"><button type="button" class="pick" data-id="${m.id}"><span class="label">${d.name}</span><span class="meta">${m.scene}</span><span class="meta">${helps(m.id)}</span><span class="meta">힘든 점: ${d.burden}</span></button></div>`; }).join('')}</div>
     <div class="row"><button class="btn" data-take disabled>이 기억을 쥐고 태어나기</button><button class="btn quiet" data-none>모두 놓고 태어나기</button></div></div>`, { era: 'soul' });
   const take = app.querySelector('[data-take]');
   on('.pick', (id) => { picked = id; app.querySelectorAll('.card').forEach((c) => c.classList.toggle('on', c.dataset.card === id)); take.disabled = false; });
@@ -193,10 +205,12 @@ function memory() {
 }
 function wish() {
   const era = G.eraOf(s);
-  const empty = s.mode === 'story' && s.soul.books.length && !s.soul.memories.length;
-  show(`${picture(era.home)}<div class="panel"><h2>이번 생의 목표</h2>
+  const old = s.life.wish && era.wishes[s.life.wish].name;
+  const empty = !old && s.mode === 'story' && s.soul.books.length && !s.soul.memories.length;
+  show(`${picture(era.home)}<div class="panel"><h2>${old ? '새 목표 정하기' : '이번 생의 목표'}</h2>
+    ${old ? `<p class="gain">목표 ‘${old}’${josa(old, '을/를')} 벌써 이루었어요! 이룬 것은 생애록에 그대로 남아요.</p>` : ''}
     ${empty ? '<p class="gain">지난 생에서는 또렷한 기억을 남기지 못했어요. 괜찮아요, 이번 생도 끝까지 살 수 있어요. 누군가와 나누거나, 돌보거나, 가르친 일이 기억으로 남는 것 같아요.</p>' : ''}
-    <p>‘${s.life.name}’${josa(s.life.name, '은/는')} 무엇을 이루며 살고 싶을까요? 살면서 한 일이 목표에 닿으면 알려 줘요. 정답은 없어요. 이루지 못해도 이야기는 남아요.</p>
+    <p>‘${s.life.name}’${josa(s.life.name, '은/는')} ${old ? '남은 날에 무엇을 더' : '무엇을'} 이루며 살고 싶을까요? 살면서 한 일이 목표에 닿으면 알려 줘요. 정답은 없어요. 이루지 못해도 이야기는 남아요.</p>
     <div class="cards">${G.wishesOf(s).map(([id, w]) => `<div class="card"><button type="button" class="pick" data-id="${id}"><span class="label">${w.name}</span><span class="meta">${w.desc}</span></button></div>`).join('')}</div></div>`);
   on('.pick', (id) => act(() => G.setWish(s, id)));
 }
@@ -346,7 +360,8 @@ function bookHtml(b) {
   return `<div class="book">
     <section>${list(scenes.map((l) => `<b>${l.age}살</b>${l.text}`))}<blockquote>${b.voice}</blockquote></section>
     ${b.link ? `<section><h3>이어진 기억</h3><p class="link">${linkText(b)}</p></section>` : ''}
-    <section><h3>이번 생의 목표: ${b.wish.name}</h3><p><strong>${['이루지 못함', '조금 이룸', '이룸'][b.wish.stage]}.</strong> ${b.wish.text}</p></section>
+    ${b.first ? `<section><h3>먼저 이룬 목표: ${b.first.name}</h3><p><strong>이룸.</strong> ${b.first.text}</p></section>` : ''}
+    <section><h3>${b.first ? '새로 정한 목표' : '이번 생의 목표'}: ${b.wish.name}</h3><p><strong>${['이루지 못함', '조금 이룸', '이룸'][b.wish.stage]}.</strong> ${b.wish.text}</p></section>
     ${b.after?.length ? `<section><h3>내가 남긴 것과 그 뒤</h3>${list(b.after)}</section>` : ''}
     ${b.heir ? `<section><h3>살림을 이은 사람: ${b.heir.who} ${b.heir.name}</h3>${list(b.heir.log.map((l) => `<b>${l.age}살</b>${l.text}`).concat(b.heir.after.map((x) => `<b>그 뒤</b>${x}`)))}</section>` : ''}
     ${b.missed?.length ? `<section><h3>더 오래 살았다면 겪었을 일</h3>${list(b.missed.map((x) => `<b>${x.when}</b>${x.text}`))}</section>` : ''}
@@ -368,7 +383,8 @@ function imageInfo(b) {
       { head: '기억에 남는 일', lines: [...best, ...b.log.filter((l) => !l.key).slice(-3)].sort((x, y) => x.age - y.age).map((l) => `${l.age}살  ${l.text}`) },
       { head: '남은 사람의 기억', lines: [b.voice] },
       ...(b.link ? [{ head: '이어진 기억', lines: [plain(linkText(b))] }] : []),
-      { head: `이번 생의 목표: ${b.wish.name}`, lines: [b.wish.text] },
+      ...(b.first ? [{ head: `먼저 이룬 목표: ${b.first.name}`, lines: [b.first.text] }] : []),
+      { head: `${b.first ? '새로 정한 목표' : '이번 생의 목표'}: ${b.wish.name}`, lines: [b.wish.text] },
       ...(b.heir ? [{ head: `살림을 이은 사람: ${b.heir.who} ${b.heir.name}`, lines: b.heir.log.map((l) => `${l.age}살  ${l.text}`) }] : []),
       { head: '중요한 선택', lines: b.roads.map((r) => `${r.title} → ${r.took}`) },
       { head: '배운 것', lines: b.quizzes.map((q) => `${topicName(q.topic)}: ${quizMark(q)}`) },
@@ -408,7 +424,7 @@ function about() {
     ['skill', `기술 ${st.skill}`, '배우고 익힌 솜씨. 10까지 늘고, 높을수록 솜씨가 필요한 일이 잘됨.'],
     ...(life.heir ? [] : [['talent', `타고난 재능: ${TALENTS[life.talent].name}`, TALENTS[life.talent].desc],
     ...(job ? [['job', `하는 일: ${job.name}`, `${job.desc} 이 일에 맞는 선택은 더 잘되고, 해마다 얻는 것도 있음.`]] : []),
-    ['goal', `이번 생의 목표: ${era.wishes[life.wish].name}`, `${era.wishes[life.wish].desc} 지금까지는 ${STAGE[goal.stage]}.`],
+    ['goal', `이번 생의 목표: ${era.wishes[life.wish].name}`, `${era.wishes[life.wish].desc} 지금까지는 ${STAGE[goal.stage]}.${life.first ? ` ‘${era.wishes[life.first].name}’${josa(era.wishes[life.first].name, '은/는')} 먼저 이룸.` : ''}`],
     ]),
     ...(life.memory && !life.heir ? [['memory', `전생의 기억: ${MEMORIES[life.memory].name}`, '맞는 장면에서 보라색 선택지가 새로 열림.']] : []),
     ...(life.wit ? [['wit', '슬기', '퀴즈를 맞혀 얻은 것. 하던 일이 실패하면 한 번 더 해 볼 수 있음.']] : []),

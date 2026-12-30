@@ -26,7 +26,7 @@ export const RULES = {
   wit: 1,           // 한 번에 지닐 수 있는 슬기
   tool: 0.06, toolMax: 0.18, // 탁월하게 뗀 횟수마다 도구를 쓰는 일이 잘될 가능성
   great: { cast: 2, rhythm: 4, hut: 3 }, // 이만큼 탁월하면 기술을 1 더 얻어요
-  look: { after: 2, focus: { health: 6, morale: 6, trust: 6, food: 2, wealth: 2, skill: 1 } }, // 돌아보기: 나이대가 바뀌고 고른 일이 after개 이상일 때. focus는 힘쓰기로 한 상태가 바로, 그리고 해가 지난 뒤 한 번 더 느는 만큼
+  look: { after: 2, wish: 3, focus: { health: 6, morale: 6, trust: 6, food: 2, wealth: 2, skill: 1 } }, // 돌아보기: 나이대가 바뀌고 고른 일이 after개 이상일 때. wish: 목표를 이미 이루었고 고를 일이 이만큼 남았으면 새 목표를 정해요. focus는 힘쓰기로 한 상태가 바로, 그리고 해가 지난 뒤 한 번 더 느는 만큼
   level: { low: 30, high: 70 }, // 건강, 사기, 신뢰가 낮다, 높다고 말해 주는 값
   quiz: { tries: 3, wealth: 1, food: 1, morale: 3, recover: 0.5, right: 3 },
 };

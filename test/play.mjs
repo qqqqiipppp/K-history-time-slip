@@ -18,6 +18,7 @@ export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini =
     onStep(s);
     const n = G.node(s);
     if (s.screen === 'result') { G.next(s); continue; }
+    if (s.screen === 'wish') { const l = G.wishesOf(s); G.setWish(s, l[Math.floor(rand() * l.length)][0]); continue; }
     if (s.screen === 'look') { const l = G.lookBack(s).filter((x) => x.plus); G.setFocus(s, focus(l)); continue; }
     if (n.type === 'passage') G.advance(s);
     else if (n.type === 'mini') G.finishMini(s, mini(n));
