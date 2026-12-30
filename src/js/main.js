@@ -3,6 +3,7 @@ import * as G from './engine.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
 import { TOPICS } from './content/quizzes.js';
 import { photosAt } from './content/photos.js';
+import { recordsAt } from './content/records.js';
 import { GAMES, setSpeed } from './minigames.js';
 import { art } from './skin.js';
 import { saveBook } from './share.js';
@@ -69,6 +70,8 @@ const STAGE = ['아직 이루지 못했어요', '조금 이루었어요', '이�
 const photo = (id, all) => photosAt(id).slice(0, all ? 99 : 1).map((p) => // 유물·유적 사진과 출처. 도감에서는 모두, 다른 곳에서는 한 장만
   `<figure class="photo"><img src="assets/photo/${p.file}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">
     <figcaption>${p.caption}<small>사진: ${esc(p.by)} · <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a> · <a href="${p.source}" target="_blank" rel="noopener">원본</a> (줄이거나 자름)</small></figcaption></figure>`).join('');
+const record = (id) => recordsAt(id).map((r) => // 옛 책과 문서의 구절을 쉬운 말로
+  `<blockquote class="record"><b>옛 기록</b> ${r.easy}<small>${r.book} · 원문을 쉽게 풀어 쓴 글 · <a href="${r.url}" target="_blank" rel="noopener">원문 보기</a></small></blockquote>`).join('');
 const picture = (scene) => `<div class="art">${art(scene, s?.life?.era ?? 'paleo')}</div>`;
 // 가계도: 자식 세대로 이어지는 시대에서 지금 누구로 사는지 늘 보여 줘요
 function tree() {
@@ -307,7 +310,7 @@ function result(n) {
       <div class="row">${v.story.length ? '<button class="btn" data-story>중요 스토리 보기</button><button class="btn quiet" data-next>바로 다시 풀기</button>' : '<button class="btn" data-next>힌트 보고 다시 풀기</button>'}</div>`);
     else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
-      <p>${v.why}</p>${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
+      <p>${v.why}</p>${record(v.topic.id)}${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸어요.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
@@ -431,7 +434,7 @@ const DIALOGS = {
       const list = TOPICS.filter((t) => t.era === id); const n = list.filter((t) => codex[t.id]).length; const full = G.codexDone(codex, id);
       return `<h3>${ERAS[id].name} ${n}/${list.length}${full ? ` · 칭호 ‘${ERAS[id].name} 이야기꾼’` : ''}</h3>
         ${full ? '<p>모두 채웠어요! 금빛 테두리와 칭호를 얻었어요.</p>' : ''}
-        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>${n && photosAt('life:' + id).length ? `<h4>${ERAS[id].name} 사람들의 생활</h4><div class="codex life">${photo('life:' + id, true)}</div>` : ''}`;
+        <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${record(t.id)}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못했어요'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열려요.' : '살다 보면 만나게 돼요.'}</div>`)).join('')}</div>${n && photosAt('life:' + id).length ? `<h4>${ERAS[id].name} 사람들의 생활</h4><div class="codex life">${photo('life:' + id, true)}</div>` : ''}`;
     }).join('')];
   },
   books: () => ['지난 생', s && [...s.soul.archive, ...s.soul.books].length ? [...s.soul.archive, ...s.soul.books].reverse().map((b) => `<details class="past"><summary><strong>${b.name}</strong> ${bookHead(b)}</summary>${bookHtml(b)}</details>`).join('') : '<p>아직 끝난 생이 없어요. 첫 번째 생을 마치면 여기에 남아요.</p>'],

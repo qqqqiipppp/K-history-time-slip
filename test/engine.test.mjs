@@ -7,6 +7,7 @@ import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
 import { art } from '../src/js/skin.js';
 import { PHOTOS } from '../src/js/content/photos.js';
+import { RECORDS } from '../src/js/content/records.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { playLife, rng } from './play.mjs';
 
@@ -385,6 +386,10 @@ test('힌트에 정답이 그대로 나오지 않아요', () => {
 
 test('미니게임 두 개가 바로 이어지지 않아요', () => {
   for (const e of Object.values(ERAS)) e.flow.forEach((id, i) => assert.ok(!(i && e.nodes[id]?.game && e.nodes[e.flow[i - 1]]?.game), `${e.name} ${id}`));
+});
+
+test('옛 기록: 도감에 있는 주제이고, 책 이름과 원문과 출처가 있어요', () => {
+  for (const r of RECORDS) assert.ok(topic(r.at) && r.book && r.easy && r.raw && r.url.startsWith('https://'), r.at);
 });
 
 test('유물 사진: 파일과 출처가 있고, 나오는 자리가 실제로 있어요', () => {

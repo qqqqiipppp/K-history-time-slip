@@ -79,6 +79,8 @@ h3 { font-size: 1.05rem; }
 .photo img { display: block; width: 100%; height: auto; max-height: 230px; object-fit: contain; border-radius: 10px; background: var(--paper-2); }
 .photo figcaption { font-size: 1rem; line-height: 1.5; }
 .photo small { display: block; font-size: .8rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.record { margin: 8px 0; padding: 8px 12px; border-left: 4px solid #b98a1d; border-radius: 0 10px 10px 0; background: var(--paper-2); font-size: 1rem; line-height: 1.6; }
+.record small { display: block; margin-top: 4px; font-size: .8rem; color: var(--ink-soft); }
 .entry .photo { margin-top: 8px; }
 .life .photo { align-content: start; font-size: 1rem; }
 .mini-stats { display: none; }
