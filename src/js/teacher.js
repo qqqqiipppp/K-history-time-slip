@@ -27,7 +27,7 @@ const LESSON = `<h2>금 간 다리: 40분 수업</h2>
     <li class="option"><b>5분</b> 여유</li></ul></article>
   <article><h3>이야기 나눌 물음과 답의 예</h3>
     <section><p><strong>바로 알린 사람과 숨긴 사람에게 뒤에 일어난 일은 어떻게 달랐나요?</strong></p><p class="soft">숨기면 큰물에 다리가 무너지고 이웃들이 한 해 내내 먼 길로 돌아갑니다. 나중에 털어놓아도 이 일은 없어지지 않습니다.</p></section>
-    <section><p><strong>옛 책에서 확인할 수 있는 것은 무엇인가요?</strong></p><p class="soft">『화성성역의궤』에 공사에 참여한 장인들의 이름과 일한 날이 있습니다. 마루와 부풀이, 다리 이야기는 지어낸 것입니다.</p></section>
+    <section><p><strong>옛 책에서 확인할 수 있는 것은 무엇인가요?</strong></p><p class="soft">『화성성역의궤』에 공사에 참여한 장인들의 이름과 일한 날이 있습니다. 복돌과 큰노미, 다리 이야기는 지어낸 것입니다.</p></section>
     <section><p><strong>나라에서는 왜 장인의 이름과 일한 날을 적었을까요?</strong></p><p class="soft">정해진 답은 없습니다. 품삯을 정확하게 주는 일, 공사를 책임지는 일과 이어서 생각하게 해 주십시오.</p></section></article>
   <article><h3>알아 두기</h3><p>학생의 이름이나 답은 모으지 않고, 기기에도 저장하지 않습니다. 시간은 글자 수로 어림한 것이라 첫 수업에서 재어 보고 고쳐 주십시오.</p></article>`;
 const answers = (era) => `<h2>${ERAS[era].name}</h2>${TOPICS.filter((t) => t.era === era).map(card).join('')}`;
@@ -53,7 +53,7 @@ function draw() {
   const era = select.value;
   $('.qr').innerHTML = qr(link(era));
   $('.url').textContent = link(era);
-  $('#what').textContent = era === 'try' ? '모두 석수 마루로 시작해 같은 장면에서 멈춥니다. 오른쪽에 수업 흐름이 있습니다.' : era ? `첫 화면에 ‘${ERAS[era].name}’ 단추가 나옵니다. 성별과 나이를 고르면 바로 시작합니다.` : '게임 첫 화면이 열립니다. 구석기부터 차례로 살거나 시대를 고릅니다.';
+  $('#what').textContent = era === 'try' ? '모두 석수 복돌로 시작해 같은 장면에서 멈춥니다. 오른쪽에 수업 흐름이 있습니다.' : era ? `첫 화면에 ‘${ERAS[era].name}’ 단추가 나옵니다. 성별과 나이를 고르면 바로 시작합니다.` : '게임 첫 화면이 열립니다. 구석기부터 차례로 살거나 시대를 고릅니다.';
   $('#list').innerHTML = era === 'try' ? LESSON : (era ? [era] : ERA_ORDER).map(answers).join('');
   $('#copy').textContent = '주소 복사하기';
 }

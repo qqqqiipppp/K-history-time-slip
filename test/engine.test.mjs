@@ -678,8 +678,8 @@ test('내줄 식량이 없으면 재산으로 채우고, 그것도 없으면 몸
 
 test('돌다리를 놓은 사람에게만 다리 이야기가 지어낸 것이라고 알려요', () => {
   const s = G.newGame(1); G.beginBirth(s, 'joseon2'); const { why } = ERAS.joseon2.nodes.signed;
-  assert.match(G.say(s, why), /나와 부풀이 이야기는 지어낸 것/);
-  s.life.flags['work.stone'] = 'paint'; assert.match(G.say(s, why), /나와 부풀이, 다리 이야기는 지어낸 것/);
+  assert.match(G.say(s, why), /나와 큰노미 이야기는 지어낸 것/);
+  s.life.flags['work.stone'] = 'paint'; assert.match(G.say(s, why), /나와 큰노미, 다리 이야기는 지어낸 것/);
 });
 
 test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는 기억을 고르지 않아요', () => {
@@ -790,5 +790,20 @@ test('목표 설명에는 이루어지는 데 필요한 상태의 수가 그대�
     for (const [, k, v] of w.done.toString().matchAll(/stats\.(\w+) >= (\d+)/g)) need[k] = Math.max(need[k] ?? 0, Number(v));
     for (const [k, v] of Object.entries(need)) assert.match(w.desc, new RegExp(`(?<!\\d)${v}(?!\\d)`), `${id} ${w.name} ${k}`);
     assert.match(w.desc, /이루어집니다\./);
+  }
+});
+
+test('삼국 시대부터는 성별과 신분에 맞는 이름을 뽑고, 이야기 속 이웃과 이름이 겹치지 않아요', () => {
+  for (const id of ERA_ORDER.slice(ERA_ORDER.indexOf('three'))) {
+    const { names } = ERAS[id];
+    const story = readFileSync(`src/js/content/${id}.js`, 'utf8').split('\n').filter((l) => !l.startsWith('  names:')).join('\n');
+    const people = [...new Set([...story.matchAll(/return '([가-힣]{2,4}): “/g)].map((m) => m[1]))];
+    for (const x of [names.m, names.f, names.high.m, names.high.f].flat()) assert.ok(!people.includes(x), `${id} ${x}`);
+    for (const gender of ['f', 'm']) for (let i = 1; i < 30; i++) {
+      const s = G.newGame(i); G.beginBirth(s, id); G.setGender(s, gender);
+      const { name, role } = s.life;
+      assert.ok((ERAS[id].roles[role].rank === 2 ? names.high : names)[gender].includes(name), `${id} ${gender} ${name}`);
+    }
+    const s = G.newGame(1); G.beginBirth(s, id); G.setName(s, '민준'); G.setGender(s, 'm'); assert.equal(s.life.name, '민준');
   }
 });

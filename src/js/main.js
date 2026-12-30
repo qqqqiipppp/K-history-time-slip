@@ -116,7 +116,7 @@ const linked = ERA_ORDER.find((id) => id === new URLSearchParams(location.search
 const ready = (mode) => { const x = s && (s.mode === mode ? s : s.parked); return x && !['prologue', 'pick'].includes(x.screen) ? x : null; };
 function tryStart() {
   show(`<div class="art">${art('wall', 'joseon2')}</div><div class="panel"><p class="when">조선 후기 · 1773년 수원</p><h1>금 간 다리</h1>
-    <p>나는 마루예요. 스물세 살이고, 돌을 다듬어 다리와 성을 쌓는 석수예요. 이제 두 번 골라요. 정답은 없어요. 고른 일이 뒤에 어떻게 돌아오는지 잘 봐요.</p>
+    <p>나는 복돌이에요. 스물세 살이고, 돌을 다듬어 다리와 성을 쌓는 석수예요. 이제 두 번 골라요. 정답은 없어요. 고른 일이 뒤에 어떻게 돌아오는지 잘 봐요.</p>
     <div class="row"><button class="btn" data-id="x">시작하기</button></div>
     <p class="soft">이름이나 기록은 모으지 않고, 이 기기에도 저장하지 않습니다.</p></div>`, { era: 'joseon2' });
   on('[data-id]', () => { atTitle = false; s = G.newGame(); act(() => G.beginTry(s)); });
@@ -127,7 +127,7 @@ function tried() {
     <h3>종이에 짧게 써요</h3>
     <p>1. 다리에서 고른 일 때문에, 뒤에 누구에게 어떤 일이 생겼나요?</p>
     <p>2. ‘성을 쌓은 장인의 이름’과 ‘금 간 다리를 칠로 덮은 일’ 가운데, 진짜 옛 책에서 찾아볼 수 있는 것은 무엇일까요? 그렇게 생각한 까닭은요?</p>
-    <details><summary>2번을 쓴 다음 확인하기</summary><p>장인의 이름이에요. 『화성성역의궤』라는 책에 장인들의 이름과 일한 날이 적혀 있어요. 마루와 다리 이야기는 게임에서 지어냈어요. <a href="https://encykorea.aks.ac.kr/Article/E0064682" target="_blank" rel="noopener">한국민족문화대백과사전에서 보기</a></p></details>
+    <details><summary>2번을 쓴 다음 확인하기</summary><p>장인의 이름이에요. 『화성성역의궤』라는 책에 장인들의 이름과 일한 날이 적혀 있어요. 복돌과 다리 이야기는 게임에서 지어냈어요. <a href="https://encykorea.aks.ac.kr/Article/E0064682" target="_blank" rel="noopener">한국민족문화대백과사전에서 보기</a></p></details>
     <div class="row"><button class="btn" data-id="x">다르게 골라 보기</button></div></div>`);
   on('[data-id]', () => act(() => G.beginTry(s)));
 }
@@ -190,11 +190,12 @@ function prologue() {
 }
 function birth() {
   const { life } = s; const era = G.eraOf(s); const role = era.roles[life.role]; const talent = TALENTS[life.talent];
+  const both = !life.gender && life.given;
   show(`${picture(era.home)}<div class="panel"><p class="when">${era.name} · ${era.when}</p>
     <h2>${s.mode === 'free' ? '새로운 생' : `${ORDER[s.soul.books.length]} 번째 생`}</h2>${s.mode === 'story' && s.soul.books.length ? `<p class="gain">${era.since ?? ''} 나는 새 몸으로 다시 태어났습니다.</p>` : ''}<p>${era.birth}</p>
     <label for="name"><strong>이름을 지어 주세요</strong></label>
-    <input id="name" type="text" maxlength="8" autocomplete="off" placeholder="${life.name}">
-    <p class="soft">여덟 글자까지 쓸 수 있습니다. 비워 두면 이 시대에 어울리는 ‘${life.name}’${josa(life.name, '으로/로')} 정해집니다.</p>
+    <input id="name" type="text" maxlength="8" autocomplete="off" placeholder="${both ? '' : life.name}">
+    <p class="soft">여덟 글자까지 쓸 수 있습니다. 비워 두면 ${both ? `여자아이는 ‘${life.given.f}’, 남자아이는 ‘${life.given.m}’${josa(life.given.m, '으로/로')}` : `이 시대에 어울리는 ‘${life.name}’${josa(life.name, '으로/로')}`} 정해집니다.${Array.isArray(era.names) ? '' : ' 옛 기록에 나오는 이름입니다.'}</p>
     <ul class="why"><li><strong>${era.roleTitle}:</strong> ${role.name}. ${role.desc}</li><li><strong>타고난 재능:</strong> ${talent.name}. ${talent.desc}</li></ul>
     <p class="soft"><b>${G.yearText(s)}에 태어납니다.</b> ${era.birthNote}</p>
     ${life.gender ? '<div class="row"><button class="btn" data-id="go">계속하기</button></div>' : `<h3>어떤 아이로 태어날까요?</h3>

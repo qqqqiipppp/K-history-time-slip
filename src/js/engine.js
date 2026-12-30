@@ -56,11 +56,19 @@ function pickRole(s, era) {
   for (const [id, r] of list) { x -= weight(r); if (x < 0) return id; }
   return list.at(-1)[0];
 }
+// 삼국 시대부터는 기록에 나오는 이름을 성별과 신분에 맞게 뽑아요. 그 전 시대는 이름 목록이 하나예요.
+function pickName(s, era, role, gender, not) {
+  const { names } = era;
+  const list = Array.isArray(names) ? names : (era.roles[role].rank === 2 ? names.high : names)[gender];
+  return pick(s, list.filter((x) => x !== not));
+}
 export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
   const era = ERAS[eraId];
+  const role = pickRole(s, era);
+  const given = { f: pickName(s, era, role, 'f'), m: pickName(s, era, role, 'm') }; // 성별을 고르면 하나로 정해요
   s.life = {
-    era: eraId, gender: null, name: pick(s, era.names), talent: pick(s, era.talents ?? ['hand', 'body', 'eye', 'talk']),
-    role: pickRole(s, era), wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
+    era: eraId, gender: null, name: given.f, given, talent: pick(s, era.talents ?? ['hand', 'body', 'eye', 'talk']),
+    role, wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
     quizzes: [], known: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
     gained: [], leanFrom: [], out: [...(era.either ?? []).flatMap((set) => { const on = pick(s, set); return set.filter((id) => id !== on); }), ...quizzesOut(s, era)], startAge: 0, decisions: 0,
@@ -72,10 +80,14 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
 // 비워 두면 시대에 어울리게 뽑아 둔 이름을 그대로 써요. 글자와 숫자만 남겨서 화면에 안전하게 넣어요.
 export function setName(s, text) {
   const name = [...text.normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim()].slice(0, 8).join('').trim();
-  if (name) s.life.name = name;
+  if (name) { s.life.name = name; delete s.life.given; }
+}
+function takeGender(s, gender) {
+  s.life.gender = gender;
+  s.life.name = s.life.given?.[gender] ?? s.life.name;
 }
 export function setGender(s, gender) {
-  s.life.gender = gender;
+  takeGender(s, gender);
   afterBirth(s);
 }
 export function setMemory(s, id) {
@@ -139,13 +151,13 @@ export function beginFree(s, eraId, gender, age) {
   beginBirth(s, eraId);
   s.life.startAge = age;
   if (age >= 30) s.life.out = s.life.out.filter((id) => !lateScene(ERAS[eraId], id, age)); // 남은 이야기가 짧으니 번갈아 나오던 장면도 다 나와요
-  s.life.gender = gender;
+  takeGender(s, gender);
 }
 // 수업용 짧은 길: 모두 석수의 '다리 밑의 금'에서 시작해 '돌에 새기는 이름' 뒤에 멈춰요. 이른 죽음, 퀴즈, 미니게임은 나오지 않아요.
 export function beginTry(s) {
   beginBirth(s, 'joseon2');
   const { flow } = eraOf(s);
-  Object.assign(s.life, { try: true, name: '마루', gender: 'm', role: 'common', wish: 'name', path: 'stone', jobAge: 17, stats: { ...RULES.start, wealth: 3 }, idx: flow.indexOf('work') - 1, out: flow.filter((id) => !['work', 'move0', 'signed'].includes(id)) });
+  Object.assign(s.life, { try: true, name: '복돌', gender: 'm', role: 'common', wish: 'name', path: 'stone', jobAge: 17, stats: { ...RULES.start, wealth: 3 }, idx: flow.indexOf('work') - 1, out: flow.filter((id) => !['work', 'move0', 'signed'].includes(id)) });
   s.life.flags.job = 'stone';
   advance(s, true); enter(s);
 }
@@ -491,7 +503,8 @@ function takeOver(s, id) {
   const era = eraOf(s);
   const { gender, call } = KIN[id];
   const { stats } = life;
-  life.heir = { id, name: pick(s, era.names.filter((x) => x !== life.name)), gender: gender ?? pick(s, ['f', 'm']), call: call[life.gender === 'f' ? 0 : 1], stage: era.wishes[life.wish].done(life), stats, log: [] };
+  const born = gender ?? pick(s, ['f', 'm']);
+  life.heir = { id, name: pickName(s, era, life.role, born, life.name), gender: born, call: call[life.gender === 'f' ? 0 : 1], stage: era.wishes[life.wish].done(life), stats, log: [] };
   life.heir.told = era.wishes[life.wish].ends(life, life.heir.stage);
   life.stats = { ...RULES.start, food: stats.food, wealth: stats.wealth, trust: Math.round((stats.trust + 50) / 2) };
 }
