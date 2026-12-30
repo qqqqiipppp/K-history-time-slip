@@ -16,10 +16,7 @@ export const choice = (scene, age, title, text, why, choices, extra = {}) => ({ 
 export const pass = (scene, ages, title, lines, extra = {}) => ({ type: 'passage', scene, ages, title, lines, ...extra });
 export const mini = (scene, age, game, title, text, why, scores, skip, extra = {}) => ({ type: 'mini', scene, age, game, title, text, why, scores, skip, ...extra });
 export const quiz = (scene, level, topics, title, text) => ({ type: 'quiz', scene, level, topics, title, text });
-export const write = (scene, age, title, text, extra = {}) => ({ type: 'write', scene, age, title, text, ...extra });
 export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지 한 일과 타고난 재능, 태어난 집에 어울리는 일들입니다. 하는 일과 관계있는 선택은 더 잘됩니다.' });
-// 스무 살 무렵 직접 쓴 한 줄을 뒤 장면에서 다시 보여 줘요. 화면에 그대로 들어가니 기호는 빼요.
-export const mine = (life) => { const t = life.writes?.[0]?.text.replace(/[<>&{}“”]/g, ''); return t ? `“${t}”` : ''; };
 export const is = (life, id, v) => life.flags[id] === v;
 // 상태에 따라 열리는 선택지: hi는 높을 때, lo는 낮을 때. 까닭을 카드에 함께 보여 주고, 열리지 않았으면 생애록의 ‘고르지 않은 길’에 적어요.
 // not은 그 전생 기억이나 지난 선택('장면=선택지')의 카드가 나올 때는 숨겨서, 카드가 다섯 장을 넘지 않게 해요.

@@ -69,7 +69,7 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
   s.life = {
     era: eraId, gender: null, name: given.f, given, talent: pick(s, era.talents ?? ['hand', 'body', 'eye', 'talk']),
     role, wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
-    stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
+    stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [],
     quizzes: [], known: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
     gained: [], leanFrom: [], out: [...(era.either ?? []).flatMap((set) => { const on = pick(s, set); return set.filter((id) => id !== on); }), ...quizzesOut(s, era)], startAge: 0, decisions: 0,
   };
@@ -535,11 +535,20 @@ export function finishMini(s, score, great = 0) {
   s.screen = 'result';
 }
 
-// ── 한 줄 쓰기 ──
-export function write(s, text) {
-  const line = text.trim().slice(0, 60);
-  if (line) s.life.writes.push({ age: node(s).age, ask: say(s, node(s).title), text: line });
-  advance(s);
+// ── 한 줄 쓰기를 빼기 전의 저장 ──
+// 하던 생(life.writes가 있어요)은 빠진 장면 수만큼 자리를 당겨요. WROTE는 첫 쓰기 장면이 있던 자리, 둘째는 늘 death 바로 앞이었어요.
+const WROTE = { paleo: 8, bronze: 8, gojo: 8, three: 10, ns: 10, goryeo1: 8, goryeo2: 9, goryeo3: 11, joseon0: 8, joseon1: 8, open: 7, empire: 6 };
+export function dropWriting(s) {
+  const { life } = s;
+  if (!life?.writes) return;
+  const { idx } = life;
+  const first = WROTE[life.era];
+  const second = eraOf(s).flow.indexOf('death') + (first ? 1 : 0);
+  const on = idx === first || idx === second || life.detour === 'write1';
+  life.idx -= (idx >= first ? 1 : 0) + (idx >= second ? 1 : 0);
+  if (life.next === 'write1') life.next = null;
+  delete life.writes;
+  if (on && s.screen === 'node') { life.detour = null; advance(s); }
 }
 
 // ── 퀴즈 ──
@@ -675,7 +684,7 @@ function finishLife(s) {
     era: life.era, name: life.name, gender: life.gender, talent: life.talent, role: life.role, early: life.early,
     age: life.early ? era.earlyAge : era.lastAge, stats: { ...(life.heir?.stats ?? life.stats) }, log: life.log, roads: life.roads,
     wish: { name: wish.name, stage, text: say(s, life.heir?.told ?? wish.ends(life, stage)) }, first: life.first ? { name: era.wishes[life.first].name, text: say(s, era.wishes[life.first].ends(life, 2)) } : null, voice: say(s, era.voice),
-    writes: life.writes, quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
+    quizzes: life.quizzes.map(({ topic, right, again }) => ({ topic, right, again })),
     gained: life.gained, missed: life.early ? missed(s) : [], after: life.after ?? [],
     heir: life.heir ? { name: life.heir.name, who: KIN[life.heir.id].name, log: life.heir.log, after: life.heir.after } : null,
     link: mem ? { id: mem.id, scene: mem.scene, from: mem.name, used: life.memoryUsed } : null,

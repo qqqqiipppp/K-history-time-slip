@@ -54,7 +54,7 @@ export const paleo = {
   },
   // 배운 내용은 두 장면쯤 지난 뒤에 물어요.
   either: [['berry', 'leave']], // 한 생에 둘 중 하나만 나와요
-  flow: ['birth', 'ember', 'knap', 'berry', 'learn', 'teen', 'q1', 'move', 'write1', 'q2', 'hunt', 'deer', 'winter', 'q3', 'snow', 'spring', 'q4', 'stranger', 'work', 'q5', 'fever', 'cough', 'fate', 'older', 'q6', 'teach', 'leave', 'q7', 'write2', 'death', 'above', 'retry', 'book'],
+  flow: ['birth', 'ember', 'knap', 'berry', 'learn', 'teen', 'q1', 'move', 'q2', 'hunt', 'deer', 'winter', 'q3', 'snow', 'spring', 'q4', 'stranger', 'work', 'q5', 'fever', 'cough', 'fate', 'older', 'q6', 'teach', 'leave', 'q7', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: {
       type: 'passage', scene: 'camp', ages: '0~6살', title: '불가에서 자라요',
@@ -172,7 +172,6 @@ export const paleo = {
         { text: '굵은 가지가 단단히 서고 틈 하나 없었어요. 밤마다 이웃들이 불을 쬐러 놀러 왔어요.', fx: { trust: 5, health: 5, food: 1 }, log: '강가에 바람 한 점 들지 않는 막집을 지음.' },
       ],
     },
-    write1: { type: 'write', scene: 'night', age: 16, title: '열여섯 살의 다짐', text: '잠이 오지 않는 밤이에요. 별이 쏟아질 것 같아요. 지금 마음속에 있는 말을 한 줄로 남겨 볼까요?' },
     hunt: {
       type: 'mini', game: 'hunt', usesTool: true, scene: 'plain', age: 19, title: '사슴을 뒤쫓아요',
       text: '친구가 다리를 다쳐 사냥에 못 나가요. 제 창을 내 손에 쥐여 주고, 빈 배를 문질러 보여요. 제 몫까지 잡아 달라는 뜻이에요. 나는 고개를 끄덕였어요. 바람을 안고 살금살금 다가가 봐요.',
@@ -438,7 +437,6 @@ export const paleo = {
         { id: 'hum', label: '흥얼거리며 맨 앞에서 걸어요', ...hi('m', 70), result: { text: '흥얼거리며 발을 구르자 아이들이 박자를 맞춰요. 걸음은 느려도 가락은 맨 앞에서 갔어요. 그날은 다들 천천히 걸었어요.', fx: { morale: 5, trust: 6, health: -3 }, log: '흥얼거리는 가락으로 무리를 이끌었음.' } },
       ],
     },
-    write2: { type: 'write', scene: 'night', age: 47, title: '남기고 싶은 말', text: '이 시대에는 글자가 없어서 마음을 적어 둘 수 없어요. 그래도 다시 태어난 나는 기억할 거예요. 마지막으로 남기고 싶은 마음을 적어 볼까요?' },
     death: {
       type: 'passage', scene: 'night', ages: (l) => (l.early ? '34살' : '48살'), title: '긴 잠',
       lines: (l) => (l.early

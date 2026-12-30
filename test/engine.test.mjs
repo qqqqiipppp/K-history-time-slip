@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../src/js/engine.js';
-import { josa, fill, clues } from '../src/js/text.js';
+import { josa, fill, clues, mark } from '../src/js/text.js';
+import { KEYWORDS } from '../src/js/content/keywords.js';
 import { WRONGS } from '../src/js/content/make.js';
 import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
 import { TOPICS } from '../src/js/content/quizzes.js';
@@ -61,6 +62,7 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
     assert.equal(t.q.length, 2);
     t.q.forEach((q) => { assert.equal(new Set(q.options).size, 4, q.ask); assert.ok(q.why); });
     assert.notEqual(t.q[0].ask, t.q[1].ask);
+    t.q.forEach((q) => assert.ok(!/(아닌|않은|않는) (것|모형)은/.test(q.ask.replace(/<u>.*?<\/u>/g, '')), `아닌 것을 묻는 말에 밑줄이 없어요: ${q.ask}`));
   }
   const longest = TOPICS.flatMap((t) => t.q).filter((q) => q.options.slice(1).every((o) => o.length < q.options[0].length));
   assert.ok(longest.length <= TOPICS.length * 0.5, `정답만 가장 긴 문제 ${longest.length}개`); // 우연이면 넷 중 하나
@@ -226,7 +228,7 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
 test('시대마다 상태가 높을 때와 낮을 때만 열리는 선택지가 있고, 고르면 뒤에서 돌아와요', () => {
   for (const [id, era] of Object.entries(ERAS)) {
     const s = G.newGame(1); G.beginBirth(s, id);
-    const life = { ...s.life, path: Object.keys(era.jobs)[0], writes: [] };
+    const life = { ...s.life, path: Object.keys(era.jobs)[0] };
     const later = (flags) => Object.values(era.nodes).flatMap((n) => [n.text, n.lines].map((x) => (typeof x === 'function' ? [x({ ...life, flags })].flat().join(' ') : ''))).join(' ');
     const opened = Object.values(era.nodes).flatMap((n) => (n.choices ?? []).filter((c) => c.shut).map((c) => [n, c]));
     assert.ok(opened.some(([, c]) => c.shut.includes('열렸을')) && opened.some(([, c]) => c.shut.includes('보였을')) && opened.length >= 4, id);
@@ -261,7 +263,7 @@ test('숨긴 잘못은 뒤 장면에서 돌아오고, 이번 생에 그 일을 �
   for (const [id, [node, bad, back, where, card]] of [...Object.entries(wrongs), ...more]) {
     const s = G.newGame(1); G.beginBirth(s, id); const { nodes, flow } = ERAS[id]; const at = (n) => flow.indexOf(n.split('.')[0]);
     assert.ok(nodes[node].choices.some((c) => c.id === bad), `${id} ${node}`);
-    const life = (flags) => ({ ...s.life, writes: [], memory: null, flags });
+    const life = (flags) => ({ ...s.life, memory: null, flags });
     const did = life({ [node]: bad }); const not = life({});
     if (back) {
       assert.ok(at(node) < at(back) && nodes[back].lines(did).length > nodes[back].lines(not).length, `${id} ${back}`);
@@ -275,7 +277,7 @@ test('숨긴 잘못은 뒤 장면에서 돌아오고, 이번 생에 그 일을 �
 test('결과 표시가 장면 이름과 겹치지 않아요 (겹치면 하지 않은 일도 한 것으로 나와요)', () => {
   for (const [id, era] of Object.entries(ERAS)) {
     const s = G.newGame(1); G.beginBirth(s, id);
-    const life = { ...s.life, path: Object.keys(era.jobs)[0], writes: [] };
+    const life = { ...s.life, path: Object.keys(era.jobs)[0] };
     for (const n of Object.values(era.nodes)) for (const c of n.choices ?? []) for (const o of G.outcomesOf(life, c)) {
       for (const f of Object.keys(o.flags ?? {})) assert.ok(!era.nodes[f], `${id} ${n.id}.${c.id} ${f}`);
     }
@@ -291,6 +293,20 @@ test('선사 시대 이야기에는 따옴표 대사가 없고, 퀴즈마다 근
     const all = TOPICS.filter((t) => t.era === id).flatMap((t) => [`${t.id}.a`, `${t.id}.b`]);
     assert.deepEqual(all.filter((x) => !found.has(x)), []);
     assert.deepEqual([...found].filter((x) => !all.includes(x)), []);
+  }
+});
+
+test('이야기 글의 중요한 낱말은 화면마다 한 번 굵게 보이고, 적어 둔 낱말은 모두 그 시대에 나와요', async () => {
+  const { readFileSync } = await import('node:fs');
+  const key = (w) => `<strong class="key word">${w}</strong>`;
+  const clue = '<strong class="key">일을 임오군란</strong>이라고 해요. 임오군란'; // 퀴즈의 근거에 이미 든 낱말
+  const { text } = ERAS.open.nodes.soldiers;
+  assert.ok(mark(text, KEYWORDS.open).includes(`새 군대인 ${key('별기군')}은`));
+  assert.equal(mark('별기군과 신별기군, 별기군', ['별기군']), `${key('별기군')}과 신별기군, 별기군`);
+  assert.equal(mark(clue, ['임오군란']), clue);
+  for (const id of ERA_ORDER) {
+    const source = readFileSync(new URL(`../src/js/content/${id}.js`, import.meta.url), 'utf8');
+    assert.deepEqual((KEYWORDS[id] ?? ['없음']).filter((w) => !new RegExp(`(?<![가-힣])${w}`).test(source)), [], id);
   }
 });
 
@@ -357,7 +373,6 @@ test('저장했다가 다시 열어도 똑같이 이어져요', () => {
       if (s.screen === 'result') G.next(s);
       else if (n.type === 'passage') G.advance(s);
       else if (n.type === 'mini') G.finishMini(s, 2);
-      else if (n.type === 'write') G.write(s, '안녕');
       else if (n.type === 'quiz') G.answer(s, 0);
       else if (n.type === 'job') G.setJob(s, G.jobs(s)[1].id);
       else { const l = G.choices(s); G.choose(s, l[Math.floor(rand() * l.length)].id); }
@@ -652,14 +667,29 @@ test('생애록의 남은 사람은 내가 하지 않은 일을 말하지 않아
   assert.ok(says('joseon2', { 'work.pot': 'sign', nameKept: true, proud: true }).includes('항아리'));
 });
 
-test('쓰지 않은 글을 썼다고, 켜지 않은 야학을 켰다고 하지 않아요', () => {
-  const life = (extra) => ({ name: '봄', writes: [], decisions: 1, flags: { novel: 'sim' }, stats: { ...RULES.start }, ...extra });
-  assert.ok(!/낙서했던|답글/.test(ERAS.joseon2.nodes.write2.text(life())));
-  assert.ok(/낙서했던/.test(ERAS.joseon2.nodes.write2.text(life({ writes: [{ text: '재미있다' }] }))));
-  assert.ok(!/스무 살에 쓴/.test(ERAS.joseon1.nodes.write2.text(life())));
-  assert.ok(!/띄운/.test(ERAS.ns.nodes.write2.text(life())));
+test('켜지 않은 야학을 켰다고 하지 않아요', () => {
+  const life = (extra) => ({ name: '봄', decisions: 1, flags: { novel: 'sim' }, stats: { ...RULES.start }, ...extra });
   assert.ok(!/줄을 감/.test(ERAS.joseon2.nodes.last.choices.find((c) => c.id === 'true').label));
   assert.ok(!ERAS.empire.nodes.above.lines(life({ flags: { school: 'window', taught: true } })).join().includes('야학의 불빛'));
+});
+
+test('한 줄 쓰기가 있던 때 저장한 생도 하던 장면에서 이어져요', () => {
+  const kept = { neo: 'evening', imjin: 'beam', colony: 'news' }; // 역사 이야기가 있어 글 장면으로 남긴 곳
+  const was = { paleo: 'q2', bronze: 'work', gojo: 'work', three: 'tower', ns: 'where', goryeo1: 'lotus', goryeo2: 'work', goryeo3: 'boatrice', joseon0: 'work', joseon1: 'work', open: 'q2', empire: 'type' }; // 첫 쓰기 바로 뒤의 장면
+  for (const id of ERA_ORDER) {
+    const { flow } = ERAS[id]; const old = [...flow];
+    old.splice(old.indexOf('death'), 0, 'write2');
+    if (was[id]) old.splice(old.indexOf(was[id]), 0, 'write1');
+    old.forEach((scene, idx) => {
+      const s = G.newGame(1); G.beginBirth(s, id); G.setGender(s, 'm');
+      Object.assign(s, { screen: 'node' }); Object.assign(s.life, { idx, writes: [], wish: Object.keys(ERAS[id].wishes)[0], path: Object.keys(ERAS[id].jobs)[0], out: [] });
+      G.dropWriting(s);
+      assert.ok(!s.life.writes);
+      if (!scene.startsWith('write')) assert.equal(flow[s.life.idx], scene, `${id} ${scene}`);
+      else if (s.screen === 'node') { assert.ok(G.node(s), `${id} ${scene}`); if (scene === 'write2') assert.equal(flow[s.life.idx], 'death'); }
+    });
+    assert.ok(!kept[id] || flow.includes(kept[id]));
+  }
 });
 
 test('미니게임에서 해낸 일도 목표에 기록돼요', () => {
