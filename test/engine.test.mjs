@@ -69,6 +69,15 @@ test('퀴즈: 보기 4개가 서로 다르고, 시대마다 기본 문제와 심
   }
 });
 
+test('도감, 생애록처럼 알려 주는 글은 명사형으로 끝나요', () => {
+  const polite = (t) => /[가-힣]요[.!]?$/.test(t ?? '');
+  assert.deepEqual(TOPICS.filter((t) => polite(t.note)).map((t) => t.id), []);
+  for (const [id, era] of Object.entries(ERAS)) {
+    for (const j of Object.values(era.jobs)) assert.ok(!polite(j.desc) && !polite(j.log), `${id} ${j.name}`);
+    for (const n of Object.values(era.nodes)) for (const c of n.choices ?? []) for (const r of [c.result, c.good, c.mid, c.bad]) assert.ok(!polite(r?.log), r?.log);
+  }
+});
+
 test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 나갈 글이 온전해요', () => {
   const seen = new Set(); const jobs = new Map();
   const look = (s, v) => {

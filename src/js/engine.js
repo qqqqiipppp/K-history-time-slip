@@ -152,10 +152,10 @@ export function jobs(s) {
     const add = (v, text) => { const old = why.find((w) => w.text === text); if (old) old.v += v; else if (v) why.push({ v, text }); }; // 같은 까닭은 하나로 합쳐요
     const wide = Object.values(j.lean).reduce((sum, v) => sum + v, 0) ** 0.5; // 여러 성향에 걸친 일이 늘 앞서지 않게 해요
     for (const { k, v, text } of life.leanFrom) add((v * (j.lean[k] ?? 0)) / wide, text);
-    if (j.talent === life.talent) add(J.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고났어요.`);
-    if (j.home?.includes(life.role)) add(J.home, '우리 집에서 보고 자란 일과 가까워요.');
-    if (j.stat) add((life.stats[j.stat] - 50) / J.stat, j.stat === 'trust' ? `신뢰 ${life.stats.trust}, 사람들이 믿고 맡겨요.` : `건강 ${life.stats.health}, 몸이 튼튼해요.`); // 모자랄 때는 점수만 깎이고 까닭으로는 안 나와요
-    for (const k of s.soul.jobs) if (j.lean[k]) add(J.echo * j.lean[k], `전생에서 하던 일과 비슷해서 낯설지 않아요.`);
+    if (j.talent === life.talent) add(J.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고남.`);
+    if (j.home?.includes(life.role)) add(J.home, '우리 집에서 보고 자란 일과 가까움.');
+    if (j.stat) add((life.stats[j.stat] - 50) / J.stat, j.stat === 'trust' ? `신뢰 ${life.stats.trust}, 사람들이 믿고 맡김.` : `건강 ${life.stats.health}, 몸이 튼튼함.`); // 모자랄 때는 점수만 깎이고 까닭으로는 안 나와요
+    for (const k of s.soul.jobs) if (j.lean[k]) add(J.echo * j.lean[k], `전생에서 하던 일과 비슷해서 낯설지 않음.`);
     const score = why.reduce((sum, w) => sum + w.v, 0) + tie(s, id);
     return { id, score, reasons: why.filter((w) => w.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).map((w) => w.text) };
   }).sort((a, b) => b.score - a.score).slice(0, 3);
@@ -229,13 +229,13 @@ export function level(s, k, v = s.life.stats[k]) {
     const eat = nextEat(s);
     if (!eat) return {};
     const earned = life.path && ['food', 'wealth'].includes(earns(s)) ? RULES.earn[earns(s)] : 0;
-    return v + life.stats.wealth + earned >= eat ? { word: 'high', name: '넉넉해요' } : { word: 'low', name: '모자라요', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠져요.' };
+    return v + life.stats.wealth + earned >= eat ? { word: 'high', name: '넉넉함' } : { word: 'low', name: '모자람', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠짐.' };
   }
   if (!BARS.includes(k)) return {};
-  if (v >= RULES.level.high) return { word: 'high', name: '높아요' };
-  if (v > RULES.level.low) return { word: 'even', name: '보통이에요' };
+  if (v >= RULES.level.high) return { word: 'high', name: '높음' };
+  if (v > RULES.level.low) return { word: 'even', name: '보통' };
   const sick = ahead(s).some((n) => n?.type === 'fate');
-  return { word: 'low', name: '낮아요', warn: { health: sick ? '이대로면 큰 병을 이기기 어려워요.' : '몸이 무거워서 힘든 일이 잘 안돼요.', morale: '자꾸 힘이 빠져서 하는 일마다 잘 안돼요.', trust: '부탁하거나 설득하는 일이 잘 안돼요.' }[k] };
+  return { word: 'low', name: '낮음', warn: { health: sick ? '이대로면 큰 병을 이기기 어려움.' : '몸이 무거워서 힘든 일이 잘 안됨.', morale: '자꾸 힘이 빠져서 하는 일마다 잘 안됨.', trust: '부탁하거나 설득하는 일이 잘 안됨.' }[k] };
 }
 // 방금 낮아져서 바로 알려 줘야 하는 상태
 export const warnings = (s) => Object.entries(s.life.result?.fx ?? {}).filter(([k, v]) => v < 0 && level(s, k).warn && !level(s, k, s.life.stats[k] - v).warn).map(([k]) => ({ k, warn: level(s, k).warn }));
@@ -330,26 +330,26 @@ export function odds(life, check) {
   let p = check.base;
   const add = (v, text) => { if (v) { p += v; reasons.push({ up: v > 0, text }); } };
   const role = ERAS[life.era].roles[life.role];
-  if (check.talent === life.talent) add(C.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고났어요.`);
+  if (check.talent === life.talent) add(C.talent, `${TALENTS[life.talent].name}${josa(TALENTS[life.talent].name, '을/를')} 타고남.`);
   const paths = [check.path].flat();
-  if (check.path && paths.includes(role.path)) add(C.role, '우리 집에서 하던 일이라 어릴 때부터 봤어요.');
+  if (check.path && paths.includes(role.path)) add(C.role, '우리 집에서 하던 일이라 어릴 때부터 익숙함.');
   const job = ERAS[life.era].jobs[life.path];
-  const worked = job && `${life.jobAge ? `${life.jobAge}살부터 ` : ''}‘${job.name}’${josa(job.name, '으로/로')} 일해서 손에 익었어요.`;
+  const worked = job && `${life.jobAge ? `${life.jobAge}살부터 ` : ''}‘${job.name}’${josa(job.name, '으로/로')} 일해서 손에 익음.`;
   if (check.path && paths.includes(life.path)) add(C.path, worked);
   else if (job && check.talent === job.talent) add(C.path, worked);
-  if (check.tool && life.tool) add(Math.min(RULES.toolMax, life.tool * RULES.tool), '10살 때 만든 날카로운 뗀석기가 있어요.');
-  if (check.skill && life.stats.skill > 0) add(life.stats.skill * C.skill, `기술 ${life.stats.skill}, 만드는 솜씨가 늘었어요.`);
+  if (check.tool && life.tool) add(Math.min(RULES.toolMax, life.tool * RULES.tool), '10살 때 만든 날카로운 뗀석기가 있음.');
+  if (check.skill && life.stats.skill > 0) add(life.stats.skill * C.skill, `기술 ${life.stats.skill}, 만드는 솜씨가 늘어남.`);
   if (check.trust) {
     const v = (life.stats.trust - 50) * C.trust;
-    if (Math.abs(v) >= 0.02) add(v, `신뢰 ${life.stats.trust}, ${v > 0 ? '사람들이 내 말을 믿어 줘요.' : '사람들이 내 말을 잘 안 믿어요.'}`);
+    if (Math.abs(v) >= 0.02) add(v, `신뢰 ${life.stats.trust}, ${v > 0 ? '사람들이 내 말을 믿어 줌.' : '사람들이 내 말을 잘 안 믿음.'}`);
   }
   if (check.health) {
     const v = (life.stats.health - 60) * 0.004;
-    if (Math.abs(v) >= 0.02) add(v, `건강 ${life.stats.health}, ${v > 0 ? '몸이 가뿐해요.' : '몸이 무거워요.'}`);
+    if (Math.abs(v) >= 0.02) add(v, `건강 ${life.stats.health}, ${v > 0 ? '몸이 가뿐함.' : '몸이 무거움.'}`);
   }
-  if (check.rank && role.rank !== undefined) add((role.rank - 1) * C.rank, role.rank > 1 ? '신분이 높아서 다들 말을 들어줘요.' : '신분이 낮아서 말을 잘 안 들어줘요.');
-  if (life.stats.morale >= 70) add(C.highMorale, `사기 ${life.stats.morale}, 기운이 넘쳐요.`);
-  if (life.stats.morale <= 30) add(C.lowMorale, `사기 ${life.stats.morale}, 자꾸 힘이 빠져요.`);
+  if (check.rank && role.rank !== undefined) add((role.rank - 1) * C.rank, role.rank > 1 ? '신분이 높아서 다들 말을 들어줌.' : '신분이 낮아서 말을 잘 안 들어줌.');
+  if (life.stats.morale >= 70) add(C.highMorale, `사기 ${life.stats.morale}, 기운이 넘침.`);
+  if (life.stats.morale <= 30) add(C.lowMorale, `사기 ${life.stats.morale}, 자꾸 힘이 빠짐.`);
   for (const b of check.bonus ?? []) if (b.when(life)) add(b.v, b.text);
   p = clamp(p, C.min, C.max);
   const word = (v) => (v >= C.good ? 'high' : v >= C.even ? 'even' : 'low');
@@ -397,7 +397,7 @@ export function choose(s, id, again = false) {
   const log = o.log && say(s, o.log);
   read(s, o.text, n.fact);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
-  leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 골랐어요.`);
+  leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 고름.`);
   const fx = addFx(life, o.fx, `${n.age}살 때 ‘${c.label}’`);
   if (log) (life.heir?.log ?? life.log).push({ age: n.age, text: log, key: !!n.key });
   if (n.key) {
@@ -440,7 +440,7 @@ export function finishMini(s, score, great = 0) {
   const o = score === null ? n.skip : n.scores[score];
   life.flags[n.id] = score ?? 1;
   read(s, o.text, n.fact);
-  leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보였어요.`);
+  leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보임.`);
   if (o.log) (life.heir?.log ?? life.log).push({ age: n.age, text: say(s, o.log) });
   const fx = addFx(life, o.fx, `${n.age}살 때 ‘${n.title}’`);
   let more = null;

@@ -11,7 +11,7 @@ export const pass = (scene, ages, title, lines, extra = {}) => ({ type: 'passage
 export const mini = (scene, age, game, title, text, why, scores, skip, extra = {}) => ({ type: 'mini', scene, age, game, title, text, why, scores, skip, ...extra });
 export const quiz = (scene, level, topics, title, text) => ({ type: 'quiz', scene, level, topics, title, text });
 export const write = (scene, age, title, text, extra = {}) => ({ type: 'write', scene, age, title, text, ...extra });
-export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지 한 일과 타고난 재능, 태어난 집을 보고 어울리는 일을 골랐어요. 하는 일과 관계있는 선택은 더 잘돼요.' });
+export const job = (scene, age, title, text) => ({ type: 'job', scene, age, title, text, why: '지금까지 한 일과 타고난 재능, 태어난 집에 어울리는 일들. 하는 일과 관계있는 선택은 더 잘됨.' });
 // 스무 살 무렵 직접 쓴 한 줄을 뒤 장면에서 다시 보여 줘요. 화면에 그대로 들어가니 기호는 빼요.
 export const mine = (life) => { const t = life.writes?.[0]?.text.replace(/[<>&{}“”]/g, ''); return t ? `“${t}”` : ''; };
 export const is = (life, id, v) => life.flags[id] === v;
@@ -19,8 +19,8 @@ export const is = (life, id, v) => life.flags[id] === v;
 // not은 그 전생 기억의 카드가 나올 때는 숨겨서, 카드가 다섯 장을 넘지 않게 해요.
 const OPENS = { h: ['몸이 튼튼해서', '몸이 약해져서'], m: ['기운이 넘쳐서', '마음이 지쳐서'], t: ['믿어 주는 사람이 많아서', '믿어 주는 사람이 적어서'], f: ['먹을 것이 넉넉해서', '먹을 것이 모자라서'], s: ['솜씨가 좋아서', '아직 솜씨가 서툴러서'], w: ['재산이 넉넉해서', '가진 재산이 적어서'] };
 const if_ = (t) => `${t.slice(0, -2)}${String.fromCharCode(t.at(-2).charCodeAt() + 20)}다면`; // 넉넉해서 → 넉넉했다면
-export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !(not && l.memory === not), note: `${OPENS[k][0]} 열린 길이에요`, shut: `${if_(OPENS[k][0])} 열렸을 길` });
-export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !(not && l.memory === not), note: `${OPENS[k][1]} 보이는 길이에요`, shut: `${if_(OPENS[k][1])} 보였을 길` });
+export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !(not && l.memory === not), note: `${OPENS[k][0]} 열린 길`, shut: `${if_(OPENS[k][0])} 열렸을 길` });
+export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !(not && l.memory === not), note: `${OPENS[k][1]} 보이는 길`, shut: `${if_(OPENS[k][1])} 보였을 길` });
 // 지난 선택이 뒤에서 돌아오는 글: [장면, 선택지, 글]. again은 다음 장면 글의 앞에 붙여요.
 export const later = (life, ...rows) => rows.filter(([id, v]) => is(life, id, v)).map((r) => r[2]);
 export const again = (life, ...rows) => later(life, ...rows).map((t) => `${t} `).join('');
