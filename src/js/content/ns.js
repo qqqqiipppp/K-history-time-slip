@@ -1,5 +1,5 @@
 // 여섯 번째 생: 814년쯤 완도 앞 섬마을에 태어나 청해진과 함께 사는 삶. 장보고와 엔닌은 실제 인물이고 대사는 지어냈어요.
-import { c, o, choice, pass, mini, quiz, write, job, is, mine, END, topic, hi, lo, later, again, sky, own, cost, byJob, told } from './make.js';
+import { c, o, choice, pass, mini, quiz, job, is, END, topic, hi, lo, later, again, sky, own, cost, byJob, told } from './make.js';
 
 const HIDDEN = cost(['work.trade=hide', 'w-3 t-3'], ['assassin=none', 't-3']);
 export const ns = {
@@ -43,7 +43,7 @@ export const ns = {
     return '여울: “파도가 잔잔한 날이면 꼭 {이름}의 콧노래가 들리는 것 같아.”';
   },
   either: [['sail0', 'last'], ['row', 'sums']], // 한 생에 둘 중 하나만 나와요
-  flow: ['birth', 'count', 'review', 'sail0', 'raid', 'jangbogo', 'row', 'job', 'teen', 'q1', 'write1', 'where', 'tang', 'japan', 'balhae', 'sums', 'q2', 'king', 'work', 'q3', 'assassin', 'q4', 'cough', 'fate', 'close', 'q5', 'leave', 'q6', 'temple', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
+  flow: ['birth', 'count', 'review', 'sail0', 'raid', 'jangbogo', 'row', 'job', 'teen', 'q1', 'where', 'tang', 'japan', 'balhae', 'sums', 'q2', 'king', 'work', 'q3', 'assassin', 'q4', 'cough', 'fate', 'close', 'q5', 'leave', 'q6', 'temple', 'q7', 'last', 'q8', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('port', '0~7살', '바람을 보는 아이', (l) => [
       '걸음마를 배에서 배웠어요. 그래서 땅에 내려오면 오히려 비틀거려요.',
@@ -76,7 +76,6 @@ export const ns = {
     job: job('port', 16, '청해진의 일자리', '청해진에는 별별 일이 다 있어요. 여울이 내기를 걸어요. “네가 무슨 일을 할지 내가 맞혀 볼까?” 여울이 부른 것은 셋이에요.'),
     teen: pass('port', '16~20살', '세 나라의 항구', ['완도 앞바다에 당나라 배, 일본 배, 신라 배가 나란히 떠 있어요. [[n-haedong.b|남쪽의 신라와 북쪽의 발해가 함께 있는 이때]]를 먼 뒷날에는 [[n-haedong.b|남북국 시대]]라고 부른대요.', '당나라 바닷가에는 [[n-sinra.a|신라 사람들이 모여 사는 신라방]]이 있대요. 장보고가 세운 절, 법화원도 있고요. [[n-sinra.b|두 나라 사람들이 그만큼 자주 오가요.]]', '북쪽 발해는 [[n-balhae.a|대조영이 고구려 사람들을 이끌고]] 세웠어요. [[n-balhae.b|일본에 보낸 글에서도 고구려를 이은 나라]]라고 했대요. 당나라 사람들은 [[n-haedong.a|‘바다 동쪽의 번성한 나라’, 해동성국]]이라고 불러요.', '신라 스님 [[n-hyecho.a|혜초]]는 [[n-hyecho.b|천축과 서역을 다녀와 보고 들은 것]]을 『왕오천축국전』이라는 책에 적었대요. 세상은 얼마나 넓을까요?'], { eat: 1, work: 'hyecho' }),
     q1: quiz('port', 'basic', ['n-jang', 'n-balhae'], '여울의 전복 내기', '여울이 묻고 내가 맞히면 전복 하나! 여울은 벌써 전복을 꺼내 놓았어요.'),
-    write1: write('sea', 20, '병에 넣은 편지', '여울이 목이 가는 도기 병을 주워 왔어요. “편지를 넣어 띄우면 누가 읽을까? 내기하자.” 무엇이라고 쓸까요?'),
     'work.sail': choice('sea', 25, '안개 속의 뱃길', '안개가 짙어 앞이 안 보여요. 선장은 병이 났어요. 모두 나에게 물어요. “어느 쪽이야?”', '뱃사람들은 별과 물빛, 새가 나는 쪽을 보고 길을 찾았습니다.', [
       c('bird', '새소리가 나는 쪽으로 가요', [o('t8 s1', '갈매기는 저녁이면 섬으로 돌아가요. 안개가 걷히자 바로 앞에 항구가 있었어요!', '새소리를 듣고 안개 속에서 길을 찾음.'), o('t3 h-3', '조금 돌았지만 닿았어요. 저녁밥은 식었지만요.', '안개 속을 돌아 항구에 닿음.'), o('h-8 w-2', '암초에 긁혔어요. 밤새 물을 퍼냈어요.', '안개 속에서 암초에 부딪침.')], { check: { base: 0.42, talent: 'eye', path: 'sail' } }),
       c('wait', '닻을 내리고 기다려요', o('t2 f-2 m-2', '하루 반을 기다렸어요. 심심해서 모두의 어릴 적 별명을 알게 되었어요.', '안개가 걷힐 때까지 닻을 내리고 기다림.')),
@@ -190,7 +189,6 @@ export const ns = {
       ...own(c('letter', '그날 밤 말하지 못한 일을 바다에 말해요', o('m7 t2 h-3', '칼을 보던 그 눈빛을 나는 보았다고, 밤새 바다에 말했어요. 장보고에게 미안하다고 소리 내어 말하니 눈물이 났어요.', '그날 밤 말하지 못한 일을 바다에 털어놓음.', { memory: 'broken', memoryScene: '{이름|이/가} 그날 밤 말하지 못한 일을 바다에 털어놓던 날' }), { memory: 'broken', note: '밤새 바닷바람을 맞아야 함', road: '바닷가에서 밤새, 헤어진 사람들을 떠올리며 그동안 하지 못한 말을 했을 거예요.' }), 'assassin=none', c('letter', '보고 싶은 얼굴들을 바다에 불러 봐요', o('m7 t2 h-3', '장보고, 끌려간 사람들, 항구에서 만난 얼굴들. 밤새 하나씩 불렀어요. 대답은 없었지만 마음이 조금 편해졌어요.', '보고 싶은 이들의 이름을 바다에 부름.', { memory: 'broken', memoryScene: '{이름|이/가} 보고 싶은 얼굴들을 밤새 바다에 부르던 날' }))),
     ], { key: true }),
     q8: quiz('sea', 'basic', ['n-bulguk'], '여울이 못 가 본 서라벌', '여울이 서라벌에서 본 것을 물어요. 여울은 못 가 봤으니 진짜 궁금한 거예요.'),
-    write2: write('sea', 56, '돌아온 병', (l) => `바닷가에서 오래된 병을 주웠어요. ${mine(l) ? `안에 이렇게 적혀 있어요. ${mine(l)} 스무 살에 띄운 그 병이에요! 답장을 써 볼까요?` : '안은 텅 비었어요. 이번에는 한 줄 써서 띄워 볼까요?'}`),
     death: pass('port', (l) => (l.early ? '36살' : '57살'), '썰물', (l) => (l.early
       ? ['서른여섯 살이에요. 배를 타고 온 병이 섬에 두 번, 세 번 돌았어요. 나도 그 병에 걸려 열이 펄펄 나요.', l.stats.health < 45 ? '그동안 지쳐 있던 몸이라 병을 이겨 내지 못했어요.' : '늘 튼튼했지만 이번 병은 이겨 내지 못했어요.', '내기에서 지기 싫어하던 여울이 울면서 말했어요. “일어나면 내가 진 걸로 할게.” 나는 병 때문에 서른여섯 살에 세상을 떠났어요.']
       : ['쉰일곱 살이에요. 뼈마디가 쑤시고 기운이 없어서, 이제 배를 타지 못하고 창가에서 바다만 봐요.', l.flags.friend ? '바다 건너에서 온 조개껍데기가 머리맡에 있어요.' : '여울이 미역국 그릇을 들고 왔어요. “네가 이겼다고 하면 안 되냐?”', '나는 나이가 들어, 바람 좋은 날 바닷가 집에서 세상을 떠났어요.'])),

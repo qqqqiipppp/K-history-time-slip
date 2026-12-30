@@ -1,5 +1,5 @@
 // 아홉 번째 생: 1226년에 태어나 강화섬에서 몽골과의 긴 전쟁을 겪는 삶. 일연과 김윤후는 이야기로만 만나는 실제 인물이에요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, own, cost, again, byJob, told } from './make.js';
+import { c, o, choice, pass, mini, quiz, job, is, END, topic, hi, lo, later, sky, own, cost, again, byJob, told } from './make.js';
 
 const DAE = [ // 큰 대(大)
   [[110, 115], [240, 105], [375, 112]],
@@ -47,7 +47,7 @@ export const goryeo3 = {
     return '도솔: “{이름|은/는} 바다 건너를 볼 때 꼭 손을 흔들었어. 아무도 없는데도.”';
   },
   either: [['tide', 'ships']], // 한 생에 둘 중 하나만 나와요
-  flow: ['birth', 'kite', 'review', 'tide', 'job', 'proof', 'teen', 'q1', 'carve', 'work', 'q2', 'write1', 'boatrice', 'sister', 'q3', 'land0', 'q4', 'cough', 'fate', 'q5', 'last3', 'q6', 'peace', 'ships', 'book0', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'retry', 'book'],
+  flow: ['birth', 'kite', 'review', 'tide', 'job', 'proof', 'teen', 'q1', 'carve', 'work', 'q2', 'boatrice', 'sister', 'q3', 'land0', 'q4', 'cough', 'fate', 'q5', 'last3', 'q6', 'peace', 'ships', 'book0', 'q7', 'last', 'q8', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('port', '0~7살', '이사 온 서울', (l) => [
       '내가 여섯 살 때 나라의 서울이 통째로 우리 섬에 이사 왔어요. [[w-ganghwa.a|몽골군은 물에서 싸우는 데 서투르거든요.]] 비 오는 날이었고, 진흙길에 신발이 백 켤레쯤 빠져 있었대요.',
@@ -111,7 +111,6 @@ export const goryeo3 = {
       c('no', '못 하겠다고 해요', o('m-4 t2', '병사는 고개를 끄덕였어요. 그날 밤 풀피리 소리가 오래 들렸어요.', '몽골 병사의 부탁을 거절함.')),
     ]),
     q2: quiz('port', 'basic', ['w-daejang', 'w-ganghwa', 'w-type', 'w-cheoin'], '물때를 기다리며', '물이 들어오기를 기다리는 동안 도솔이 문제를 내요. 이번에는 두 번만 생각했대요.'),
-    write1: write('port', 25, '연에 매단 글', '여덟 살 때 날린 연을 다시 만들었어요. 바다 건너로 보낼 한 줄을 써 볼까요?'),
     boatrice: choice('port', 28, '건너편에서 온 부탁', (l) => '바다 건너 마을에서 밤에 헤엄쳐 온 사람이 있어요. 흉년에 전쟁까지 겹쳐 아이들이 굶는대요. 우리 섬도 넉넉하지 않아요. 바다에는 몽골군의 눈이 있고요. ' + (is(l, 'kite', 'nut') ? '그 사람이 말해요. “어릴 때 하늘에서 잣이 떨어진 적이 있어요. 이 섬에서 왔대서….”' : ''), '섬에는 세금으로 걷은 쌀이 들어왔지만, 바다 건너 뭍에는 굶는 사람이 많았습니다.', [
       c('row', '밤에 배를 저어 곡식을 날라요', [o('t9 f-3 m5', '물소리도 내지 않고 다녀왔어요. 건너편 아이들이 자루를 안고 뛰는 게 달빛에 보였어요.', '밤바다를 건너 굶는 마을에 곡식을 옮김.', { flags: { riceSent: true, across: true, fed: true }, memory: 'share', memoryScene: '{이름|이/가} 밤바다를 건너 굶는 마을에 곡식을 나르던 밤' }), o('t5 f-3 h-4', '돌아오는 길에 화살이 스쳤어요. 그래도 곡식은 닿았어요.', '위험을 무릅쓰고 건너편에 곡식을 옮김.', { flags: { riceSent: true, across: true }, memory: 'share', memoryScene: '{이름|이/가} 밤바다를 건너 굶는 마을에 곡식을 나르던 밤' }), o('h-9 f-3', '배가 뒤집혔어요. 헤엄쳐 돌아왔지만 곡식 자루는 바다에 빠졌어요.', '곡식을 나르다 배가 뒤집힘.')], { check: { base: 0.42, talent: 'body', path: ['fish', 'guard'] } }),
       c('fish', '고기 잡는 자리를 알려 줘요', o('t6 f-2', '모래톱 뒤에 숭어가 모이는 자리를 그려 줬어요. 우리만 아는 자리였지만, 굶는 아이들이 먼저니까요. 그 뒤로 우리 그물은 조금 가벼워졌어요.', '건너편 사람에게 고기 잡는 자리를 알려 줌.')),
@@ -168,7 +167,6 @@ export const goryeo3 = {
       c('sit', '전쟁에서 돌아오지 못한 이들의 등을 띄워요', o('t7 m-2', '이름을 아는 이도, 모르는 이도. 등불이 바다로 나가 별과 섞였어요.', '돌아오지 못한 이들을 그리며 등을 띄움.'), { memory: 'care', note: '슬픈 이야기들을 다시 들어야 함', road: '전쟁에서 돌아오지 못한 사람들을 생각하며 바다에 등불을 띄웠을 거예요.' }),
     ], { key: true }),
     q8: quiz('night', 'deep', ['w-jewang', 'w-jeongdong', 'w-chungju'], '도솔의 마지막 물음', '도솔이 네 번이나 생각하고 물어요. 어려운 게 틀림없어요.'),
-    write2: write('port', 58, '갯벌에 쓰는 글', '물이 들어오기 전에 갯벌에 큰 글씨를 써요. 밀물이 들어오면 지워지겠지만, 마음에는 남을 거예요.'),
     death: pass('port', (l) => (l.early ? '36살' : '59살'), '밀물', (l) => (l.early
       ? ['서른여섯 살이에요. 전쟁은 끝났지만 열병이 돌아요. 나도 그 병에 걸려 일어나지 못해요.', l.stats.health < 45 ? '오래 굶주린 몸이라 병을 이겨 내지 못했어요.' : '늘 튼튼했지만 병이 생각보다 빨리 깊어졌어요.', '늘 세 번 생각하고 말하던 도솔이 바로 말했어요. “가지 마.” 나는 열병 때문에 서른여섯 살에 세상을 떠났어요.']
       : ['쉰아홉 살이에요. 다리가 약해져 이제 갯벌에 나가지 못해요. 방에 누워 밀물이 들어오는 소리를 들어요.', l.flags.samb ? '바람 소리를 들으니 제주에서 쌓던 성이 떠올라요. 거기도 지금 바람이 불겠죠.' : '바다 건너 언덕에 저녁 연기가 피어올라요. 이제는 밥 짓는 연기예요.', ...later(l, ['ships', 'twenty', '문밖에 짚신 스무 켤레가 놓여 있어요. 함께 배를 만들던 사람들이 다 왔대요.']), '나는 나이가 들어, 바다가 보이는 집에서 세상을 떠났어요.'])),

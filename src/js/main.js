@@ -27,6 +27,7 @@ try {
     s = G.newGame(); s.soul.codex = old.soul.codex;
     if (old.v === 2) s.soul.archive = [...old.soul.archive, ...old.soul.books];
   }
+  for (const x of [s, s?.parked]) if (x) G.dropWriting(x);
   // 생이 끝난 뒤의 되짚기에서 저장했으면, 그 앞에 새로 생긴 장면들을 지나 하던 자리로 가요
   for (const x of [s, s?.parked]) if (['node', 'result'].includes(x?.screen) && G.node(x)?.sky && (!x.life.result || x.life.result.quiz)) x.life.idx = G.eraOf(x).flow.indexOf('retry');
   // 이야기가 고쳐져 저장된 자리가 밀렸으면 다음 장면으로 넘겨요
@@ -335,11 +336,6 @@ function mini(n) {
   on('[data-start]', (_, b) => { row.querySelectorAll('[data-start]').forEach((x) => x.remove()); setSpeed(Number(b.dataset.start)); const box = app.querySelector('.box'); stopNow = game.play(box, done, opts); box.scrollIntoView({ block: 'center' }); });
   row.querySelector('[data-pass]').addEventListener('click', () => done(null));
 }
-function writing(n) {
-  scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p>${works(n)}<label for="line">한 줄 쓰기 (60자까지, 이 기기에만 저장돼요)</label>
-    <textarea id="line" maxlength="60"></textarea><div class="row"><button class="btn" data-id="ok">남기기</button><button class="btn quiet" data-id="skip">건너뛰기</button></div>`);
-  on('[data-id]', (id) => { const text = id === 'ok' ? app.querySelector('textarea').value : ''; act(() => G.write(s, text)); });
-}
 function quiz(n) {
   const v = G.quizView(s);
   const [level, head, intro] = {
@@ -407,7 +403,7 @@ function bookHtml(b) {
     <section><h3>배운 것</h3>${list(b.quizzes.map((q) => `<b>${topicName(q.topic)}</b>${quizMark(q)}`))}</section>
     ${b.gained.length ? `<section><h3>남은 기억</h3>${list([...new Set(b.gained)].map(gainedText))}</section>` : ''}
     <section><h3>살면서 한 일 모두</h3><details><summary>${b.log.length}가지 일 펼쳐 보기</summary>${list(b.log.map((l) => `<b>${l.age}살</b>${l.text}`))}</details></section>
-    ${b.writes.length ? `<section><h3>내가 남긴 말</h3>${b.writes.map((w) => `<p class="soft">${w.age}살, ${w.ask}</p><blockquote>${esc(w.text)}</blockquote>`).join('')}</section>` : ''}
+    ${b.writes?.length ? `<section><h3>내가 남긴 말</h3>${b.writes.map((w) => `<p class="soft">${w.age}살, ${w.ask}</p><blockquote>${esc(w.text)}</blockquote>`).join('')}</section>` : ''}
     </div>`;
 }
 const bookHead = (b) => `${ERAS[b.era].name} · ${ERAS[b.era].when.split(' · ')[1]} · ${b.age}살까지 · ${ERAS[b.era].roles[b.role].name}${b.job ? ` · ${b.job}` : ''}`;
@@ -426,7 +422,7 @@ function imageInfo(b) {
       ...(b.heir ? [{ head: `살림을 이은 사람: ${b.heir.who} ${b.heir.name}`, lines: b.heir.log.map((l) => `${l.age}살  ${l.text}`) }] : []),
       { head: '중요한 선택', lines: b.roads.map((r) => `${r.title} → ${r.took}`) },
       { head: '배운 것', lines: b.quizzes.map((q) => `${topicName(q.topic)}: ${quizMark(q)}`) },
-      ...(b.writes.length ? [{ head: '내가 남긴 말', lines: b.writes.map((w) => `“${w.text}”`) }] : []),
+      ...(b.writes?.length ? [{ head: '내가 남긴 말', lines: b.writes.map((w) => `“${w.text}”`) }] : []),
     ],
   };
 }
@@ -522,7 +518,7 @@ function render() {
   if (s.screen === 'node' || s.screen === 'result') {
     const n = G.node(s);
     if (s.screen === 'result') return result(n);
-    return { passage, choice, job, mini, write: writing, quiz }[n.type](n);
+    return { passage, choice, job, mini, quiz }[n.type](n);
   }
   return { prologue, pick, past, look, birth, memory, wish, book, soul, tried }[s.screen]();
 }

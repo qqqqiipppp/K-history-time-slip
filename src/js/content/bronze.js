@@ -1,5 +1,5 @@
 // 세 번째 생: 약 2,700년 전, 금강 가의 농사 마을. 인물은 모두 지어낸 인물이에요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, met, own, cost, byJob, told } from './make.js';
+import { c, o, choice, pass, mini, quiz, job, is, END, topic, hi, lo, later, sky, met, own, cost, byJob, told } from './make.js';
 
 const WATER = cost(['work.rice=mine', 't-4']);
 export const bronze = {
@@ -42,7 +42,7 @@ export const bronze = {
     return '친구: “도랑가에 앉으면 {이름|이/가} 돌을 던지던 소리가 들리는 것 같아.”';
   },
   either: [['moat', 'ears'], ['store', 'sky']], // 한 생에 둘 중 하나만 나와요
-  flow: ['birth', 'moat', 'review', 'ears', 'reap', 'job', 'teen', 'q1', 'write1', 'work', 'q2', 'dolmen', 'cast', 'q3', 'dry', 'water', 'q4', 'store', 'older0', 'q5', 'cough', 'fate', 'older', 'q6', 'law', 'sky', 'q7', 'write2', 'death', 'above', 'retry', 'book'],
+  flow: ['birth', 'moat', 'review', 'ears', 'reap', 'job', 'teen', 'q1', 'work', 'q2', 'dolmen', 'cast', 'q3', 'dry', 'water', 'q4', 'store', 'older0', 'q5', 'cough', 'fate', 'older', 'q6', 'law', 'sky', 'q7', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: pass('village', '0~7살', '도랑 안쪽 마을', (l) => [
       '마을 둘레에는 깊은 도랑이 빙 둘러 있어요. [[b-moat.a|마을을 지키고 바깥과 나누는 울타리]]예요. 밤이면 어른들이 통나무 다리를 들어 올려요.',
@@ -70,7 +70,6 @@ export const bronze = {
     job: job('village', 15, '마을에서 맡을 일', '어른이 되는 날이에요. 마을 어른들이 화덕가에 둘러앉아 내가 자라 온 이야기를 하나씩 꺼냈어요. 그러고는 어울리는 일을 말해 주었어요.'),
     teen: pass('town', '15~19살', '무늬 없는 그릇', ['그릇에는 이제 [[b-plain|무늬를 새기지 않아요. 바닥은 납작해서]] 어디에나 잘 서요. 먼 뒷날 이름은 [[b-plain|청동기 시대의 민무늬 토기]]예요.', '마을에 집이 백 채나 돼요. [[b-class.a|남는 곡식을 더 가진 큰 집]]이 마을을 이끌어요. 창고도 하나 더 지었어요.', '큰 집에는 [[b-bronze.a|청동으로 만든 칼과 거울, 방울]]이 있어요. [[b-bronze.b|청동은 귀하고 만들기도 어려워서]] 농사는 다들 돌과 나무 도구로 지어요.'], { eat: 1 }),
     q1: quiz('field', 'basic', ['b-moat', 'b-rice', 'b-knife'], '친구의 내기', '친구가 셋을 세고 물어요. “맞히면 내 구운 밤 줄게!”'),
-    write1: write('night', 19, '열아홉 살의 다짐', '마을 다리가 올라가고 사방이 조용해요. 지금 마음속에 있는 말을 한 줄로 남겨 볼까요?'),
     'work.rice': choice('field', 21, '물이 모자란 논', '모내기가 아니라 볍씨를 바로 뿌리는 논이라 물이 아주 중요해요. 그런데 비가 오지 않아 논 셋 가운데 하나만 살릴 수 있어요.', '어느 논에 물을 대느냐에 따라 가을이 달라집니다.', [
       c('mine', '우리 논에 물을 대요', o('f5 t-5', '우리 논만 푸르렀어요. 논둑에서 마주친 친구가 말없이 지나갔어요.', '가뭄에 우리 논부터 물을 댔음.')),
       c('weak', '가장 어려운 집 논에 물을 대요', o('f-2 t9', '그 집 아이들이 논둑에 앉아 하루 종일 벼를 구경했어요. 우리 논은 반쯤 말랐지만요.', '가뭄에 가장 어려운 집 논을 살림.', { flags: { shared: true } })),
@@ -182,7 +181,6 @@ export const bronze = {
       c('bell', '청동 방울을 새로 만들어 바쳐요', o('m7 t5 f-2', '돌 거푸집에 청동 녹인 물을 붓고 하룻밤을 기다렸어요. 꺼내서 흔들자 맑은 소리가 언덕을 넘어가요. 친구가 셋까지 세는 동안에도 소리가 남아 있었어요.', '맑은 소리가 나는 청동 방울을 만듦.'), { road: '새로 만든 청동 방울을 제사에 썼고, 내가 떠난 뒤에도 사람들이 그 방울을 흔들었을 거예요.', ...hi('s', 7) }),
     ], { key: true }),
     q7: quiz('dolmen', 'deep', ['b-law', 'b-farmart', 'b-sword'], '장대 위의 새', '제사가 끝난 들판에서 늘 묻던 젊은이가 또 물어요. 오늘은 제법 어려운 것을 물어요.'),
-    write2: write('night', 53, '남기고 싶은 말', '마을 다리가 올라가는 소리가 들려요. 마지막으로 남기고 싶은 말을 적어 볼까요?'),
     death: pass('dolmen', (l) => (l.early ? '38살' : '54살'), '들판의 바람', (l) => (l.early
       ? ['서른여덟 살이에요. 마을에 퍼진 열병에 나도 걸렸어요. 온몸이 뜨겁고 물도 삼키기 힘들어요.', l.stats.health < 45 ? '그동안 지쳐 있던 몸이라 병을 이겨 내지 못했어요.' : '늘 튼튼했지만 이번 열병은 이겨 내지 못했어요. 약이 없던 때였어요.', '친구가 내 손을 잡고 울었어요. 나는 열병 때문에 서른여덟 살에 세상을 떠났어요.']
       : ['쉰네 살이에요. 가을 논이 금빛으로 익었지만, 이제는 숨이 차서 논까지 걸어갈 수 없어요.', l.flags.taught ? '별 보는 법을 배운 젊은이가 매듭 지은 줄을 손에 쥐여 주었어요. “이제 별은 제가 보겠습니다.”' : '친구가 내 손을 잡고, 어릴 때처럼 천천히 셋까지 세어 주었어요.', ...later(l, ['sky', 'bell', '친구가 내가 만든 방울을 문가에 걸어 주었어요.']), '나는 나이가 들어, 가을걷이가 끝나기 전에 집에서 세상을 떠났어요.'])),

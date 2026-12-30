@@ -59,7 +59,7 @@ export const neo = {
     return '갈돌 소리가 들리면 친구는 {이름|이/가} 왔나 하고 고개를 들어요.';
   },
   // 배운 내용은 두 장면쯤 지난 뒤에 물어요. review는 앞선 생에서 끝내 틀린 문제예요.
-  flow: ['birth', 'acorn', 'review', 'flood', 'comb', 'craft', 'teen', 'q1', 'field', 'write1', 'q2', 'farm', 'store', 'land', 'q3', 'dry', 'famine', 'promise', 'visitor', 'rite', 'q4', 'calm', 'q5', 'work', 'sea', 'blaze', 'cough', 'fate', 'older', 'q6', 'council', 'joint', 'q7', 'write2', 'death', 'above', 'retry', 'book'],
+  flow: ['birth', 'acorn', 'review', 'flood', 'comb', 'craft', 'teen', 'q1', 'field', 'evening', 'q2', 'farm', 'store', 'land', 'q3', 'dry', 'famine', 'promise', 'visitor', 'rite', 'q4', 'calm', 'q5', 'work', 'sea', 'blaze', 'cough', 'fate', 'older', 'q6', 'council', 'joint', 'q7', 'death', 'above', 'retry', 'book'],
   nodes: {
     birth: {
       type: 'passage', scene: 'village', ages: '0~7살', title: '움집에서 자라요',
@@ -140,7 +140,7 @@ export const neo = {
         },
       ],
     },
-    write1: { type: 'write', scene: 'night', age: 19, title: '열아홉 살의 다짐', text: '저녁이면 [[n-house.b|화덕이 음식을 익히고 움집을 덥혀]] 줘요. 불빛이 벽에 어른거려요. 어쩐지 이 불빛을 아주 오래전에도 본 것 같아요. 지금 마음속에 있는 말을 한 줄로 남겨 볼까요?' },
+    evening: { type: 'passage', scene: 'night', ages: '19살', title: '화덕 불빛', lines: ['저녁이면 [[n-house.b|화덕이 음식을 익히고 움집을 덥혀]] 줘요. 불빛이 벽에 어른거려요.', '어쩐지 이 불빛을 아주 오래전에도 본 것 같아요.'] },
     farm: {
       type: 'mini', game: 'farm', scene: 'field', age: 21, title: '조밭을 돌봐요',
       text: '조가 무릎까지 자랐어요. 잡초, 마른 흙, 새 떼가 한꺼번에 찾아와요! 알맞은 도구를 고르고 밭을 눌러 돌봐요.',
@@ -516,7 +516,6 @@ export const neo = {
         byJob('heal', '말린 풀을 챙겨 윗마을의 아픈 사람을 살피러 가요', o('t9 f-2 h-3', '윗마을에는 배앓이하는 아이가 셋 있었어요. 묽은 죽을 끓여 먹이고 밤새 배를 문질러 줬어요. 아침에 아이 어머니가 내 손을 오래 잡고 있었어요.', '윗마을의 아픈 아이들을 밤새 돌봄.', { flags: { together: true } })),
       ],
     },
-    write2: { type: 'write', scene: 'night', age: 55, title: '남기고 싶은 말', text: '화덕 불이 낮게 타올라요. 다음에 태어날 나에게, 또는 남은 사람들에게 전하고 싶은 마음을 적어 볼까요?' },
     death: {
       type: 'passage', scene: 'night', ages: (l) => (l.early ? '40살' : '56살'), title: '강물 소리',
       lines: (l) => (l.early

@@ -22,7 +22,6 @@ export function playLife(s, { rand, plan = {}, quiz = () => rand() < 0.7, mini =
     if (s.screen === 'look') { const l = G.lookBack(s).filter((x) => x.plus); G.setFocus(s, focus(l)); continue; }
     if (n.type === 'passage') G.advance(s);
     else if (n.type === 'mini') G.finishMini(s, mini(n));
-    else if (n.type === 'write') G.write(s, rand() < 0.5 ? '불빛이 따뜻했다.' : '');
     else if (n.type === 'quiz') { const v = G.quizView(s); G.answer(s, quiz(v) ? 0 : v.options.find((o) => o.i !== 0).i); }
     else if (n.type === 'job') { const l = G.jobs(s); G.setJob(s, plan.job && l.some((j) => j.id === plan.job) ? plan.job : l[Math.floor(rand() * l.length)].id); }
     else {

@@ -1,5 +1,5 @@
 // 다섯 번째 생: 626년쯤 신라 서라벌에 태어나 삼국 통일을 겪는 삶. 선덕여왕, 아비지, 원효, 김유신은 실제 인물이고 대사는 지어냈어요.
-import { c, o, choice, pass, mini, quiz, write, job, is, END, topic, hi, lo, later, sky, heir, left, thanks, again, met, own, cost, byJob, told, skyAgain } from './make.js';
+import { c, o, choice, pass, mini, quiz, job, is, END, topic, hi, lo, later, sky, heir, left, thanks, again, met, own, cost, byJob, told, skyAgain } from './make.js';
 
 // 지붕 끝 둥근 기와의 연꽃무늬: 테두리, 꽃잎, 가운데
 const round = (r, bump, n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 2 * Math.PI; const q = r + bump * Math.abs(Math.sin(a * 4)); return [240 + q * Math.cos(a), 150 + q * Math.sin(a)]; });
@@ -46,7 +46,7 @@ export const three = {
     return '초롱: “탑 그림자가 우리 집까지 오면 꼭 {이름|이/가} 놀러 왔어요.”';
   },
   either: [['comet', 'loom', 'levy'], ['wonhyo', 'letter', 'last'], ['rank', 'bell'], ['famine', 'bolt', 'lotus']], // 한 생에 묶음마다 하나만 나와요
-  flow: ['birth', 'granny', 'review', 'star', 'comet', 'loom', 'job', 'teen', 'q1', 'maro', 'write1', 'tower', 'q2', 'work', 'q3', 'levy', 'wonhyo', 'q4', 'ally', 'letter', 'cough', 'fate', 'fallen', 'shelter', 'q5', 'unify', 'q6', 'rank', 'bell', 'q7', 'last', 'write2', 'death', 'above', 'heir', 'gift', 'news', 'q9', 'famine', 'bolt', 'lotus', 'pass', 'above2', 'retry', 'book'],
+  flow: ['birth', 'granny', 'review', 'star', 'comet', 'loom', 'job', 'teen', 'q1', 'maro', 'tower', 'q2', 'work', 'q3', 'levy', 'wonhyo', 'q4', 'ally', 'letter', 'cough', 'fate', 'fallen', 'shelter', 'q5', 'unify', 'q6', 'rank', 'bell', 'q7', 'last', 'death', 'above', 'heir', 'gift', 'news', 'q9', 'famine', 'bolt', 'lotus', 'pass', 'above2', 'retry', 'book'],
   nodes: {
     birth: pass('town', '0~7살', '바둑판 같은 서울', (l) => [
       '골목은 곧고 길어서 길을 잃기 어려워요. 그래도 나는 세 번 잃었어요.',
@@ -85,7 +85,6 @@ export const three = {
       c('pass', '못 본 척 지나가요', o('m-6', '집에 와서도 돌을 맞던 마로가 자꾸 떠올랐어요.', '마로가 돌을 맞는 것을 보고 지나침.')),
       c('wound', '마로의 상처를 씻어 줘요', o('m5 t2 f-1', '마로가 움찔했다가 가만히 있었어요. “우리 누나도 이렇게 해 줬소.” 마로도 우리처럼 식구가 있는 사람이었어요.', '백제에서 온 마로의 상처를 씻어 줌.', { flags: { metMaro: true, mercy: true }, memory: 'care', memoryScene: '{이름|이/가} 적의 나라에서 온 마로의 상처를 씻어 주던 저녁' }), { memory: 'care', note: '나까지 미움받을 수 있음' }),
     ]),
-    write1: write('temple', 19, '탑에 넣을 한 줄', '탑 기둥 아래에 소원을 적은 글을 넣는대요. 아비지 어른이 붓을 건네요. 무엇이라고 적을까요?'),
     tower: choice('temple', 19, '아홉 층 탑이 올라가는 날', (l) => '탑 한가운데에 설 큰 기둥을 세우는 날이에요. 온 서라벌 사람이 밧줄을 잡아요. 그런데 아비지가 손을 멈추고 하늘만 봐요. 백제가 망하는 꿈을 꾸었대요. ' + (l.flags.metMaro ? '마로가 나를 봐요. 무슨 말이든 해 달라는 눈이에요.' : '모두 숨을 죽여요.'), '아비지가 꿈을 꾸고 손을 멈췄다는 이야기가 『삼국유사』에 전해집니다.', [
       c('rope', '말없이 밧줄을 잡고 기다려요', o('t5 h-6', '한참 뒤 아비지가 고개를 끄덕였어요. 기둥이 구름 속으로 올라갔어요. 손바닥은 다 까졌지만요.', '아홉 층 탑의 마지막 기둥을 함께 세움.', { flags: { tower2: true } })),
       c('word', '“탑은 사람을 해치지 않습니다.”라고 말해요', [o('t7 m6', '아비지가 오래 나를 보다가 웃었어요. “그래, 탑이 무슨 잘못이 있겠나.” 망치 소리가 다시 울렸어요.', '아비지에게 말을 건네 탑이 완성되도록 도왔음.', { flags: { tower2: true, metMaro: true } }), o('t2 m2', '대답은 없었지만, 아비지는 다시 끌을 잡았어요.', '망설이는 아비지에게 말을 건넴.', { flags: { tower2: true } }), o('t-4 m-4', '“아무것도 모르는 소리!” 옆 사람이 나를 끌어냈어요.', '아비지에게 말을 건넸다가 꾸중을 들음.')], { check: { base: 0.45, talent: 'talk', path: 'temple' } }),
@@ -196,7 +195,6 @@ export const three = {
       c('give', '모은 것을 갈 곳 없는 이들에게 나눠요', o('t8 w-4 m3', '이름도, 어느 나라 사람이었는지도 묻지 않고 나눠 줬어요.', '모은 재산을 떠돌이들에게 나눠 줌.'), { road: '전쟁으로 집을 잃은 사람들이 내가 나눠 준 것으로 먹을 것을 마련했을 거예요.' }),
       c('hand', '젊은 손에 내 솜씨를 물려줘요', o('t6 s1 m5 h-4', '“다시 해 봐.” 백 번쯤 말했어요. 백한 번째에는 젊은이가 혼자서 해냈어요.', '젊은이에게 평생의 솜씨를 물려줌.', { flags: { taught: true } }), { memory: 'teach', note: '남은 힘을 모두 써야 함', road: '젊은이가 내 솜씨를 배워서, 내가 떠난 뒤에도 그 일을 했을 거예요.' }),
     ], { key: true }),
-    write2: write('night', 57, '탑에게 하는 말', '창밖으로 탑의 그림자가 길게 드리워요. 탑에게 마지막으로 하고 싶은 말이 있나요?'),
     death: pass('temple', (l) => (l.early ? '36살' : '58살'), '풍경 소리', (l) => (l.early
       ? ['서른여섯 살이에요. 추운 겨울에 군량을 나르고 돌아온 뒤로 계속 앓아누워 있어요.', l.stats.health < 45 ? '지치고 얼었던 몸은 봄이 와도 낫지 않았어요.' : '늘 튼튼했지만 이번 병은 이겨 내지 못했어요. 함께 갔던 사람도 여럿 앓았어요.', '창밖에서 탑에 달린 풍경이 딸랑딸랑 울려요. 나는 병 때문에 서른여섯 살에 세상을 떠났어요.']
       : ['쉰여덟 살이에요. 눈이 어둡고 숨이 차서 하루 종일 누워 지내요. 멀리서 탑에 달린 풍경 소리가 들려요.', l.flags.tookIn ? '옆에서 백제 말투로 누가 우스갯소리를 해요. 모두 웃어요.' : '초롱이 콩으로 별자리를 만들어 보여 줘요. “이건 너야.”', ...later(l, ['shelter', 'house', '옆집 문이 소리 없이 열려요. 백제에서 온 목수가 죽 그릇을 들고 와요.']), '나는 나이가 들어, 이웃들이 지켜보는 가운데 세상을 떠났어요.'])),
