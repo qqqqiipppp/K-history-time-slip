@@ -521,7 +521,7 @@ function enterQuiz(s, n) {
 // 한 생이 수업 시간에 끝나도록 이웃한 퀴즈 둘 가운데 하나만 내요. 도감에 아직 못 연 주제가 많은 쪽을 남겨서, 다시 태어나면 다른 퀴즈가 나와요.
 function quizzesOut(s, era) {
   const ids = era.flow.slice(0, era.flow.indexOf('death')).filter((id) => era.nodes[id]?.level); // 살림을 이은 뒤의 퀴즈는 늘 나와요
-  const left = (id) => (era.nodes[id].topics ?? []).filter((t) => !s.soul.codex[t]).length;
+  const left = (id) => (era.nodes[id].topics ?? TOPICS.filter((t) => ERAS[t.era] === era && t.level === era.nodes[id].level).map((t) => t.id)).filter((t) => !s.soul.codex[t]).length;
   return ids.flatMap((id, i) => {
     if (i % 2 === 0) return [];
     const pair = [ids[i - 1], id];
