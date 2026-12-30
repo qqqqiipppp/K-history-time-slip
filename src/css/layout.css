@@ -61,10 +61,12 @@ h3 { font-size: 1.05rem; }
 .odds { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
 .fx { padding: 1px 8px; border-radius: 99px; font-size: 1rem; font-weight: 700; line-height: 1.5; }
 .fx.up { background: #dcefe3; color: var(--good); } .fx.down { background: #dde2e6; color: var(--loss); }
-.chance { display: block; margin-top: 6px; font-weight: 700; }
+.say { display: grid; gap: 2px 12px; } /* 넓은 화면에서는 가능성이 오른쪽에, 휴대폰에서는 자리가 없어 아랫줄에 있어요 */
+.chance { font-weight: 700; line-height: 1.45; }
 .chance.low { color: var(--low); } .chance.even { color: var(--even); } .chance.high { color: var(--high); }
 .card { position: relative; }
 .card:has(.more) .label { padding-right: 62px; }
+@media (min-width: 600px) { .say { grid-template-columns: 1fr auto; align-items: baseline; } .card:has(.more) .say { padding-right: 62px; } .card:has(.more) .say .label { padding-right: 0; } }
 .card.memory:has(.more) .tag { display: block; padding-right: 62px; }
 .card .more { position: absolute; top: 4px; right: 4px; min-width: 60px; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink-soft); font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
 .card .detail { padding: 10px 16px 14px; border-top: 1px solid var(--line); font-size: 1rem; }
