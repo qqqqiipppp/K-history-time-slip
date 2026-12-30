@@ -213,6 +213,25 @@ test('시대마다 상태가 높을 때와 낮을 때만 열리는 선택지가 
   }
 });
 
+test('숨긴 잘못은 뒤 장면에서 돌아오고, 이번 생에 그 일을 했을 때만 털어놓을 수 있어요', () => {
+  const wrongs = { bronze: ['work.rice', 'mine', 'dry', 'water', 'honest'], gojo: ['siege', 'hide', 'newhome', 'share', 'confess'], three: ['maro', 'pass', 'ally', 'letter', 'sorry'], ns: ['assassin', 'none', 'close', 'last', 'letter'],
+    goryeo1: ['work.trade', 'mix', 'wall', 'divide', 'repay'], goryeo2: ['gate', 'lie', 'change', 'home', 'sorry'], goryeo3: ['boatrice', 'no', 'sister', 'land0', 'tell'], joseon0: ['drum', 'busy', 'mid', 'letter', 'sorry'],
+    joseon1: ['maksae', 'tell', 'yulgok', 'bandit', 'sorry'], imjin: ['work.trade', 'drop', 'kwang', 'names', 'wrong'], joseon2: ['work.stone', 'paint', 'move0', 'signed', 'bridge'], open: ['work.talk', 'hush', 'school', 'donghak', 'own'],
+    empire: ['work.shop', 'sell', 'treaty', 'night', 'truth'], colony: ['sword', 'quiet', null, 'child', 'echo'] };
+  for (const [id, [node, bad, back, where, card]] of Object.entries(wrongs)) {
+    const s = G.newGame(1); G.beginBirth(s, id); const { nodes, flow } = ERAS[id]; const at = (n) => flow.indexOf(n.split('.')[0]);
+    assert.ok(nodes[node].choices.some((c) => c.id === bad), `${id} ${node}`);
+    const life = (flags) => ({ ...s.life, writes: [], memory: null, flags });
+    const did = life({ [node]: bad }); const not = life({});
+    if (back) {
+      assert.ok(at(node) < at(back) && nodes[back].lines(did).length > nodes[back].lines(not).length, `${id} ${back}`);
+      assert.ok(Object.values(nodes[back].fx(did)).reduce((a, b) => a + b, 0) < Object.values(nodes[back].fx(not)).reduce((a, b) => a + b, 0), `${id} ${back} 대가`);
+    }
+    const open = (l) => { s.life = l; l.idx = at(where); return G.choices(s).some((c) => c.id === card); };
+    assert.ok(at(node) < at(where) && open(did) && !open(not), `${id} ${where}`);
+  }
+});
+
 test('결과 표시가 장면 이름과 겹치지 않아요 (겹치면 하지 않은 일도 한 것으로 나와요)', () => {
   for (const [id, era] of Object.entries(ERAS)) {
     const s = G.newGame(1); G.beginBirth(s, id);

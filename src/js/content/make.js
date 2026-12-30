@@ -16,11 +16,12 @@ export const job = (scene, age, title, text) => ({ type: 'job', scene, age, titl
 export const mine = (life) => { const t = life.writes?.[0]?.text.replace(/[<>&{}“”]/g, ''); return t ? `“${t}”` : ''; };
 export const is = (life, id, v) => life.flags[id] === v;
 // 상태에 따라 열리는 선택지: hi는 높을 때, lo는 낮을 때. 까닭을 카드에 함께 보여 주고, 열리지 않았으면 생애록의 ‘고르지 않은 길’에 적어요.
-// not은 그 전생 기억의 카드가 나올 때는 숨겨서, 카드가 다섯 장을 넘지 않게 해요.
+// not은 그 전생 기억이나 지난 선택('장면=선택지')의 카드가 나올 때는 숨겨서, 카드가 다섯 장을 넘지 않게 해요.
 const OPENS = { h: ['몸이 튼튼해서', '몸이 약해져서'], m: ['기운이 넘쳐서', '마음이 지쳐서'], t: ['믿어 주는 사람이 많아서', '믿어 주는 사람이 적어서'], f: ['먹을 것이 넉넉해서', '먹을 것이 모자라서'], s: ['솜씨가 좋아서', '아직 솜씨가 서툴러서'], w: ['재산이 넉넉해서', '가진 재산이 적어서'] };
 const if_ = (t) => `${t.slice(0, -2)}${String.fromCharCode(t.at(-2).charCodeAt() + 20)}다면`; // 넉넉해서 → 넉넉했다면
-export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !(not && l.memory === not), note: `${OPENS[k][0]} 열린 길`, shut: `${if_(OPENS[k][0])} 열렸을 길` });
-export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !(not && l.memory === not), note: `${OPENS[k][1]} 보이는 길`, shut: `${if_(OPENS[k][1])} 보였을 길` });
+const busy = (l, not) => !!not && not.split('|').some((x) => (x.includes('=') ? met(l, x) : l.memory === x));
+export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !busy(l, not), note: `${OPENS[k][0]} 열린 길`, shut: `${if_(OPENS[k][0])} 열렸을 길` });
+export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !busy(l, not), note: `${OPENS[k][1]} 보이는 길`, shut: `${if_(OPENS[k][1])} 보였을 길` });
 // 지난 선택이 뒤에서 돌아오는 글: [장면, 선택지, 글]. again은 다음 장면 글의 앞에 붙여요.
 export const later = (life, ...rows) => rows.filter(([id, v]) => is(life, id, v)).map((r) => r[2]);
 export const again = (life, ...rows) => later(life, ...rows).map((t) => `${t} `).join('');
@@ -50,6 +51,12 @@ export const heir = (text, why) => ({ type: 'choice', scene: 'sky', ages: '내�
 export const left = (l) => l.heir?.stats ?? l.stats;
 // 앞사람이 한 일 때문에 열리는 선택지
 export const thanks = (when, note) => ({ when: (l) => met(l, when), note });
+// ── 숨긴 잘못 ──
+// cost: 잘못한 일이 뒤 장면에서 돌아올 때 치르는 값. [조건, 상태 변화]
+export const cost = (...list) => (l) => Object.assign({}, ...list.filter(([when]) => met(l, when)).map(([, change]) => fx(change)));
+// admit: 그 잘못을 했을 때만 열리는 털어놓기 카드. own: 전생 기억으로 열리던 카드를 이번 생의 잘못으로도 열어요.
+export const admit = (when, not) => ({ own: true, note: '이번 생에 마음에 걸린 일을 털어놓는 길', when: (l) => met(l, when) && !(not && l.memory === not) });
+export const own = (card, when) => [card, { ...card, memory: undefined, ...admit(when, card.memory) }];
 // 모든 시대에 똑같이 들어가는 장면
 export const END = {
   fate: { type: 'fate' },
