@@ -722,3 +722,12 @@ test('목표를 일찍 이루면 새 목표를 하나 더 정하고, 처음 이�
   }
   assert.ok(seen > 5, `${seen}`);
 });
+
+test('목표 설명에는 이루어지는 데 필요한 상태의 수가 그대로 적혀 있어요', () => {
+  for (const [id, era] of Object.entries(ERAS)) for (const w of Object.values(era.wishes)) {
+    const need = {};
+    for (const [, k, v] of w.done.toString().matchAll(/stats\.(\w+) >= (\d+)/g)) need[k] = Math.max(need[k] ?? 0, Number(v));
+    for (const [k, v] of Object.entries(need)) assert.match(w.desc, new RegExp(`(?<!\\d)${v}(?!\\d)`), `${id} ${w.name} ${k}`);
+    assert.match(w.desc, /이루어짐\./);
+  }
+});
