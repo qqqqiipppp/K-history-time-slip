@@ -342,3 +342,23 @@
 - 고조선까지는 보통 사람의 이름 기록을 찾지 못해 그대로 두었어요.
 - 확인 필요: 같은 때와 같은 고장의 이름이 모자란 시대는 가까운 때의 이름을 썼어요. 9세기 섬마을에 6~8세기 서라벌 쪽 이름을, 12~13세기에 1346년 이름을, 대한제국에 1919년 이름을 쓴 것이 그래요. 고려 앞 시기 여자 이름은 특히 적었어요.
 - 확인 필요: 국어생활 1991의 스캔 글자가 흐려 고려와 신라 이름의 한자와 읽는 소리 일부는 다시 살펴봐야 해요. 조선 양반집 딸의 ‘큰아기’, ‘작은아기’는 아이를 부르던 말 ‘아기(阿只)’로 만든 부르는 이름이에요.
+
+그 뒤 두 바퀴 더 확인했어요. 먼저 자료와 맞춰 보고, 보기를 섞어 328문항을 다시 풀었어요. 한국민족문화대백과사전에서 새로 확인한 것이에요.
+
+| 확인한 것 | 자료 |
+|---|---|
+| 강화도 조약의 해안 측량(제7관)과 재판권(제10관) | [E0001508](https://encykorea.aks.ac.kr/Article/E0001508) |
+| 봉수의 개수, 날씨가 나쁘면 달려가 알림 | [E0023945](https://encykorea.aks.ac.kr/Article/E0023945) |
+| 670년 신라가 요동에서 먼저 싸움(그래서 보기에서 뺌) | [E0029063](https://encykorea.aks.ac.kr/Article/E0029063) |
+| 집현전, 신간회, 집강소 | [E0055081](https://encykorea.aks.ac.kr/Article/E0055081), [E0032606](https://encykorea.aks.ac.kr/Article/E0032606), [E0055029](https://encykorea.aks.ac.kr/Article/E0055029) |
+| 신흥 강습소, 경인선·경부선·경의선 | [E0033613](https://encykorea.aks.ac.kr/Article/E0033613), [E0002461](https://encykorea.aks.ac.kr/Article/E0002461) |
+| 노비안검법과 과거제, 첫 쇠돈, 개경 나성 | [E0005220](https://encykorea.aks.ac.kr/Article/E0005220), [E0056169](https://encykorea.aks.ac.kr/Article/E0056169), [E0000954](https://encykorea.aks.ac.kr/Article/E0000954) |
+| 독서삼품과, 훈련도감, 균역법, 신해통공 | [E0016013](https://encykorea.aks.ac.kr/Article/E0016013), [E0065793](https://encykorea.aks.ac.kr/Article/E0065793), [E0007303](https://encykorea.aks.ac.kr/Article/E0007303), [E0033551](https://encykorea.aks.ac.kr/Article/E0033551) |
+| 1607년에 돌아온 1,340명 | [E0002544](https://encykorea.aks.ac.kr/Article/E0002544) |
+| 신돌석, 물산 장려 운동, 한인 애국단 | [E0032784](https://encykorea.aks.ac.kr/Article/E0032784), [E0052020](https://encykorea.aks.ac.kr/Article/E0052020), [E0061905](https://encykorea.aks.ac.kr/Article/E0061905) |
+| 울산 무거동의 논, 과전법, 소 | [E0077738](https://encykorea.aks.ac.kr/Article/E0077738), [E0004611](https://encykorea.aks.ac.kr/Article/E0004611), [E0029904](https://encykorea.aks.ac.kr/Article/E0029904) |
+| 보빙사, 독립문, 제왕운기, 조선의 과거 | [E0023371](https://encykorea.aks.ac.kr/Article/E0023371), [E0015993](https://encykorea.aks.ac.kr/Article/E0015993), [E0051343](https://encykorea.aks.ac.kr/Article/E0051343), [E0004562](https://encykorea.aks.ac.kr/Article/E0004562) |
+| 전곡리, 석장리, 동삼동 | [E0049243](https://encykorea.aks.ac.kr/Article/E0049243), [E0004479](https://encykorea.aks.ac.kr/Article/E0004479), [E0016571](https://encykorea.aks.ac.kr/Article/E0016571) |
+| 제천 행사의 달, 발해, 최충헌, 공민왕 | [E0051497](https://encykorea.aks.ac.kr/Article/E0051497), [E0021626](https://encykorea.aks.ac.kr/Article/E0021626), [E0057707](https://encykorea.aks.ac.kr/Article/E0057707), [E0004295](https://encykorea.aks.ac.kr/Article/E0004295) |
+| 대동법, 병자호란, 광혜원, 갑오개혁, 폐정 개혁안 | [E0014246](https://encykorea.aks.ac.kr/Article/E0014246), [E0023151](https://encykorea.aks.ac.kr/Article/E0023151), [E0051479](https://encykorea.aks.ac.kr/Article/E0051479), [E0000925](https://encykorea.aks.ac.kr/Article/E0000925), [E0060112](https://encykorea.aks.ac.kr/Article/E0060112) |
+| 청산리 대첩, 방정환, 토지 조사 사업 | [E0056468](https://encykorea.aks.ac.kr/Article/E0056468), [E0021783](https://encykorea.aks.ac.kr/Article/E0021783), [E0059218](https://encykorea.aks.ac.kr/Article/E0059218) |
