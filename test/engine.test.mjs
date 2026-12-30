@@ -235,6 +235,16 @@ test('선사 시대 이야기에는 따옴표 대사가 없고, 퀴즈마다 근
   }
 });
 
+test('까닭이나 뜻을 묻는 퀴즈의 정답은 굵은 글씨를 그대로 옮긴 말이 아니에요', async () => {
+  const { readFileSync } = await import('node:fs');
+  const flat = (x) => x.replace(/[^가-힣0-9]/g, '');
+  const copied = ERA_ORDER.flatMap((id) => {
+    const bold = [...readFileSync(new URL(`../src/js/content/${id}.js`, import.meta.url), 'utf8').matchAll(/\[\[([\w-]+)\.([ab])\|([^\]]*)\]\]/g)];
+    return bold.filter(([, t, v, text]) => { const q = TOPICS.find((x) => x.id === t).q['ab'.indexOf(v)]; return /까닭|뜻|바람|주장|어디에 썼/.test(q.ask) && flat(text).includes(flat(q.options[0])); }).map((m) => `${m[1]}.${m[2]}`);
+  });
+  assert.deepEqual([...new Set(copied)], []);
+});
+
 test('기억이 없어도 두 번째 생을 끝까지 살 수 있어요', () => {
   const s = find((x) => x.soul.memories.length === 0 && !x.soul.books.some((b) => b.early), { plan: { deer: 'dry', fever: 'apart', teach: 'chase' } },
     { onStep: (g) => { if (g.screen === 'node' && !g.soul.memories.length && G.node(g).id === 'famine') assert.ok(G.choices(g).every((c) => !c.memory)); } });

@@ -170,7 +170,7 @@ function prologue() {
 function birth() {
   const { life } = s; const era = G.eraOf(s); const role = era.roles[life.role]; const talent = TALENTS[life.talent];
   show(`${picture(era.home)}<div class="panel"><p class="when">${era.name} · ${era.when}</p>
-    <h2>${s.mode === 'free' ? '새로운 생' : `${ORDER[s.soul.books.length]} 번째 생`}</h2>${s.mode === 'story' && era.since ? `<p class="gain">${era.since}</p>` : ''}<p>${era.birth}</p>
+    <h2>${s.mode === 'free' ? '새로운 생' : `${ORDER[s.soul.books.length]} 번째 생`}</h2>${s.mode === 'story' && s.soul.books.length ? `<p class="gain">${era.since ?? ''} 나는 새 몸으로 다시 태어났습니다.</p>` : ''}<p>${era.birth}</p>
     <label for="name"><strong>이름을 지어 주세요</strong></label>
     <input id="name" type="text" maxlength="8" autocomplete="off" placeholder="${life.name}">
     <p class="soft">여덟 글자까지 쓸 수 있음. 비워 두면 이 시대에 어울리는 ‘${life.name}’${josa(life.name, '으로/로')} 정해짐.</p>
@@ -267,10 +267,11 @@ function choice(n) {
   }));
 }
 function job(n) { // 앞선 선택을 더해 나온 일 셋 가운데 하나를 골라요
-  const list = G.jobs(s); const all = G.eraOf(s).jobs;
+  const list = G.jobs(s); const all = G.eraOf(s).jobs; const { life } = s;
+  const shut = Object.values(all).filter((j) => j.need && !j.need(life) && j.need({ ...life, gender: life.gender === 'm' ? 'f' : 'm' })).map((j) => j.name); // 성별 때문에 빠진 일은 까닭을 알려 줘요
   scene(n, `${when(n)}<h2>${G.say(s, n.title)}</h2><p>${G.say(s, n.text)}</p><div class="cards">${list.map((j, i) => `<div class="card ${i ? '' : 'best'}"><button type="button" class="pick" data-id="${j.id}">
     ${i ? '' : '<span class="tag">가장 어울리는 일</span>'}<span class="label">${all[j.id].name}</span><span class="meta">${all[j.id].desc}</span></button>
-    <ul class="why detail">${(j.reasons.length ? j.reasons : ['해 본 적은 없지만 자리가 비어 있음.']).map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div><p class="soft">${n.why}</p>`, true);
+    <ul class="why detail">${(j.reasons.length ? j.reasons : ['해 본 적은 없지만 자리가 비어 있음.']).map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>${shut.length ? `<p class="soft">그때는 대개 ${life.gender === 'm' ? '여자' : '남자'}가 맡던 일이라 이번 생에는 고를 수 없음: ${shut.join(', ')}.</p>` : ''}<p class="soft">${n.why}</p>`, true);
   on('.pick', (id) => act(() => G.setJob(s, id)));
 }
 function mini(n) {
@@ -315,7 +316,7 @@ function result(n) {
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${r.short ? '<p>내줄 것이 모자라서 굶고 품을 팔아 메웠어요.</p>' : ''}${chips(r.fx)}${warned()}
-      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">새 식구가 되어 살림을 잇습니다. 먹을 것과 재산은 그대로 받습니다. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작합니다. 나머지는 내가 쌓아야 합니다.</p>' : ''}
+      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">환생한 것이 아니라 같은 집의 식구로 이어 삽니다. 먹을 것과 재산은 그대로 받습니다. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작합니다. 나머지는 내가 쌓아야 합니다.</p>' : ''}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
@@ -433,7 +434,7 @@ const DIALOGS = {
     return ['도감', ERA_ORDER.map((id) => {
       const list = TOPICS.filter((t) => t.era === id); const n = list.filter((t) => codex[t.id]).length; const full = G.codexDone(codex, id);
       return `<h3>${ERAS[id].name} ${n}/${list.length}${full ? ` · 칭호 ‘${ERAS[id].name} 이야기꾼’` : ''}</h3>
-        ${full ? '<p>모두 채움! 금빛 테두리와 칭호를 얻음.</p>' : ''}
+        ${full ? '<p>모두 채웠어요! 금빛 테두리와 칭호를 얻었어요.</p>' : ''}
         <div class="codex ${full ? 'full' : ''}">${list.map((t) => (codex[t.id] ? `<div class="entry"><span class="icon">${t.icon}</span><br><strong>${t.name}</strong><br>${t.note}${record(t.id)}${photo(t.id, true)}</div>` : `<div class="entry shut"><strong>${t.id in codex ? t.name : '아직 만나지 못함'}</strong><br>${t.id in codex ? '퀴즈를 맞히면 설명이 열림.' : '살다 보면 만나게 됨.'}</div>`)).join('')}</div>${n && photosAt('life:' + id).length ? `<h4>${ERAS[id].name} 사람들의 생활</h4><div class="codex life">${photo('life:' + id, true)}</div>` : ''}`;
     }).join('')];
   },
