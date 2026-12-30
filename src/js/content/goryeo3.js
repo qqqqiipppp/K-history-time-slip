@@ -22,7 +22,7 @@ export const goryeo3 = {
   lastAge: 59, earlyAge: 36,
   wishes: {
     letter: { name: '글자 하나 남기기', desc: '새기고 가르치며 기술을 쌓으면 이루어짐.',
-      done: (l) => { const n = [l.flags.carved, l.flags.taught, l.stats.skill >= 7].filter(Boolean).length; return n >= 2 ? 2 : n; },
+      done: (l) => { const n = [l.flags.carved, l.flags.taught, l.stats.skill >= 7].filter(Boolean).length; return n >= 3 ? 2 : Math.min(n, 1); },
       ends: ['글자는 남기지 못했어요. 대신 갯벌에 쓴 글씨는 물이 다 읽었어요.', '나무판 어딘가에 {이름|이/가} 만진 글자가 하나는 있어요.', '{이름}의 글자는 칠백 년이 넘도록 산속 절에서 바람을 쐬고 있어요. 목표를 이루었어요.'] },
     land: { name: '바다 건너 땅 다시 밟기', desc: '건너편 사람들을 돕고 건강하게 버티면 이루어짐.',
       done: (l) => { const n = [l.flags.across, l.flags.mainland, l.stats.health >= 55].filter(Boolean).length; return n >= 2 ? 2 : n; },

@@ -591,3 +591,27 @@ test('쓰지 않은 글을 썼다고, 켜지 않은 야학을 켰다고 하지 �
   assert.ok(!/줄을 감/.test(ERAS.joseon2.nodes.last.choices.find((c) => c.id === 'true').label));
   assert.ok(!ERAS.empire.nodes.above.lines(life({ flags: { school: 'window', taught: true } })).join().includes('야학의 불빛'));
 });
+
+test('미니게임에서 해낸 일도 목표에 기록돼요', () => {
+  const s = G.newGame(1); G.beginBirth(s, 'open'); s.life.wish = Object.keys(ERAS.open.wishes)[0];
+  s.life.idx = ERAS.open.flow.indexOf('wire'); G.finishMini(s, 3);
+  assert.equal(s.life.flags.sentWire, true);
+});
+
+test('내줄 식량이 없으면 재산으로 채우고, 그것도 없으면 몸으로 메워요', () => {
+  const c = { result: { fx: { food: -3, trust: 5 } } };
+  const life = { stats: { ...RULES.start, food: 1, wealth: 1 } };
+  const [o] = G.outcomesOf(life, c);
+  assert.deepEqual(o.fx, { food: -1, trust: 5, wealth: -1, health: -RULES.short }); assert.equal(o.short, true);
+  assert.deepEqual(G.outcomesOf({ stats: { ...life.stats, food: 3 } }, c)[0].fx, { food: -3, trust: 5 });
+});
+
+test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는 기억을 고르지 않아요', () => {
+  for (const [id, era] of Object.entries(ERAS)) for (const age of [10, 20, 30]) for (let seed = 1; seed <= 10; seed++) {
+    const s = G.newGame(seed); s.soul.memories = Object.keys(MEMORIES).map((m) => ({ id: m }));
+    G.switchMode(s, 'free'); G.beginFree(s, id, 'f', age);
+    for (const m of G.useful(s)) assert.ok(G.opens(id, m.id, age).length);
+    const list = G.wishesOf(s); assert.ok(list.length >= 2, era.name);
+    G.setWish(s, list[seed % list.length][0]); assert.notEqual(G.goal(s).stage, 2, `${era.name} ${age}`);
+  }
+});

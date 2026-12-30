@@ -23,7 +23,7 @@ export const imjin = {
     home: { name: '돌아온 사람을 반겨 주기', desc: '전쟁으로 떠났다 돌아온 이들을 맞아 주면 이루어짐.',
       done: (l) => { const n = [l.flags.back, l.flags.welcomed, l.flags.shelter].filter(Boolean).length; return n >= 2 ? 2 : n; },
       ends: ['돌아온 사람들이 조용히 지나갔어요. 문을 열어 둘걸 그랬어요.', '한 사람에게 “왔구나.” 하고 말했어요. 그 한마디가 참 어려웠어요.', '돌아오는 이마다 {이름|이네/네} 불빛부터 찾았어요. 목표를 이루었어요.'] },
-    pot: { name: '단지네 솥밥 다시 먹기', desc: '친구 단지를 잊지 않고 힘껏 찾으면 이루어짐.',
+    pot: { until: 27, name: '단지네 솥밥 다시 먹기', desc: '친구 단지를 잊지 않고 힘껏 찾으면 이루어짐.',
       done: (l) => { const n = Number(!!l.flags.friend) + Number(!!l.flags.back); return n; },
       ends: ['누룽지 냄새가 나면 아직도 뒤를 돌아봐요.', '솥은 하나, 숟가락은 둘. 하나는 늘 비워 두었어요.', '바닥까지 박박 긁어 먹었어요. 누룽지는 반으로 딱 나누고요. 목표를 이루었어요.'] },
     names: { name: '이름 남겨 주기', desc: '이름 없는 사람들의 일을 적고 전하면 이루어짐.',

@@ -20,6 +20,7 @@ export const RULES = {
   job: { talent: 2.5, home: 0.7, echo: 1, stat: 15, best: { skill: 1 } },
   earn: { food: 2, wealth: 2, trust: 4, morale: 5, health: 3 }, // 해가 여럿 지날 때마다 하는 일이 가져다주는 것 (일마다 하나)
   hunger: 6,        // 모자란 식량 1마다 깎이는 건강
+  short: 3,         // 내줄 식량이나 재산이 모자란 만큼 1마다 깎이는 건강
   fade: 4,          // 해가 여럿 지날 때마다 옅어지는 신뢰
   calm: { over: 65, by: 6 }, // 사기가 over보다 높으면 해가 지나며 by만큼 가라앉아요
   wit: 1,           // 한 번에 지닐 수 있는 슬기

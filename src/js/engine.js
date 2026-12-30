@@ -76,7 +76,7 @@ export function setName(s, text) {
 }
 export function setGender(s, gender) {
   s.life.gender = gender;
-  s.screen = s.soul.memories.length ? 'memory' : 'wish';
+  afterBirth(s);
 }
 export function setMemory(s, id) {
   s.life.memory = id;
@@ -101,9 +101,18 @@ export function yearText(s) {
   const years = [...new Set(ages.map((a) => zero + a))];
   return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년${late}`;
 }
+// 자유 모드에서 늦게 시작하면, 그 전에 이미 결과가 정해지는 목표는 고르지 않게 해요
+export const wishesOf = (s) => Object.entries(eraOf(s).wishes).filter(([, w]) => !(s.life.startAge > w.until));
 export function setWish(s, id) {
   s.life.wish = id;
-  if (s.life.startAge) fastForward(s); else advance(s);
+  if (!s.life.startAge) { advance(s); return; }
+  const before = JSON.stringify({ life: s.life, memories: s.soul.memories });
+  for (let i = 0; i < 20; i++) { // 시작하기도 전에 목표를 다 이루었으면 지나온 날을 다시 정해요
+    fastForward(s, i > 0);
+    if (goal(s).stage < 2) return;
+    const old = JSON.parse(before); s.life = old.life; s.soul.memories = old.memories;
+  }
+  fastForward(s);
 }
 
 // ── 자유 모드 ──
@@ -119,9 +128,10 @@ export function beginFree(s, eraId, gender, age) {
   s.life.startAge = age;
   s.life.gender = gender;
 }
-export function afterBirth(s) { s.screen = s.soul.memories.length ? 'memory' : 'wish'; }
+export const useful = (s) => s.soul.memories.filter((m) => opens(s.life.era, m.id, s.life.startAge).length); // 앞으로 쓸 곳이 있는 기억만 고르게 해요
+export function afterBirth(s) { s.screen = useful(s).length ? 'memory' : 'wish'; }
 // 20대, 30대로 시작하면 그 전의 일을 무작위로 겪은 것으로 하고 줄거리만 보여 줘요.
-function fastForward(s) {
+function fastForward(s, again) {
   const { life } = s;
   const { food } = life.stats;
   advance(s);
@@ -130,7 +140,7 @@ function fastForward(s) {
     if ((n.age ?? n.until ?? 0) >= life.startAge || n.type === 'fate') break;
     if (n.type !== 'quiz') read(s, n.text, n.lines, n.why);
     if (n.type === 'choice') choose(s, pick(s, choices(s).filter((c) => !c.memory)).id);
-    else if (n.type === 'job') setJob(s, jobs(s)[0].id);
+    else if (n.type === 'job') setJob(s, (again ? pick(s, jobs(s)) : jobs(s)[0]).id);
     else if (n.type === 'mini') finishMini(s, 1 + Math.floor(rand(s) * 2));
     else if (n.type === 'quiz') life.quiz = null;
     advance(s, true);
@@ -141,7 +151,11 @@ function fastForward(s) {
 }
 export function startNow(s) { enter(s); }
 // 건너뛴 이야기에서 퀴즈의 근거가 되는 문장만 모아 '지나온 날들'에서 읽게 해요
-export const learned = (s) => s.life.known.flatMap((k) => k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/).filter((t) => t.includes('[['))).map((t) => bold(t.includes('“') === t.includes('”') ? t : t.replace(/[“”]/g, ''))); // 대사에서 한 문장만 떼면 짝 없는 따옴표가 남아요
+export const learned = (s) => s.life.known.map((k) => {
+  const all = k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/);
+  const text = all.filter((x, i) => x.includes('[[') || all[i + 1]?.includes('[[')).join(' '); // 바로 앞 문장도 있어야 무슨 말인지 알 수 있어요
+  return { title: k.title, text: bold(text.includes('“') === text.includes('”') ? text : text.replace(/[“”]/g, '')) }; // 대사에서 떼면 짝 없는 따옴표가 남아요
+});
 
 // ── 직업: 앞선 선택, 재능, 상태, 태어난 집, 전생의 버릇을 더해 어울리는 일을 골라요 ──
 export function jobs(s) {
@@ -228,8 +242,10 @@ export function level(s, k, v = s.life.stats[k]) {
   if (k === 'food') {
     const eat = nextEat(s);
     if (!eat) return {};
-    const earned = life.path && ['food', 'wealth'].includes(earns(s)) ? RULES.earn[earns(s)] : 0;
-    return v + life.stats.wealth + earned >= eat ? { word: 'high', name: '넉넉함' } : { word: 'low', name: '모자람', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠짐.' };
+    const work = life.path && earns(s);
+    const earned = ['food', 'wealth'].includes(work) ? RULES.earn[work] : 0;
+    if (v + (work === 'food' ? earned : 0) >= eat) return { word: 'high', name: '넉넉함' };
+    return v + life.stats.wealth + earned >= eat ? { word: 'even', name: '모자란 만큼 재산으로 삼' } : { word: 'low', name: '모자람', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠짐.' };
   }
   if (!BARS.includes(k)) return {};
   if (v >= RULES.level.high) return { word: 'high', name: '높음' };
@@ -296,7 +312,9 @@ function enterPassage(s, n) {
     merge(fx, addFx(life, { morale: life.stats.morale > RULES.calm.over ? -RULES.calm.by : 0 }, '들뜬 마음이 가라앉아서'));
   }
   if (n.sky) (life.heir ?? life).after = n.lines(life).slice(0, -1).map((t) => say(s, t)); // 생애록에 남겨요
-  life.result = { fx, hungry, focus, earned: n.eat && life.path ? earns(s) : null };
+  const faded = fx.trust < 0 && !life.faded; // 서먹해졌다는 말은 한 생에 한 번만 해요
+  if (faded) life.faded = true;
+  life.result = { fx, hungry, focus, faded, earned: n.eat && life.path ? earns(s) : null };
 }
 // 하는 일이 해마다 가져다주는 것. 직업의 fx에서 가장 두드러진 것 하나예요. 솜씨만 느는 일은 만든 것을 바꿔 써요.
 export function earns(s) {
@@ -356,7 +374,21 @@ export function odds(life, check) {
   return { p, word: word(p), reasons };
 }
 export function outcomesOf(life, c) {
-  return c.check ? ['good', 'mid', 'bad'].map((k) => lazy(c[k], life)) : [lazy(c.result, life)];
+  return (c.check ? ['good', 'mid', 'bad'].map((k) => lazy(c[k], life)) : [lazy(c.result, life)]).map((o) => ({ ...o, ...afford(life, o.fx) }));
+}
+// 내줄 식량이나 재산이 모자라면 서로 바꿔 쓰고, 그래도 모자란 만큼은 몸으로 메워요
+function afford(life, fx = {}) {
+  const out = { ...fx };
+  const has = (k) => life.stats[k] + (out[k] ?? 0);
+  for (const [k, other] of [['food', 'wealth'], ['wealth', 'food']]) {
+    const lack = fx[k] < 0 ? Math.max(0, -has(k)) : 0;
+    const swap = Math.min(lack, Math.max(0, has(other)));
+    if (!lack) continue;
+    out[k] += lack;
+    if (swap) out[other] = (out[other] ?? 0) - swap;
+    if (lack > swap) out.health = (out.health ?? 0) - (lack - swap) * RULES.short;
+  }
+  return { fx: out, short: (out.health ?? 0) < (fx.health ?? 0) };
 }
 // 이번 생의 목표에 얼마나 다가갔는지: 단계(0~2)와, 목표가 살피는 일 가운데 해낸 것
 export function goal(s) {
@@ -398,7 +430,8 @@ export function choose(s, id, again = false) {
   read(s, o.text, n.fact);
   Object.assign(life.flags, { [n.id]: c.id }, o.flags);
   leanTo(life, c.lean, 1, `${n.age}살 때 ‘${c.label}’${josa(c.label, '을/를')} 고름.`);
-  const fx = addFx(life, o.fx, `${n.age}살 때 ‘${c.label}’`);
+  const paid = afford(life, o.fx);
+  const fx = addFx(life, paid.fx, `${n.age}살 때 ‘${c.label}’`);
   if (log) (life.heir?.log ?? life.log).push({ age: n.age, text: log, key: !!n.key });
   if (n.key) {
     life.roads.push({
@@ -417,7 +450,7 @@ export function choose(s, id, again = false) {
     s.soul.memories.push({ id: o.memory, era: life.era, name: life.name, age: n.age, scene: fill(o.memoryScene ?? MEMORIES[o.memory].scene, life.name) });
   }
   life.next = o.next ?? null;
-  life.result = { label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work };
+  life.result = { label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work, short: paid.short };
   if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';
 }
@@ -438,7 +471,7 @@ export function finishMini(s, score, great = 0) {
   const n = node(s);
   const was = goal(s);
   const o = score === null ? n.skip : n.scores[score];
-  life.flags[n.id] = score ?? 1;
+  Object.assign(life.flags, { [n.id]: score ?? 1 }, o.flags);
   read(s, o.text, n.fact);
   leanTo(life, n.lean, (score ?? 1) / 2, `${n.title}에서 솜씨를 보임.`);
   if (o.log) (life.heir?.log ?? life.log).push({ age: n.age, text: say(s, o.log) });
@@ -461,7 +494,7 @@ export function finishMini(s, score, great = 0) {
 // ── 한 줄 쓰기 ──
 export function write(s, text) {
   const line = text.trim().slice(0, 60);
-  if (line) s.life.writes.push({ age: node(s).age, ask: node(s).title, text: line });
+  if (line) s.life.writes.push({ age: node(s).age, ask: say(s, node(s).title), text: line });
   advance(s);
 }
 
@@ -589,8 +622,8 @@ function finishLife(s) {
   s.screen = 'book';
 }
 // 이 시대에서 기억이 새 선택지를 여는 장면들
-export function opens(eraId, memory) {
-  return Object.values(ERAS[eraId].nodes).filter((n) => n.choices?.some((c) => c.memory === memory)).map((n) => n.title);
+export function opens(eraId, memory, from = 0) {
+  return Object.values(ERAS[eraId].nodes).filter((n) => (n.age ?? from) >= from && n.choices?.some((c) => c.memory === memory)).map((n) => n.title);
 }
 export function reincarnate(s) {
   if (s.mode === 'free') { s.life = null; s.screen = 'pick'; return; }
