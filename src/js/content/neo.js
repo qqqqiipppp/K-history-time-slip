@@ -328,7 +328,7 @@ export const neo = {
           id: 'dance', label: '곰 걸음으로 춤을 춰요', check: { base: 0.45, talent: 'body' },
           good: { text: '쿵, 쿵! 어깨를 흔들며 걷자 아이들이 줄줄이 따라왔어요. 강가가 온통 새끼 곰이에요.', fx: { morale: 8, trust: 3, health: -3 }, log: '아이들을 이끌고 곰 춤을 추었음.' },
           mid: { text: '두 바퀴 만에 숨이 찼어요. 그래도 다들 웃으며 손뼉을 쳐 주었어요.', fx: { morale: 5, health: -3 }, log: '숨이 차도록 곰 춤을 추었음.' },
-          bad: { text: '비틀거리다 강에 풍덩 빠졌어요. 물고기를 잡는 곰인 척했어요.', fx: { morale: 2, health: -6 }, log: '곰 춤을 추다 강에 빠짐.' },
+          bad: { text: '비틀거리다 강에 풍덩 빠졌어요. 춤은 거기서 끝났고, 옷이 다 젖어 덜덜 떨었어요.', fx: { morale: 2, health: -6 }, log: '곰 춤을 추다 강에 빠짐.' },
         },
         {
           id: 'bird', label: '새를 섬기는 윗마을도 불러요',
@@ -349,7 +349,7 @@ export const neo = {
       why: '곡식을 주면 겨울이 걱정되고, 그냥 보내면 이런 물건을 다시 못 볼지도 모릅니다.',
       fact: '[[n-trade.b|바닷가의 조개팔찌가 내륙의 동굴]]에서 나왔고, 부산 동삼동 조개더미에서는 [[n-dong.b|조개 가면]]과 [[n-trade.a|일본 규슈의 흑요석]]이 나왔습니다. 신석기 사람들도 [[n-trade|먼 곳과 물건을 주고받은]] 셈입니다. [[n-dong.a|먹고 쓰고 버린 것이 쌓인]] 조개더미가 알려 준 이야기입니다.',
       choices: [
-        { id: 'shell', label: '곡식을 주고 조개팔찌를 얻어요', when: (l) => l.stats.food >= 3, result: { text: '팔찌를 차고 흔들자 달그락 소리가 났어요. 온 마을 사람이 한 번씩 차 보았어요. 바다는 정말 이렇게 하얄까요?', fx: { food: -3, morale: 11, trust: 3 }, log: '곡식을 주고 바닷가 조개팔찌를 얻음.' } },
+        { id: 'shell', label: '곡식을 주고 조개팔찌를 얻어요', when: (l) => l.stats.food >= 3, result: { text: '팔찌를 차고 흔들자 달그락 소리가 났어요. 온 마을 사람이 한 번씩 차 보았어요. 조개껍데기가 이렇게 하얀 줄은 처음 알았어요.', fx: { food: -3, morale: 11, trust: 3 }, log: '곡식을 주고 바닷가 조개팔찌를 얻음.' } },
         { id: 'hook', label: '곡식을 주고 낚싯바늘을 얻어요', when: (l) => l.stats.food >= 3, result: { text: '두 조각을 묶어 만든 신기한 낚싯바늘이에요. 뜯어보고 따라 만들어 보니 솜씨가 늘었어요.', fx: { food: -3, skill: 2 }, log: '바닷가 사람의 낚싯바늘을 얻어 만드는 법을 익힘.' } },
         {
           id: 'tale', label: '하룻밤 재워 주고 몸짓을 지켜봐요', check: { base: 0.45, talent: 'talk', trust: true },
@@ -407,7 +407,7 @@ export const neo = {
       why: '머물러 농사를 지으니 밭을 지키는 일도 새로 생겼습니다.',
       choices: [
         { id: 'guard', label: '밤마다 불을 피우고 지켜요', result: { text: '보름 밤을 새웠어요. 눈 밑이 까매졌지만 이삭은 하나도 잃지 않았어요.', fx: { food: 5, health: -9 }, log: '보름 밤을 새워 멧돼지에게서 밭을 지킴.' } },
-        { id: 'fence', label: '가지를 엮어 울타리를 쳐요', check: { base: 0.42, talent: 'hand', path: 'farm', skill: true }, good: { text: '촘촘한 울타리 앞에서 멧돼지가 코를 킁킁거리다 돌아갔어요. 이웃들도 따라 만들었어요.', fx: { food: 3, trust: 5 }, log: '울타리를 엮어 밭을 지키고 이웃에게도 알려 줌.' }, mid: { text: '한쪽이 뚫렸지만 나머지는 지켰어요.', fx: { food: 2 }, log: '울타리로 밭을 반쯤 지킴.' }, bad: { text: '하룻밤 만에 울타리가 납작해졌어요. 멧돼지가 비웃는 것 같았어요.', fx: { food: -2, morale: -4 }, log: '서툰 울타리가 멧돼지에게 무너짐.' } },
+        { id: 'fence', label: '가지를 엮어 울타리를 쳐요', check: { base: 0.42, talent: 'hand', path: 'farm', skill: true }, good: { text: '촘촘한 울타리 앞에서 멧돼지가 코를 킁킁거리다 돌아갔어요. 이웃들도 따라 만들었어요.', fx: { food: 3, trust: 5 }, log: '울타리를 엮어 밭을 지키고 이웃에게도 알려 줌.' }, mid: { text: '한쪽이 뚫렸지만 나머지는 지켰어요.', fx: { food: 2 }, log: '울타리로 밭을 반쯤 지킴.' }, bad: { text: '하룻밤 만에 멧돼지가 울타리를 다 무너뜨렸어요.', fx: { food: -2, morale: -4 }, log: '서툰 울타리가 멧돼지에게 무너짐.' } },
         { id: 'early', label: '덜 익었어도 먼저 거둬요', result: { text: '풋내 나는 이삭을 서둘러 거두었어요. 양은 적지만 이웃 밭 거두는 일까지 도울 틈이 생겼어요.', fx: { food: 1, trust: 5 }, log: '밭을 일찍 거두고 이웃의 밭일을 도왔음.' } },
       ],
     },
@@ -417,7 +417,7 @@ export const neo = {
       why: '물고기는 강 아래에서 위로 올라옵니다. 아래에서 다 잡으면 위쪽 마을에는 남지 않습니다.',
       choices: [
         { id: 'half', label: '물길 반쪽만 막아요', result: { text: '반은 잡고 반은 올려 보냈어요. 며칠 뒤 윗마을에서 말린 산나물을 한 꾸러미 보내왔어요.', fx: { food: 3, trust: 5, health: -3 }, log: '강의 반만 막아 윗마을과 물고기를 나눔.' } },
-        { id: 'all', label: '강을 다 막고 잡아요', result: { text: '그물이 찢어질 만큼 잡았어요! 온 마을에 비린내가 가득했어요. 윗마을 사람들의 인사는 짧아졌어요.', fx: { food: 7, trust: -7 }, log: '강을 다 막아 물고기를 산더미처럼 잡음.' } },
+        { id: 'all', label: '강을 다 막고 잡아요', result: { text: '그물이 찢어질 만큼 잡았어요! 온 마을에 비린내가 가득했어요. 물고기를 못 잡은 윗마을 사람들은 나를 봐도 인사를 하지 않았어요.', fx: { food: 7, trust: -7 }, log: '강을 다 막아 물고기를 산더미처럼 잡음.' } },
         { id: 'deep', label: '밤에 깊은 곳에서 큰 고기를 노려요', check: { base: 0.38, talent: 'eye', path: 'net' }, good: { text: '달빛 아래 물결이 다르게 움직이는 곳이 보였어요. 아이만 한 물고기가 걸렸어요!', fx: { food: 5, skill: 1, morale: 5 }, log: '달밤에 아이만 한 물고기를 잡음.' }, mid: { text: '큰 놈은 놓쳤지만 그물코를 어떻게 바꿔야 할지 알았어요.', fx: { food: 1, skill: 1 }, log: '큰 물고기를 놓치고 그물을 고침.' }, bad: { text: '그물이 바위에 걸려 다 찢어졌어요. 밤새 물속에서 떨었어요.', fx: { health: -9, food: -1 }, log: '밤 고기잡이에서 그물을 잃음.' } },
       ],
     },
@@ -448,7 +448,7 @@ export const neo = {
       choices: [
         { id: 'baby', label: '아기가 태어나는 집으로 가요', result: { text: '새벽녘에 우렁찬 울음소리가 터졌어요. 나그네는 날이 밝은 뒤에야 돌봤는데, 다행히 숨을 고르고 있었어요.', fx: { trust: 6, health: -5 }, log: '밤새 새 아기가 태어나는 것을 도왔음.' } },
         { id: 'guest', label: '나그네에게 먼저 가요', check: { base: 0.45, skill: true, talent: 'eye' }, good: { text: '물을 끓여 천천히 떠먹였어요. 새벽에 열이 내렸고, 아기도 건강하게 태어났어요. 윗마을에서 고맙다며 찾아왔어요.', fx: { trust: 6, morale: 4 }, flags: { gave: true }, log: '윗마을에서 온 아픈 나그네를 살려 냄.' }, mid: { text: '나그네는 며칠을 더 앓고 일어났어요. 아기 집에서는 조금 서운해했어요.', fx: { trust: 1, health: -4 }, flags: { gave: true }, log: '아픈 나그네를 며칠 동안 돌봄.' }, bad: { text: '할 수 있는 것을 다 했지만 나그네는 깨어나지 못했어요. 마을 사람들이 함께 묻어 주었어요.', fx: { morale: -9 }, log: '아픈 나그네의 마지막 밤을 지킴.' } },
-        { id: 'call', label: '이웃을 깨워 나눠 맡겨요', result: { text: '할 일을 하나씩 일러 주고 두 집을 뛰어다녔어요. 아침이 되자 온 마을이 밤을 샌 얼굴로 웃었어요.', fx: { trust: 4, morale: 4, health: -8 }, memory: 'care', memoryScene: '{이름|이/가} 두 집을 뛰어다니며 아픈 이들 곁을 지키던 밤', log: '이웃들과 함께 두 집의 밤을 지킴.' } },
+        { id: 'call', label: '이웃을 깨워 나눠 맡겨요', result: { text: '할 일을 하나씩 일러 주고 두 집을 뛰어다녔어요. 아침이 되자 온 마을이 밤을 새운 얼굴로 웃었어요.', fx: { trust: 4, morale: 4, health: -8 }, memory: 'care', memoryScene: '{이름|이/가} 두 집을 뛰어다니며 아픈 이들 곁을 지키던 밤', log: '이웃들과 함께 두 집의 밤을 지킴.' } },
       ],
     },
     cough: {
