@@ -297,11 +297,12 @@ test('선사 시대 이야기에는 따옴표 대사가 없고, 퀴즈마다 근
 
 test('이야기 글의 중요한 낱말은 화면마다 한 번 굵게 보이고, 적어 둔 낱말은 모두 그 시대에 나와요', async () => {
   const { readFileSync } = await import('node:fs');
-  const key = (w) => `<strong class="key">${w}</strong>`;
+  const key = (w) => `<strong class="key word">${w}</strong>`;
+  const clue = '<strong class="key">일을 임오군란</strong>이라고 해요. 임오군란'; // 퀴즈의 근거에 이미 든 낱말
   const { text } = ERAS.open.nodes.soldiers;
   assert.ok(mark(text, KEYWORDS.open).includes(`새 군대인 ${key('별기군')}은`));
   assert.equal(mark('별기군과 신별기군, 별기군', ['별기군']), `${key('별기군')}과 신별기군, 별기군`);
-  assert.equal(mark(`${key('일을 임오군란')}이라고 해요. 임오군란`, ['임오군란']), `${key('일을 임오군란')}이라고 해요. 임오군란`);
+  assert.equal(mark(clue, ['임오군란']), clue);
   for (const id of ERA_ORDER) {
     const source = readFileSync(new URL(`../src/js/content/${id}.js`, import.meta.url), 'utf8');
     assert.deepEqual((KEYWORDS[id] ?? ['없음']).filter((w) => !new RegExp(`(?<![가-힣])${w}`).test(source)), [], id);

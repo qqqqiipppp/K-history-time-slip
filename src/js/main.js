@@ -103,7 +103,9 @@ function scene(n, body, slim) {
 }
 // 이야기에서 굵게 쓴 말을 장면 그림에도 띄워요. 아직 안 나온 문장의 말은 문장과 함께 나와요.
 function keys() {
-  const words = [...app.querySelectorAll('.panel .key')].filter((k) => !k.closest('.yet, .cards ~ .soft')).map((k) => k.textContent);
+  const all = [...app.querySelectorAll('.panel .key')].filter((k) => !k.closest('.cards ~ .soft'));
+  let room = 5 - all.filter((k) => !k.matches('.word')).length; // 그림이 가려지지 않게 낱말은 다섯 자리 안에서만 띄워요
+  const words = all.filter((k) => !k.matches('.word') || room-- > 0).filter((k) => !k.closest('.yet')).map((k) => k.textContent);
   app.querySelector('.art .keys')?.remove();
   if (words.length) app.querySelector('.side .art').insertAdjacentHTML('beforeend', `<ul class="keys" aria-hidden="true">${[...new Set(words)].map((w) => `<li>${w}</li>`).join('')}</ul>`);
 }

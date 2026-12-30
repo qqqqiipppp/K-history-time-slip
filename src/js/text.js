@@ -28,6 +28,6 @@ export function mark(html, words, seen = new Set()) {
   const find = new RegExp(`(?<![가-힣])(?:${[...words].sort((a, b) => b.length - a.length).join('|')})`, 'g');
   return html.split(/(<strong class="key">.*?<\/strong>|<[^>]*>)/).map((part) => {
     if (part.startsWith('<strong class="key">')) for (const [w] of part.matchAll(find)) seen.add(w);
-    return part.startsWith('<') ? part : part.replace(find, (w) => { if (seen.has(w)) return w; seen.add(w); return `<strong class="key">${w}</strong>`; });
+    return part.startsWith('<') ? part : part.replace(find, (w) => { if (seen.has(w)) return w; seen.add(w); return `<strong class="key word">${w}</strong>`; });
   }).join('');
 }
