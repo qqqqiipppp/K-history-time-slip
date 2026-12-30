@@ -400,24 +400,56 @@ function linkText(b) {
   return `${b.link.scene}. 그 기억 ‘${name}’${josa(name, '이/가')} ${b.name}에게 이어졌어요. ${end}`;
 }
 const gainedText = (id) => `<b>${MEMORIES[id].name}</b>${MEMORIES[id].spark}`;
-function bookHtml(b) {
+function bookHtml(b, end = '') { // end: 마지막 장에 덧붙일 것
   const era = ERAS[b.era]; const best = b.log.filter((l) => l.key); const rest = b.log.filter((l) => !l.key);
   const scenes = [rest[0], ...best, ...rest.slice(-2)].filter(Boolean).slice(0, 4).sort((x, y) => x.age - y.age);
   const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
-  return `<div class="book">
-    <section>${list(scenes.map((l) => `<b>${l.age}살</b>${l.text}`))}<blockquote>${b.voice}</blockquote></section>
-    ${b.link ? `<section><h3>이어진 기억</h3><p class="link">${linkText(b)}</p></section>` : ''}
-    ${b.first ? `<section><h3>먼저 이룬 목표: ${b.first.name}</h3><p><strong>이룸.</strong> ${b.first.text}</p></section>` : ''}
-    <section><h3>${b.first ? '새로 정한 목표' : '이번 생의 목표'}: ${b.wish.name}</h3><p><strong>${['이루지 못함', '조금 이룸', '이룸'][b.wish.stage]}.</strong> ${b.wish.text}</p></section>
-    ${b.after?.length ? `<section><h3>내가 남긴 것과 그 뒤</h3>${list(b.after)}</section>` : ''}
-    ${b.heir ? `<section><h3>살림을 이은 사람: ${b.heir.who} ${b.heir.name}</h3>${list(b.heir.log.map((l) => `<b>${l.age}살</b>${l.text}`).concat(b.heir.after.map((x) => `<b>그 뒤</b>${x}`)))}</section>` : ''}
-    ${b.missed?.length ? `<section><h3>더 오래 살았다면 겪었을 일</h3>${list(b.missed.map((x) => `<b>${x.when}</b>${x.text}`))}</section>` : ''}
-    ${b.roads.length ? `<section><h3>고르지 않은 길</h3>${list(b.roads.map((r) => `<b>${r.title}</b>‘${r.took}’${josa(r.took.at(-1), '을/를')} 골랐어요.<br>${r.others.map((o) => (o.road ? `‘${o.label}’였다면? ${o.road}` : `${o.label}도 있었어요.`)).join('<br>')}`))}</section>` : ''}
-    <section><h3>배운 것</h3>${list(b.quizzes.map((q) => `<b>${topicName(q.topic)}</b>${quizMark(q)}`))}</section>
-    ${b.gained.length ? `<section><h3>남은 기억</h3>${list([...new Set(b.gained)].map(gainedText))}</section>` : ''}
-    <section><h3>살면서 한 일 모두</h3><details><summary>${b.log.length}가지 일 펼쳐 보기</summary>${list(b.log.map((l) => `<b>${l.age}살</b>${l.text}`))}</details></section>
-    ${b.writes?.length ? `<section><h3>내가 남긴 말</h3>${b.writes.map((w) => `<p class="soft">${w.age}살, ${w.ask}</p><blockquote>${esc(w.text)}</blockquote>`).join('')}</section>` : ''}
-    </div>`;
+  const part = (head, body) => `<h3>${head}</h3>${body}`;
+  const split = (head, items, max = 170) => { // 긴 목록은 한 장에 max자쯤까지만 담고 다음 장으로 넘겨요
+    const pages = [[]]; let size = 0;
+    for (const i of items ?? []) {
+      const n = i.replace(/<[^>]+>/g, '').length;
+      if (size && size + n > max) { pages.push([]); size = 0; }
+      pages.at(-1).push(i); size += n;
+    }
+    return size ? pages.map((p, i) => part(`${head}${pages.length > 1 ? ` <small>${i + 1}/${pages.length}</small>` : ''}`, list(p))) : [];
+  };
+  const pages = [
+    part('기억에 남는 일', `${list(scenes.map((l) => `<b>${l.age}살</b>${l.text}`))}<blockquote>${b.voice}</blockquote>`),
+    ...(b.link ? [part('이어진 기억', `<p class="link">${linkText(b)}</p>`)] : []),
+    `${b.first ? part(`먼저 이룬 목표: ${b.first.name}`, `<p><strong>이룸.</strong> ${b.first.text}</p>`) : ''}${part(`${b.first ? '새로 정한 목표' : '이번 생의 목표'}: ${b.wish.name}`, `<p><strong>${['이루지 못함', '조금 이룸', '이룸'][b.wish.stage]}.</strong> ${b.wish.text}</p>`)}`,
+    ...split('내가 남긴 것과 그 뒤', b.after),
+    ...(b.heir ? split(`살림을 이은 사람: ${b.heir.who} ${b.heir.name}`, b.heir.log.map((l) => `<b>${l.age}살</b>${l.text}`).concat(b.heir.after.map((x) => `<b>그 뒤</b>${x}`))) : []),
+    ...split('더 오래 살았다면 겪었을 일', b.missed?.map((x) => `<b>${x.when}</b>${x.text}`)),
+    ...split('고르지 않은 길', b.roads.map((r) => `<b>${r.title}</b>‘${r.took}’${josa(r.took.at(-1), '을/를')} 골랐어요.<br>${r.others.map((o) => (o.road ? `‘${o.label}’였다면? ${o.road}` : `${o.label}도 있었어요.`)).join('<br>')}`), 0),
+    ...(b.writes?.length ? [part('내가 남긴 말', b.writes.map((w) => `<p class="soft">${w.age}살, ${w.ask}</p><blockquote>${esc(w.text)}</blockquote>`).join(''))] : []),
+    `${part('배운 것', list(b.quizzes.map((q) => `<b>${topicName(q.topic)}</b>${quizMark(q)}`)))}`,
+    `${b.gained.length ? part('남은 기억', list([...new Set(b.gained)].map(gainedText))) : ''}${part('살면서 한 일 모두', `<details><summary>${b.log.length}가지 일 펼쳐 보기</summary>${list(b.log.map((l) => `<b>${l.age}살</b>${l.text}`))}</details>`)}${end}`,
+  ];
+  return `<div class="book flip" tabindex="0" role="group" aria-label="${b.name}의 생애록">${pages.map((p) => `<section>${p}</section>`).join('')}</div>
+    <div class="turn"><button type="button" class="btn quiet" data-turn="-1">이전 장</button><span aria-live="polite"></span><button type="button" class="btn" data-turn="1">다음 장</button></div>`;
+}
+// 생애록을 카드뉴스처럼 한 장씩 넘겨요. 단추로도, 손가락으로 밀어서도 넘길 수 있어요. done: 마지막 장에서 ‘다음 장’ 자리에 나올 단추
+function flip(root, done) {
+  const box = root.querySelector('.flip'); const [prev, count, next] = root.querySelector('.turn').children;
+  const total = box.children.length; let now = 0; let timer;
+  const mark = () => {
+    count.textContent = `${now + 1} / ${total}`;
+    prev.style.visibility = now ? '' : 'hidden'; next.style.visibility = now < total - 1 || done ? '' : 'hidden';
+    next.textContent = done && now === total - 1 ? done.label : '다음 장';
+    if (box.getBoundingClientRect().top < 0) box.scrollIntoView(); // 새 장은 첫 줄부터 보여 줘요
+  };
+  const turn = (by) => {
+    now = Math.max(0, Math.min(total - 1, now + by)); mark(); hold();
+    box.scrollTo({ left: now * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  prev.addEventListener('click', () => turn(-1)); next.addEventListener('click', () => (now < total - 1 ? turn(1) : done.go()));
+  box.addEventListener('scroll', () => { // 밀기가 멈추면 어느 장인지 다시 세요
+    clearTimeout(timer);
+    timer = setTimeout(() => { const at = Math.round(box.scrollLeft / box.clientWidth); if (box.clientWidth && at !== now) { now = at; mark(); hold(); } }, 120);
+  });
+  new ResizeObserver(() => { box.scrollLeft = now * box.clientWidth; }).observe(box); // 화면을 돌리거나 접었다 펴도 보던 장에 있어요
+  mark();
 }
 const bookHead = (b) => `${ERAS[b.era].name} · ${ERAS[b.era].when.split(' · ')[1]} · ${b.age}살까지 · ${ERAS[b.era].roles[b.role].name}${b.job ? ` · ${b.job}` : ''}`;
 function imageInfo(b) {
@@ -441,9 +473,10 @@ function imageInfo(b) {
 }
 function book() {
   const free = s.mode === 'free'; const b = (free ? s.soul.archive : s.soul.books).at(-1); const last = !free && s.soul.books.length === ERA_ORDER.length;
-  show(`${picture(ERAS[b.era].home)}<div class="panel"><p class="when">${bookHead(b)}</p><h2>${b.name}의 생애록</h2>${bookHtml(b)}
-    <div class="row"><button class="btn quiet" data-id="image">결과 그림 저장하기</button><button class="btn" data-id="next">${free ? '다른 시대 고르기' : last ? '영혼 이야기 보기' : `${ERAS[ERA_ORDER[s.soul.books.length]].name}에 다시 태어나기`}</button></div></div>`, { era: b.era });
-  on('[data-id]', (id) => (id === 'image' ? saveBook(imageInfo(b), `${b.name}의 생애록.png`) : act(() => G.reincarnate(s))));
+  show(`<div class="panel"><p class="when">${bookHead(b)}</p><h2>${b.name}의 생애록</h2>${bookHtml(b, '<button class="btn quiet" data-image>결과 그림 저장하기</button>')}</div>`, { era: b.era });
+  app.querySelector('[data-image]').addEventListener('click', () => saveBook(imageInfo(b), `${b.name}의 생애록.png`));
+  const label = free ? '다른 시대 고르기' : last ? '영혼 이야기 보기' : `${ERAS[ERA_ORDER[s.soul.books.length]].name}에 다시 태어나기`;
+  flip(app, { label, go: () => act(() => G.reincarnate(s)) }); // 끝까지 넘겨야 다음 생으로 가요
 }
 function soul() {
   const { books, codex } = s.soul; const links = books.filter((b) => b.link?.used.length);
@@ -513,6 +546,7 @@ function open_(id, arg) {
   dialog.innerHTML = `<div class="dhead"><h2>${head}</h2><button type="button" data-close>닫기</button></div>${body}`;
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('[data-pace]').forEach((b) => b.addEventListener('click', () => { pace = b.dataset.pace; save(); dialog.querySelectorAll('[data-pace]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+  dialog.querySelectorAll('.past').forEach((x) => flip(x));
   dialog.querySelector('[data-solve]')?.addEventListener('click', () => { dialog.close(); if (s.screen === 'result') act(() => G.next(s)); });
   dialog.querySelector('[data-title]')?.addEventListener('click', () => { dialog.close(); atTitle = true; render(); });
   dialog.querySelector('[data-reset]')?.addEventListener('click', (e) => {

@@ -160,6 +160,14 @@ button.option:hover:enabled { border-color: var(--accent); }
 .book ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .book li b { margin-right: 6px; }
 .book blockquote { margin: 0; padding: 0 0 0 14px; border-left: 4px solid var(--accent); font-size: 1.1rem; }
+.book.flip { grid-auto-flow: column; grid-auto-columns: 100%; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.flip { scroll-margin-top: 70px; }
+.flip::-webkit-scrollbar { display: none; }
+.flip section { align-content: start; gap: 12px; min-width: 0; padding: 18px; border: 2px solid var(--line); border-radius: 12px; background: #fff; scroll-snap-align: start; scroll-snap-stop: always; }
+.flip h3 small { float: right; font-size: 1rem; font-weight: 500; color: var(--ink-soft); }
+.turn { position: sticky; bottom: 0; z-index: 1; padding: 10px 0; background: var(--paper); display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.turn .btn { padding: 10px 12px; }
+.turn::before { content: ""; position: absolute; inset: -28px 2px 100%; background: linear-gradient(#f5f7f600, var(--paper)); pointer-events: none; } /* 아래에 글이 더 있으면 흐려져 보여요 */
 .link { padding: 14px 16px; border-radius: 12px; background: var(--memory-soft); }
 
 dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 20px; border: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink); }
