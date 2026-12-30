@@ -655,6 +655,12 @@ test('내줄 식량이 없으면 재산으로 채우고, 그것도 없으면 몸
   assert.deepEqual(G.outcomesOf({ stats: { ...life.stats, food: 3 } }, c)[0].fx, { food: -3, trust: 5 });
 });
 
+test('돌다리를 놓은 사람에게만 다리 이야기가 지어낸 것이라고 알려요', () => {
+  const s = G.newGame(1); G.beginBirth(s, 'joseon2'); const { why } = ERAS.joseon2.nodes.signed;
+  assert.match(G.say(s, why), /나와 부풀이 이야기는 지어낸 것/);
+  s.life.flags['work.stone'] = 'paint'; assert.match(G.say(s, why), /나와 부풀이, 다리 이야기는 지어낸 것/);
+});
+
 test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는 기억을 고르지 않아요', () => {
   for (const [id, era] of Object.entries(ERAS)) for (const age of [10, 20, 30]) for (let seed = 1; seed <= 10; seed++) {
     const s = G.newGame(seed); s.soul.memories = Object.keys(MEMORIES).map((m) => ({ id: m }));

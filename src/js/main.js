@@ -228,11 +228,22 @@ function wish() {
   const era = G.eraOf(s);
   const old = s.life.wish && era.wishes[s.life.wish].name;
   const empty = !old && s.mode === 'story' && s.soul.books.length && !s.soul.memories.length;
+  const list = G.wishesOf(s);
+  if (list.length === 1) { // 남은 목표가 하나뿐이면 고를 것이 없으니 이야기로 보여 줘요
+    const [id, w] = list[0];
+    show(`${picture(era.home)}<div class="panel"><h2>새 목표가 생겼어요</h2>
+      <p class="gain">목표 ‘${old}’${josa(old, '을/를')} 벌써 이루었어요! 이룬 것은 생애록에 그대로 남아요.</p>
+      <p>‘${s.life.name}’${josa(s.life.name, '은/는')} 남은 날에 하고 싶은 일이 하나 더 떠올랐어요.</p>
+      <p class="gain"><b>${w.name}</b>. ${w.desc}</p>
+      <div class="row"><button class="btn" data-go>계속하기</button></div></div>`);
+    app.querySelector('[data-go]').addEventListener('click', () => act(() => G.setWish(s, id)));
+    return;
+  }
   show(`${picture(era.home)}<div class="panel"><h2>${old ? '새 목표 정하기' : '이번 생의 목표'}</h2>
     ${old ? `<p class="gain">목표 ‘${old}’${josa(old, '을/를')} 벌써 이루었어요! 이룬 것은 생애록에 그대로 남아요.</p>` : ''}
     ${empty ? '<p class="gain">지난 생에서는 또렷한 기억을 남기지 못했어요. 괜찮아요, 이번 생도 끝까지 살 수 있어요. 누군가와 나누거나, 돌보거나, 가르친 일이 기억으로 남는 것 같아요.</p>' : ''}
     <p>‘${s.life.name}’${josa(s.life.name, '은/는')} ${old ? '남은 날에 무엇을 더' : '무엇을'} 이루며 살고 싶을까요? 살면서 한 일이 목표에 닿으면 알려 줘요. 정답은 없어요. 이루지 못해도 이야기는 남아요.</p>
-    <div class="cards">${G.wishesOf(s).map(([id, w]) => `<div class="card"><button type="button" class="pick" data-id="${id}"><span class="label">${w.name}</span><span class="meta">${w.desc}</span></button></div>`).join('')}</div></div>`);
+    <div class="cards">${list.map(([id, w]) => `<div class="card"><button type="button" class="pick" data-id="${id}"><span class="label">${w.name}</span><span class="meta">${w.desc}</span></button></div>`).join('')}</div></div>`);
   on('.pick', (id) => act(() => G.setWish(s, id)));
 }
 
@@ -353,7 +364,7 @@ function result(n) {
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${r.short ? `<p>${r.fx.health > 0 ? '가진 것이 모자라서 몸이 조금만 나았어요.' : '내줄 것이 모자라서 굶고 품을 팔아 메웠어요.'}</p>` : ''}${chips(r.fx)}${warned()}
       ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">환생한 것이 아니라 같은 집의 식구로 이어 삽니다. 먹을 것과 재산은 그대로 받습니다. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작합니다. 나머지는 내가 쌓아야 합니다.</p>' : ''}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
-      ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
+      ${r.gained && !s.life.try ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
       <div class="row">${s.life.redo ? '<button class="btn quiet" data-redo>슬기를 써서 다시 해 보기</button>' : ''}<button class="btn" data-next>계속하기</button></div>`);
   }
