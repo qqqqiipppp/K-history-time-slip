@@ -63,7 +63,7 @@ export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
     role: pickRole(s, era), wish: null, memory: null, memoryFrom: null, memoryUsed: [], path: null,
     stats: { ...RULES.start }, flags: {}, idx: -1, detour: null, log: [], roads: [], writes: [],
     quizzes: [], known: [], pending: [], missedAt: 0, quiz: null, wit: 0, tool: 0, redo: null, reviewed: 0, result: null, early: false,
-    gained: [], leanFrom: [], out: [...(era.either ?? []).map((pair) => pick(s, pair)), ...quizzesOut(s, era)], startAge: 0, decisions: 0,
+    gained: [], leanFrom: [], out: [...(era.either ?? []).flatMap((set) => { const on = pick(s, set); return set.filter((id) => id !== on); }), ...quizzesOut(s, era)], startAge: 0, decisions: 0,
   };
   addFx(s.life, era.roles[s.life.role].fx);
   lookFrom(s.life, 0);

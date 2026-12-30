@@ -53,8 +53,8 @@ export const joseon2 = {
     if (met(l, 'hunger=jar|hunger=work|hunger=table|hunger=pot')) return '이웃: “흉년에 자기도 배가 고팠을 텐데, 우리 집 굴뚝부터 걱정해 준 사람이에요.”';
     return '부풀이: “{이름|은/는} 키가 구 척에… 아니야. 그냥 내 친구였어. 제일 좋은.”';
   },
-  either: [['tiger', 'mask'], ['drought', 'plague']], // 한 생에 둘 중 하나만 나와요
-  flow: ['birth', 'coin', 'review', 'tiger', 'mask', 'job', 'teen', 'q1', 'novel', 'q3b', 'work', 'q2', 'paint', 'q3', 'cough', 'fate', 'move0', 'q4', 'crane', 'signed', 'q5', 'hunger', 'q6', 'freed', 'last', 'q8', 'write2', 'death', 'above', 'heir', 'gift', 'drought', 'rumor', 'beat', 'q9', 'plague', 'pass', 'above2', 'retry', 'book'],
+  either: [['tiger', 'mask'], ['hunger', 'last'], ['drought', 'plague', 'beat']], // 한 생에 묶음마다 하나만 나와요
+  flow: ['birth', 'coin', 'review', 'tiger', 'mask', 'job', 'teen', 'q1', 'novel', 'q3b', 'work', 'q2', 'paint', 'q3', 'cough', 'fate', 'move0', 'q4', 'crane', 'signed', 'q5', 'hunger', 'freed', 'q6', 'last', 'q8', 'write2', 'death', 'above', 'heir', 'gift', 'drought', 'rumor', 'beat', 'q9', 'plague', 'pass', 'above2', 'retry', 'book'],
   nodes: {
     birth: pass('field', '0~7살', '허풍쟁이의 호랑이', (l) => [
       '내가 태어난 해에 영조 임금이 [[j2-gyun.a|군대 대신 내는 옷감을 두 필에서 한 필로 줄이는 균역법]]을 폈대요. 그전에는 [[j2-gyun.b|갓난아기나 죽은 사람 몫까지]] 거두기도 했대요. 어른들은 나를 복덩이라고 불러요.',

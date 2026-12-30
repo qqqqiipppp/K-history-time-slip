@@ -46,7 +46,7 @@ export const imjin = {
     if (met(l, 'ship=others|welcome=soup|welcome=yard')) return '돌아온 사람: “아무것도 묻지 않고 국부터 주셨습니다. 그래서 울 수 있었습니다.”';
     return '이웃: “문에 늘 등불이 하나 걸려 있었어요. 누구를 기다리는지는 묻지 않았고요.”';
   },
-  either: [['row', 'wing'], ['child', 'list']], // 한 생에 둘 중 하나만 나와요
+  either: [['row', 'wing', 'dig'], ['rumor', 'last'], ['child', 'list']], // 한 생에 묶음마다 하나만 나와요
   flow: ['birth', 'rumor', 'review', 'flee', 'row', 'job', 'taken', 'wing', 'q1', 'write1', 'work', 'q2', 'ship', 'q3', 'book0', 'q4', 'cough', 'fate', 'kwang', 'q5', 'names', 'q6', 'winter', 'welcome', 'q7', 'last', 'q8', 'write2', 'death', 'above', 'heir', 'gift', 'cold', 'dig', 'q9', 'child', 'list', 'pass', 'above2', 'retry', 'book'],
   nodes: {
     birth: pass('sea', '0~7살', '솥을 이고 다니는 아이', (l) => [
@@ -215,7 +215,7 @@ export const imjin = {
       c('rest', '아무 말 없이 함께 앉아 있어요', o('t5 m6 h2', '해가 질 때까지 앉아 있었어요. 누가 일어나 솥에 물을 붓자 다들 일어났어요.', '이웃들과 말없이 마당에 함께 앉아 있었음.')),
     ]),
     pass: pass('sea', '64살', '살림을 물려주었어요', (l) => [
-      l.flags.childOn ? '문 앞에 앉아 있던 아이가 이제 나보다 밥을 많이 먹고, 그물도 멀리 던져요.' : l.flags.lampOn ? '부모를 만난 아이가 해마다 생선을 들고 와요. 올해는 제가 잡은 거래요.' : l.flags.child === 'office' ? '해마다 관청 앞에서 아이들 얼굴을 살펴요. 버선을 흔들던 아이는 아직 못 찾았어요.' : '다섯 집을 돌며 자란 아이들은 어느 집 아이냐고 물으면 “마을 아이요.” 해요.',
+      l.flags.childOn ? '문 앞에 앉아 있던 아이가 이제 나보다 밥을 많이 먹고, 그물도 멀리 던져요.' : l.flags.lampOn ? '부모를 만난 아이가 해마다 생선을 들고 와요. 올해는 제가 잡은 거래요.' : l.flags.child === 'office' ? '해마다 관청 앞에서 아이들 얼굴을 살펴요. 버선을 흔들던 아이는 아직 못 찾았어요.' : l.flags.child ? '다섯 집을 돌며 자란 아이들은 어느 집 아이냐고 물으면 “마을 아이요.” 해요.' : '흉년을 함께 넘긴 이웃들이 봄마다 볍씨를 나누러 와요.',
       '함께 살던 아이에게 솥과 그물, 등불을 주었어요. “기름은 떨어지기 전에 채우는 거다.”',
       '“걱정 마세요.” 아이가 말했어요. <strong>살림을 물려주었어요.</strong> 그날 밤에는 파도 소리를 들으며 푹 잤어요.',
     ]),

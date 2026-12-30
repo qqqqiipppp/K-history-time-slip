@@ -106,7 +106,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
       const more = era.flow.includes('heir') ? 3 : 0; // 살림을 이을 사람과 그 뒤의 선택
       assert.equal(!!b.heir, more > 0); assert.ok(b.after.length >= 2);
-      assert.ok(b.decisions >= (b.early ? 6 : 8) + more && b.decisions <= 15 + more, `${eraId} 결정 ${b.decisions}번`);
+      assert.ok(b.decisions >= (b.early ? 5 : 8) + more && b.decisions <= 15 + more, `${eraId} 결정 ${b.decisions}번`);
       assert.ok(b.wish.text && b.voice && b.job);
       jobs.set(b.job + eraId, true);
     }
@@ -524,7 +524,7 @@ test('살림을 이으면 재산은 그대로, 믿음은 반만 이어지고, �
       }
     } });
     const b = s.soul.books[0];
-    assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.equal(b.heir.log.length, 3); // 선택 둘과 미니게임 하나
+    assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.ok(b.heir.log.length >= 2 && b.heir.log.length <= 3); // 선택과 미니게임
     assert.ok(b.quizzes.some((q) => ERAS[era].nodes.q9.topics.includes(q.topic)), `${era} 다음 세대의 퀴즈`);
   }
 });
