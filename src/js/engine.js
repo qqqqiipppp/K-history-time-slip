@@ -102,7 +102,7 @@ export function yearText(s) {
   return `${years[0] < 0 ? '기원전 ' : ''}${years.map(Math.abs).join('~')}년${late}`;
 }
 // 자유 모드에서 늦게 시작하면, 그 전에 이미 결과가 정해지는 목표는 고르지 않게 해요
-export const wishesOf = (s) => Object.entries(eraOf(s).wishes).filter(([, w]) => (s.life.wish ? node(s).until <= (w.until ?? 99) && w.done(s.life) < 2 && w.done(best(s)) === 2 : !(s.life.startAge > w.until)));
+export const wishesOf = (s) => Object.entries(eraOf(s).wishes).filter(([, w]) => (s.life.wish ? (node(s).until ?? node(s).age ?? 0) <= (w.until ?? 99) && w.done(s.life) < 2 && w.done(best(s)) === 2 : !(s.life.startAge > w.until)));
 const scenesLeft = (s) => { const { life } = s; const era = eraOf(s); return era.flow.slice(life.idx + 1, era.flow.indexOf('death')).filter((id) => !life.out.includes(id)).map((id) => at(era, life, id)).filter((n) => n?.choices); };
 // 남은 일이 모두 잘 풀렸을 때의 모습. 이래도 이룰 수 없는 목표는 새 목표로 내놓지 않아요.
 function best(s) {
@@ -111,7 +111,7 @@ function best(s) {
   const flags = Object.assign({ ...life.flags }, ...cards.flatMap((c) => outcomesOf(life, c)).map((o) => o.flags));
   return { ...life, flags, stats: { ...stats, health: stats.health + 15, trust: stats.trust + 15, morale: stats.morale + 15, skill: stats.skill + 2, food: stats.food + 5, wealth: stats.wealth + 5 } };
 }
-// 목표를 일찍 이루었으면 돌아볼 때 새 목표를 하나 더 정해요. 처음 이룬 것은 그대로 남아요.
+// 목표를 일찍 이루었으면 바로 다음 장면 앞에서 새 목표를 하나 더 정해요. 처음 이룬 것은 그대로 남아요.
 const wishDue = (s) => !s.life.first && goal(s).stage === 2 && scenesLeft(s).length >= RULES.look.wish && wishesOf(s).length > 0;
 export function setWish(s, id) {
   if (s.life.wish) { s.life.first = s.life.wish; s.life.wish = id; s.screen = 'node'; advance(s); return; }
@@ -140,6 +140,14 @@ export function beginFree(s, eraId, gender, age) {
   s.life.startAge = age;
   if (age >= 30) s.life.out = s.life.out.filter((id) => !lateScene(ERAS[eraId], id, age)); // 남은 이야기가 짧으니 번갈아 나오던 장면도 다 나와요
   s.life.gender = gender;
+}
+// 수업용 짧은 길: 모두 석수의 '다리 밑의 금'에서 시작해 '돌에 새기는 이름' 뒤에 멈춰요. 이른 죽음, 퀴즈, 미니게임은 나오지 않아요.
+export function beginTry(s) {
+  beginBirth(s, 'joseon2');
+  const { flow } = eraOf(s);
+  Object.assign(s.life, { try: true, name: '마루', gender: 'm', role: 'common', wish: 'name', path: 'stone', jobAge: 17, stats: { ...RULES.start, wealth: 3 }, idx: flow.indexOf('work') - 1, out: flow.filter((id) => !['work', 'move0', 'signed'].includes(id)) });
+  s.life.flags.job = 'stone';
+  advance(s, true); enter(s);
 }
 export const useful = (s) => s.soul.memories.filter((m) => opens(s.life.era, m.id, s.life.startAge, s.life.out).length); // 앞으로 쓸 곳이 있는 기억만 고르게 해요
 export function afterBirth(s) { s.screen = useful(s).length ? 'memory' : 'wish'; }
@@ -231,6 +239,8 @@ export function advance(s, quiet) {
   const { life } = s;
   const era = eraOf(s);
   if (!quiet && s.screen === 'node' && lookDue(s)) { s.screen = 'look'; return; }
+  if (life.try && era.flow[life.idx] === 'signed') { s.screen = 'tried'; return; }
+  if (!quiet && !life.early && !life.heir && !life.try && life.idx >= 0 && wishDue(s)) { s.screen = 'wish'; return; }
   life.result = null;
   if (life.next) { life.detour = life.next; life.next = null; } else {
     let to = life.idx;
@@ -286,7 +296,6 @@ export function setFocus(s, k) {
   lookFrom(life, node(s).until);
   addFx(life, { [k]: RULES.look.focus[k] }, '지난번 돌아보기에서 힘써서');
   life.focus = k;
-  if (wishDue(s)) { s.screen = 'wish'; return; }
   s.screen = 'node';
   advance(s);
 }

@@ -33,7 +33,10 @@ try {
   for (const x of [s, s?.parked]) if (x?.screen === 'node' && { quiz: !x.life.quiz, passage: !x.life.result }[G.node(x)?.type]) G.advance(x);
   pace = saved?.pace ?? 'tap';
 } catch { /* 저장된 것이 없거나 읽을 수 없으면 새로 시작해요 */ }
+const trying = new URLSearchParams(location.search).get('try') === 'bridge'; // 교사용 화면의 40분 수업 링크로 들어왔을 때. 이 기기에서 하던 이야기를 건드리지 않게 따로 하고 저장하지 않아요
+if (trying) s = null;
 function save() {
+  if (trying) return;
   try { localStorage.setItem(KEY, JSON.stringify({ state: s, pace })); canSave = true; } catch { canSave = false; }
 }
 
@@ -111,7 +114,25 @@ const works = (x) => G.worksOf(s, x).map((w) => `<aside class="work"><h3>${w.ico
 const ORDER = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱'];
 const linked = ERA_ORDER.find((id) => id === new URLSearchParams(location.search).get('era')); // 교사용 화면의 시대 링크로 들어왔을 때
 const ready = (mode) => { const x = s && (s.mode === mode ? s : s.parked); return x && !['prologue', 'pick'].includes(x.screen) ? x : null; };
+function tryStart() {
+  show(`<div class="art">${art('wall', 'joseon2')}</div><div class="panel"><p class="when">조선 후기 · 1773년 수원</p><h1>금 간 다리</h1>
+    <p>나는 마루예요. 스물세 살이고, 돌을 다듬어 다리와 성을 쌓는 석수예요. 이제 두 번 골라요. 정답은 없어요. 고른 일이 뒤에 어떻게 돌아오는지 잘 봐요.</p>
+    <div class="row"><button class="btn" data-id="x">시작하기</button></div>
+    <p class="soft">이름이나 기록은 모으지 않고, 이 기기에도 저장하지 않음.</p></div>`, { era: 'joseon2' });
+  on('[data-id]', () => { atTitle = false; s = G.newGame(); act(() => G.beginTry(s)); });
+}
+function tried() {
+  show(`${picture('wall')}<div class="panel"><h2>여기까지 살펴봐요</h2>
+    <ul class="days">${s.life.log.map((l) => `<li><strong>${l.age}살</strong> ${l.text}</li>`).join('')}</ul>
+    <h3>종이에 짧게 써요</h3>
+    <p>1. 다리에서 고른 일 때문에, 뒤에 누구에게 어떤 일이 생겼나요?</p>
+    <p>2. ‘성을 쌓은 장인의 이름’과 ‘금 간 다리를 칠로 덮은 일’ 가운데, 진짜 옛 책에서 찾아볼 수 있는 것은 무엇일까요? 그렇게 생각한 까닭은요?</p>
+    <details><summary>2번을 쓴 다음 확인하기</summary><p>장인의 이름이에요. 『화성성역의궤』라는 책에 장인들의 이름과 일한 날이 적혀 있어요. 마루와 다리 이야기는 게임에서 지어냈어요. <a href="https://encykorea.aks.ac.kr/Article/E0064682" target="_blank" rel="noopener">한국민족문화대백과사전에서 보기</a></p></details>
+    <div class="row"><button class="btn" data-id="x">다르게 골라 보기</button></div></div>`);
+  on('[data-id]', () => act(() => G.beginTry(s)));
+}
 function title() {
+  if (trying) return tryStart();
   const story = ready('story'); const free = ready('free');
   const here = linked && free?.life?.era === linked;
   const at = (x) => (x.life ? `${ERAS[x.life.era].name}, ${x.life.name}` : '영혼 이야기');
@@ -486,6 +507,6 @@ function render() {
     if (s.screen === 'result') return result(n);
     return { passage, choice, job, mini, write: writing, quiz }[n.type](n);
   }
-  return { prologue, pick, past, look, birth, memory, wish, book, soul }[s.screen]();
+  return { prologue, pick, past, look, birth, memory, wish, book, soul, tried }[s.screen]();
 }
 render();

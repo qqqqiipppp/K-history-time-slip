@@ -665,6 +665,39 @@ test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는
   }
 });
 
+test('다리의 금을 숨긴 뒤 털어놓아도 바로 알린 것보다 이롭지 않고, 숨기고 입을 다물면 이름 남기기를 이루지 못해요', () => {
+  const run = (work, signed, memory = null) => {
+    const s = G.newGame(1); G.beginBirth(s, 'joseon2'); s.life.gender = 'm'; s.life.wish = 'name'; s.life.path = 'stone'; s.life.memory = memory; s.life.stats.trust = 50; s.life.stats.morale = 50; s.life.stats.wealth = 10; s.life.flags.picture = true;
+    const { flow } = ERAS.joseon2; const go = (id) => { s.life.idx = flow.indexOf(id); s.screen = 'node'; };
+    const { trust, morale, wealth } = s.life.stats;
+    go('work'); G.choose(s, work);
+    const paid = lazyFx(ERAS.joseon2.nodes.move0.fx, s.life); for (const k in paid) s.life.stats[k] += paid[k];
+    go('signed'); assert.ok(G.choices(s).length <= 5); G.choose(s, signed);
+    return { trust: s.life.stats.trust - trust, morale: s.life.stats.morale - morale, wealth: s.life.stats.wealth - wealth, goal: G.goal(s).stage };
+  };
+  const lazyFx = (f, l) => f(l);
+  const tell = run('tell', 'name'); const late = run('paint', 'bridge');
+  for (const k of ['trust', 'morale', 'wealth']) assert.ok(late[k] <= tell[k], `${k} ${late[k]} ${tell[k]}`);
+  assert.equal(late.goal, 2); assert.equal(tell.goal, 2);
+  assert.ok(run('paint', 'name').goal < 2);
+  assert.equal(run('paint', 'bridge', 'broken').goal, 2); // 전생의 기억을 지녔어도 이번 생의 잘못을 털어놓을 수 있어요
+});
+
+test('수업용 짧은 길은 모두 석수의 다리에서 시작해 화성 장면 뒤에 멈춰요', () => {
+  for (let seed = 1; seed <= 20; seed++) for (const [work, signed] of [['change', 'name'], ['tell', 'sum'], ['paint', 'bridge'], ['paint', 'name']]) {
+    const s = G.newGame(seed); G.beginTry(s); const seen = [];
+    for (let i = 0; s.screen !== 'tried'; i++) {
+      assert.ok(i < 12 && ['node', 'result'].includes(s.screen), s.screen);
+      if (s.screen === 'result') { G.next(s); continue; }
+      const n = G.node(s); seen.push(n.title);
+      if (n.type === 'passage') assert.match(n.lines(s.life).join(' '), work === 'paint' ? /무너졌어요/ : /그대로였어요/); // 무엇을 골라도 뒤에 돌아와요
+      if (n.type === 'choice') G.choose(s, n.scene === 'wall' && n.age === 23 ? work : signed); else G.advance(s);
+    }
+    assert.deepEqual(seen, ['다리 밑의 금', '고을이 통째로 이사하는 날', '돌에 새기는 이름']);
+    assert.equal(s.life.path, 'stone'); assert.equal(s.life.log.length, 2);
+  }
+});
+
 test('목표를 일찍 이루면 새 목표를 하나 더 정하고, 처음 이룬 목표는 생애록에 남아요', () => {
   let seen = 0;
   for (let seed = 1; seed <= 60; seed++) {
