@@ -273,13 +273,13 @@ export function level(s, k, v = s.life.stats[k]) {
     const work = life.path && earns(s);
     const earned = ['food', 'wealth'].includes(work) ? RULES.earn[work] : 0;
     if (v + (work === 'food' ? earned : 0) >= eat) return { word: 'high', name: '넉넉함' };
-    return v + life.stats.wealth + earned >= eat ? { word: 'even', name: '모자란 만큼 재산으로 삼' } : { word: 'low', name: '모자람', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠짐.' };
+    return v + life.stats.wealth + earned >= eat ? { word: 'even', name: '모자란 만큼 재산으로 삼' } : { word: 'low', name: '모자람', warn: '이대로 해가 지나면 배를 곯아 건강이 나빠집니다.' };
   }
   if (!BARS.includes(k)) return {};
   if (v >= RULES.level.high) return { word: 'high', name: '높음' };
   if (v > RULES.level.low) return { word: 'even', name: '보통' };
   const sick = ahead(s).some((n) => n?.type === 'fate');
-  return { word: 'low', name: '낮음', warn: { health: sick ? '이대로면 큰 병을 이기기 어려움.' : '몸이 무거워서 힘든 일이 잘 안됨.', morale: '자꾸 힘이 빠져서 하는 일마다 잘 안됨.', trust: '부탁하거나 설득하는 일이 잘 안됨.' }[k] };
+  return { word: 'low', name: '낮음', warn: { health: sick ? '이대로면 큰 병을 이기기 어렵습니다.' : '몸이 무거워서 힘든 일이 잘 안됩니다.', morale: '자꾸 힘이 빠져서 하는 일마다 잘 안됩니다.', trust: '부탁하거나 설득하는 일이 잘 안됩니다.' }[k] };
 }
 // 방금 낮아져서 바로 알려 줘야 하는 상태
 export const warnings = (s) => Object.entries(s.life.result?.fx ?? {}).filter(([k, v]) => v < 0 && level(s, k).warn && !level(s, k, s.life.stats[k] - v).warn).map(([k]) => ({ k, warn: level(s, k).warn }));

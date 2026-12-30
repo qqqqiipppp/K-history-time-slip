@@ -769,6 +769,6 @@ test('목표 설명에는 이루어지는 데 필요한 상태의 수가 그대�
     const need = {};
     for (const [, k, v] of w.done.toString().matchAll(/stats\.(\w+) >= (\d+)/g)) need[k] = Math.max(need[k] ?? 0, Number(v));
     for (const [k, v] of Object.entries(need)) assert.match(w.desc, new RegExp(`(?<!\\d)${v}(?!\\d)`), `${id} ${w.name} ${k}`);
-    assert.match(w.desc, /이루어짐\./);
+    assert.match(w.desc, /이루어집니다\./);
   }
 });
