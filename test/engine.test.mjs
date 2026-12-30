@@ -837,3 +837,23 @@ test('삼국 시대부터는 성별과 신분에 맞는 이름을 뽑고, 이야
     const s = G.newGame(1); G.beginBirth(s, id); G.setName(s, '민준'); G.setGender(s, 'm'); assert.equal(s.life.name, '민준');
   }
 });
+
+test('이야기는 내가 실제로 고른 일하고만 이어져요', () => {
+  const text = (era, id, flags) => { const s = G.newGame(1); G.beginBirth(s, era); Object.assign(s.life.flags, flags); return [ERAS[era].nodes[id].text].flat().map((t) => (typeof t === 'function' ? t(s.life) : t)).join(' '); };
+  const hide = text('colony', 'dawn', { manse: 'hide', kept: true });
+  assert.ok(hide.includes('숨겼어요') && !hide.includes('나무 뒤'));
+  assert.ok(text('colony', 'dawn', { manse: 'watch' }).includes('나무 뒤'));
+  assert.ok(!text('joseon1', 'bandit', { maksae: 'plead', saved: true }).includes('주먹밥'));
+  assert.ok(text('joseon1', 'bandit', { maksae: 'food', saved: true }).includes('주먹밥'));
+  const flagsOf = (era, id, pickId) => [ERAS[era].nodes[id].choices.find((c) => c.id === pickId).result].map((x) => x.flags ?? {});
+  assert.ok(flagsOf('goryeo2', 'gate', 'lie').every((f) => f.proud === false));
+  assert.ok(flagsOf('empire', 'leave', 'send').every((f) => !f.hid));
+});
+
+test('이어지는 생에서는 앞에 쓴 이름이 다시 나오지 않아요', () => {
+  const { m } = ERAS.goryeo2.names;
+  for (let i = 1; i < 30; i++) {
+    const s = G.newGame(i); s.soul.books.push({ name: m[0] }); G.beginBirth(s, 'goryeo2');
+    assert.notEqual(s.life.given.m, m[0]);
+  }
+});

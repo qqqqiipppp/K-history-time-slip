@@ -37,7 +37,7 @@ export const say = (s, v) => bold(fill(lazy(v, s.life) ?? '', s.life.name, s.lif
 function read(s, ...texts) {
   const { life } = s;
   const n = node(s);
-  for (const t of texts.map((x) => [lazy(x, life)].flat().join(' '))) {
+  for (const t of texts.map((x) => [lazy(x, life)].flat().join('\n'))) {
     const ids = t ? clues(t) : [];
     if (!ids.length) continue;
     const text = fill(t, life.name, life.heir);
@@ -60,7 +60,9 @@ function pickRole(s, era) {
 function pickName(s, era, role, gender, not) {
   const { names } = era;
   const list = Array.isArray(names) ? names : (era.roles[role].rank === 2 ? names.high : names)[gender];
-  return pick(s, list.filter((x) => x !== not));
+  const used = s.mode === 'free' ? [] : s.soul.books.flatMap((b) => [b.name, b.heir?.name]); // 이어지는 생에서 같은 이름이 또 나오지 않게 해요
+  const fresh = list.filter((x) => x !== not && !used.includes(x));
+  return pick(s, fresh.length ? fresh : list.filter((x) => x !== not));
 }
 export function beginBirth(s, eraId = ERA_ORDER[s.soul.books.length]) {
   const era = ERAS[eraId];
@@ -189,8 +191,10 @@ function fastForward(s, again) {
 export function startNow(s) { enter(s); }
 // 건너뛴 이야기에서 퀴즈의 근거가 되는 문장만 모아 '지나온 날들'에서 읽게 해요
 export const learned = (s) => s.life.known.map((k) => {
-  const all = k.text.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/);
-  const text = all.filter((x, i) => x.includes('[[') || all[i + 1]?.includes('[[')).join(' '); // 바로 앞 문장도 있어야 무슨 말인지 알 수 있어요
+  const text = k.text.split('\n').flatMap((line) => {
+    const all = line.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/);
+    return all.filter((x, i) => x.includes('[[') || all[i + 1]?.includes('[[')); // 같은 문단의 바로 앞 문장도 있어야 무슨 말인지 알 수 있어요
+  }).join(' ');
   return { title: k.title, text: bold(text.includes('“') === text.includes('”') ? text : text.replace(/[“”]/g, '')) }; // 대사에서 떼면 짝 없는 따옴표가 남아요
 });
 
