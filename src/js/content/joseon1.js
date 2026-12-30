@@ -8,7 +8,7 @@ const JEONG = [ // 바를 정(正)
 export const joseon1 = {
   name: '조선 전기', when: '16세기 · 강릉', zero: 1504, home: 'school', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
-  names: { m: ['어리동', '막송', '말생', '감동이', '귀천', '숙복'], f: ['수월', '반춘', '동금', '기매', '안덕'], high: { m: ['동보', '문완', '사수'], f: ['초희', '큰아기', '작은아기'] } },
+  names: { m: ['어리동', '막송', '말생', '귀천', '숙복'], f: ['수월', '반춘', '동금', '기매', '안덕'], high: { m: ['동보', '문완', '사수'], f: ['초희', '큰아기', '작은아기'] } },
   roleTitle: '태어난 신분',
   roles: {
     noble: { name: '양반 집', rank: 2, weight: 1, fx: { food: 1, wealth: 4, skill: 1 }, desc: '제사가 한 달에 두 번이에요. 절하는 법을 걷는 법보다 먼저 배웠어요.' },

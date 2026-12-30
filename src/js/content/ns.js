@@ -5,7 +5,7 @@ const HIDDEN = cost(['work.trade=hide', 'w-3 t-3'], ['assassin=none', 't-3']);
 export const ns = {
   name: '남북국 시대', when: '9세기 · 완도 앞바다', zero: 814, home: 'port', wealth: true,
   talents: ['hand', 'body', 'eye', 'talk', 'write', 'count'],
-  names: { m: ['용년', '온금', '행도', '보청', '애인', '두지'], f: ['아호리', '고보리', '아지', '욱면'], high: { m: ['요왕', '용하', '훤영'], f: ['아호리', '고보리', '아지'] } },
+  names: { m: ['용년', '온금', '행도', '보청', '두지'], f: ['아호리', '고보리', '아지', '욱면'], high: { m: ['요왕', '용하', '훤영'], f: ['아호리', '고보리', '아지'] } },
   roleTitle: '태어난 신분',
   roles: {
     head: { name: '마을을 맡은 촌주 집', rank: 2, weight: 1, fx: { food: 2, wealth: 4 }, desc: '삼 년마다 마을 사람과 소, 나무까지 세어 나라에 알리는 집이에요.' },
