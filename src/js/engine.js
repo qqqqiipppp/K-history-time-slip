@@ -211,7 +211,7 @@ export function setJob(s, id) {
   life.flags.job = id;
   read(s, j.text, n.fact);
   const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}), `‘${j.name}’ 일을 시작해서`);
-  const text = say(s, j.text) + (best ? ' 처음인데도 몸에 꼭 맞는 옷을 입은 것 같았어요.' : '');
+  const text = say(s, j.text) + (best ? ' 처음 하는데도 오래 해 온 일처럼 손에 익었어요.' : '');
   life.log.push({ age: n.age, text: say(s, j.log), key: false });
   life.result = { label: j.name, grade: null, text, fx, gained: null };
   s.screen = 'result';
