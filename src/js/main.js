@@ -53,7 +53,7 @@ function show(html, { two = false, era = s?.life?.era ?? 'paleo' } = {}) {
   now.hidden = atTitle || !s?.life || !['node', 'result', 'birth', 'wish', 'past', 'memory', 'look'].includes(s.screen);
   document.querySelector('.brand').hidden = !now.hidden;
   if (!now.hidden) now.innerHTML = `<strong>${G.eraOf(s).name}</strong> <span>${G.yearText(s)}</span>`;
-  app.innerHTML = `<div class="stage ${two ? 'two' : 'one'}">${html}</div>${canSave ? '' : '<p role="alert">이 브라우저에서는 저장할 수 없어요. 창을 닫으면 처음부터 시작해요.</p>'}`;
+  app.innerHTML = `<div class="stage ${two ? 'two' : 'one'}">${html}</div>${canSave ? '' : '<p role="alert">이 브라우저에서는 저장할 수 없습니다. 창을 닫으면 처음부터 시작합니다.</p>'}`;
   window.scrollTo(0, 0);
   const head = app.querySelector('h1, h2');
   if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
@@ -175,7 +175,7 @@ function birth() {
     <input id="name" type="text" maxlength="8" autocomplete="off" placeholder="${life.name}">
     <p class="soft">여덟 글자까지 쓸 수 있음. 비워 두면 이 시대에 어울리는 ‘${life.name}’${josa(life.name, '으로/로')} 정해짐.</p>
     <ul class="why"><li><strong>${era.roleTitle}:</strong> ${role.name}. ${role.desc}</li><li><strong>타고난 재능:</strong> ${talent.name}. ${talent.desc}</li></ul>
-    <p class="soft"><b>${G.yearText(s)}에 태어나요.</b> ${era.birthNote}</p>
+    <p class="soft"><b>${G.yearText(s)}에 태어납니다.</b> ${era.birthNote}</p>
     ${life.gender ? '<div class="row"><button class="btn" data-id="go">계속하기</button></div>' : `<h3>어떤 아이로 태어날까요?</h3>
     <div class="row"><button class="btn" data-id="f">여자아이</button><button class="btn" data-id="m">남자아이</button></div>`}</div>`);
   on('[data-id]', (id) => { const name = app.querySelector('#name').value; act(() => { G.setName(s, name); if (id === 'go') G.afterBirth(s); else G.setGender(s, id); }); });
@@ -290,7 +290,7 @@ function writing(n) {
 function quiz(n) {
   const v = G.quizView(s);
   const [level, head, intro] = {
-    retry: ['다시 만난 문제', '이번에는 맞혀 봐요', '지난번에 틀린 문제를 다르게 물어볼게요. ' + (n.retryAll ? '맞히면 도감이 열려요.' : '맞히면 잃은 것을 조금 돌려받아요.')],
+    retry: ['다시 만난 문제', '이번에는 맞혀 봐요', '지난번에 틀린 문제를 다르게 묻겠습니다. ' + (n.retryAll ? '맞히면 도감이 열립니다.' : '맞히면 잃은 것을 조금 돌려받습니다.')],
     review: ['전생에서 틀린 문제', n.title, n.text],
     new: [v.topic.level === 'deep' ? '맞혀 봐요 · 조금 어려워요' : '맞혀 봐요', G.say(s, n.title), G.say(s, n.text)],
   }[v.kind];
@@ -306,16 +306,16 @@ function result(n) {
     const v = G.quizView(s);
     if (r.more) scene(n, `<p class="grade bad">아쉬워요, 틀렸어요.</p><h2>${v.ask}</h2>
       <div class="cards"><div class="option wrong">내가 고른 답: ${v.options.find((o) => o.i === r.picked).text}</div></div>${chips(r.fx)}
-      <p>${v.story.length ? '답은 지나온 이야기 속에 있어요. 다시 읽고' : '힌트를 보고'} 풀어 봐요. 이 문제는 ${v.left}번 더 풀 수 있어요.</p>
+      <p>${v.story.length ? '답은 지나온 이야기 속에 있습니다. 다시 읽고' : '힌트를 보고'} 풀어 보세요. 이 문제는 ${v.left}번 더 풀 수 있습니다.</p>
       <div class="row">${v.story.length ? '<button class="btn" data-story>중요 스토리 보기</button><button class="btn quiet" data-next>바로 다시 풀기</button>' : '<button class="btn" data-next>힌트 보고 다시 풀기</button>'}</div>`);
     else scene(n, `<p class="grade ${r.right ? 'good' : 'bad'}">${r.right ? '맞았어요!' : '아쉬워요, 틀렸어요.'}</p><h2>${v.ask}</h2>
       <div class="cards">${v.options.map((o) => `<div class="option ${o.i === 0 ? 'right' : o.i === r.picked ? 'wrong' : ''}">${o.i === 0 ? '정답: ' : o.i === r.picked ? '내가 고른 답: ' : ''}${o.text}</div>`).join('')}</div>
-      <p>${v.why}</p>${record(v.topic.id)}${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었어요! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있어요.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열림.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있어요. 다음 생의 어린 시절에 다시 물어볼게요.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있어요. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 물어볼게요. 위의 설명을 기억해 두세요.'}</p>
+      <p>${v.why}</p>${record(v.topic.id)}${photo(v.topic.id)}${chips(r.fx)}${r.wit ? '<p class="gain"><b>슬기</b>를 얻었습니다! 하던 일이 실패하면 배운 것을 떠올려 한 번 더 해 볼 수 있습니다.</p>' : ''}<p class="soft">${r.right ? `도감에서 ‘${v.topic.name}’ 설명이 열렸습니다.` : v.kind === 'retry' ? '도감의 설명은 아직 잠겨 있습니다. 다음 생의 어린 시절에 다시 묻겠습니다.' : v.kind === 'review' ? '도감의 설명은 아직 잠겨 있습니다. 위의 설명을 기억해 두세요.' : '나중에 다른 모양으로 다시 묻겠습니다. 위의 설명을 기억해 두세요.'}</p>
       <div class="row"><button class="btn" data-next>계속하기</button></div>`);
   } else {
     const word = { good: '성공!', mid: '반만 성공했어요.', bad: '실패했어요.' }[r.grade];
     scene(n, `${when(n)}${word ? `<p class="grade ${r.grade}">${r.again ? '다시 해 봤더니 ' : ''}${word}</p>` : ''}<h2>${r.label}</h2><p>${r.text}</p>${works(r)}${r.more ? `<p><strong>${r.more}</strong></p>` : ''}${chips(r.fx)}${warned()}
-      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">새 식구가 되어 살림을 이어요. 먹을 것과 재산은 그대로 받아요. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작해요. 나머지는 내가 쌓아야 해요.</p>' : ''}
+      ${s.life.heir && G.node(s).id === 'heir' ? '<p class="gain">새 식구가 되어 살림을 잇습니다. 먹을 것과 재산은 그대로 받습니다. <b>이웃의 믿음은 앞사람과 달리 보통에 가깝게</b> 시작합니다. 나머지는 내가 쌓아야 합니다.</p>' : ''}
       ${r.closer ? `<p class="step">이번 생의 목표 ‘${G.eraOf(s).wishes[s.life.wish].name}’에 한 걸음 다가갔어요.</p>` : ''}
       ${r.gained ? `<p class="gain">이 일은 다음 생에서도 떠오를 거예요. 기억 카드 <b>‘${MEMORIES[r.gained].name}’</b>${josa(MEMORIES[r.gained].name, '을/를')} 얻었어요.</p>` : ''}
       ${n.fact ? `<p class="fact"><b>알아 두기</b> ${G.say(s, n.fact)}</p>${photo(`${s.life.era}.${n.id}`)}` : ''}
@@ -452,7 +452,7 @@ function open_(id, arg) {
   dialog.querySelector('[data-solve]')?.addEventListener('click', () => { dialog.close(); if (s.screen === 'result') act(() => G.next(s)); });
   dialog.querySelector('[data-title]')?.addEventListener('click', () => { dialog.close(); atTitle = true; render(); });
   dialog.querySelector('[data-reset]')?.addEventListener('click', (e) => {
-    if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '정말 지울까요? 한 번 더 누르면 지워요'; return; }
+    if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = '정말 지우시겠습니까? 한 번 더 누르면 지워집니다'; return; }
     s = s ? G.restart(s) : null; save(); dialog.close(); atTitle = true; render();
   });
   dialog.showModal(); dialog.scrollTop = 0;

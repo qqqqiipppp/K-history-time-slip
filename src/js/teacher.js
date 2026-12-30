@@ -28,8 +28,8 @@ app.innerHTML = `<div class="teacher">
     <div class="row"><button type="button" class="btn" id="big">QR 크게 보기</button><button type="button" class="btn quiet" id="copy">주소 복사하기</button></div>
   </div>
   <div class="panel answers">
-    <p class="fact"><b>알아 두기</b> 이 화면은 비밀번호가 없어요. 주소를 아는 학생은 정답을 볼 수 있으니, 학생에게는 QR이나 게임 주소만 알려 주세요.</p>
-    <p class="soft">주제마다 문제가 두 개 있어요. 하나를 틀리면 나중에 다른 문제로 다시 물어요. 보기의 차례는 게임에서 섞여요.</p>
+    <p class="fact"><b>알아 두기</b> 이 화면은 비밀번호가 없습니다. 주소를 아는 학생은 정답을 볼 수 있으니, 학생에게는 QR이나 게임 주소만 알려 주십시오.</p>
+    <p class="soft">주제마다 문제가 두 개 있습니다. 하나를 틀리면 나중에 다른 문제로 다시 묻습니다. 보기의 차례는 게임에서 섞입니다.</p>
     <div class="cards" id="list"></div>
   </div></div>`;
 
@@ -39,7 +39,7 @@ function draw() {
   const era = select.value;
   $('.qr').innerHTML = qr(link(era));
   $('.url').textContent = link(era);
-  $('#what').textContent = era ? `첫 화면에 ‘${ERAS[era].name}’ 단추가 나와요. 성별과 나이를 고르면 바로 시작해요.` : '게임 첫 화면이 열려요. 구석기부터 차례로 살거나 시대를 골라요.';
+  $('#what').textContent = era ? `첫 화면에 ‘${ERAS[era].name}’ 단추가 나옵니다. 성별과 나이를 고르면 바로 시작합니다.` : '게임 첫 화면이 열립니다. 구석기부터 차례로 살거나 시대를 고릅니다.';
   $('#list').innerHTML = (era ? [era] : ERA_ORDER).map(answers).join('');
   $('#copy').textContent = '주소 복사하기';
 }
@@ -53,6 +53,6 @@ select.addEventListener('change', () => { draw(); window.scrollTo(0, 0); });
 $('.qr').addEventListener('click', big);
 $('#big').addEventListener('click', big);
 $('#copy').addEventListener('click', async (e) => {
-  try { await navigator.clipboard.writeText(link(select.value)); e.target.textContent = '복사했어요'; } catch { e.target.textContent = '위의 주소를 길게 눌러 복사해 주세요'; }
+  try { await navigator.clipboard.writeText(link(select.value)); e.target.textContent = '복사했습니다'; } catch { e.target.textContent = '위의 주소를 길게 눌러 복사해 주십시오'; }
 });
 draw();

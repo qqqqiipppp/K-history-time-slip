@@ -78,13 +78,19 @@ test('도감, 생애록처럼 알려 주는 글은 명사형으로 끝나요', (
   }
 });
 
+test('퀴즈와 시대 설명은 ‘~습니다, ~습니까’로 말해요', () => {
+  const soft = (t) => /[가-힣]요[.?]/.test((t ?? '').replace(/“[^”]*”/g, ''));
+  for (const t of TOPICS) for (const q of t.q) assert.ok(!soft(q.ask) && !soft(q.why), q.ask);
+  for (const [id, era] of Object.entries(ERAS)) assert.ok(!soft(era.since) && !soft(era.birthNote), id);
+});
+
 test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 나갈 글이 온전해요', () => {
   const seen = new Set(); const jobs = new Map();
-  const look = (s, v) => {
+  const look = (s, v, formal) => {
     const text = G.say(s, v);
     assert.ok(text && !/\{(이름|어른|나)|undefined|NaN|\[object|\[\[|\]\]/.test(text), text);
-    // 큰따옴표 속 대사 말고는 '~해요'로 맞춰요.
-    assert.ok(!/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
+    // '나'의 이야기는 큰따옴표 속 대사 말고는 '~해요'로 맞춰요. 책과 작품의 소개는 '~습니다'예요.
+    assert.ok(formal || !/[가-힣](니다|했다|이다|한다|었다)\./.test(text.replace(/“[^”]*”/g, '')), text);
   };
   for (const [eraId, era] of Object.entries(ERAS)) {
     let early = 0; const N = 500;
@@ -119,7 +125,7 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
     look(s, n.title);
     if (n.text) look(s, n.text);
     if (n.fact) look(s, n.fact);
-    G.worksOf(s, n).forEach((w) => { look(s, w.story); w.people.forEach((p) => assert.equal(p.length, 2)); });
+    G.worksOf(s, n).forEach((w) => { look(s, w.story, true); w.people.forEach((p) => assert.equal(p.length, 2)); });
     if (n.type === 'passage') { look(s, n.ages); (typeof n.lines === 'function' ? n.lines(life) : n.lines).forEach((l) => look(s, l)); }
     if (n.type === 'quiz') assert.ok(G.quizView(s).story.some((k) => k.text.includes('class="key"')), `${life.quiz.topic} 읽은 이야기에 근거가 없어요`);
     if (n.type === 'job') assert.equal(G.jobs(s).length, 3);
