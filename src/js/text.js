@@ -23,3 +23,11 @@ const ids = (list) => list.split(',').flatMap((id) => (/\.[ab]$/.test(id) ? [id]
 // only를 주면 그 문제의 근거만 굵게 보여 줘요
 export const bold = (text, only) => text.replace(CLUE, (_, list, word) => (!only || ids(list).includes(only) ? `<strong class="key">${word}</strong>` : word));
 export const clues = (text) => [...text.matchAll(CLUE)].flatMap((m) => ids(m[1]));
+// 이야기에 나온 중요한 역사 낱말도 굵게 보여 줘요. seen에 든 낱말은 이 화면에서 이미 표시한 것이라 건너뛰어요.
+export function mark(html, words, seen = new Set()) {
+  const find = new RegExp(`(?<![가-힣])(?:${[...words].sort((a, b) => b.length - a.length).join('|')})`, 'g');
+  return html.split(/(<strong class="key">.*?<\/strong>|<[^>]*>)/).map((part) => {
+    if (part.startsWith('<strong class="key">')) for (const [w] of part.matchAll(find)) seen.add(w);
+    return part.startsWith('<') ? part : part.replace(find, (w) => { if (seen.has(w)) return w; seen.add(w); return `<strong class="key">${w}</strong>`; });
+  }).join('');
+}
