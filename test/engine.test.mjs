@@ -708,8 +708,8 @@ test('내줄 식량이 없으면 재산으로 채우고, 그것도 없으면 몸
 
 test('돌다리를 놓은 사람에게만 다리 이야기가 지어낸 것이라고 알려요', () => {
   const s = G.newGame(1); G.beginBirth(s, 'joseon2'); const { why } = ERAS.joseon2.nodes.signed;
-  assert.match(G.say(s, why), /나와 큰노미 이야기는 지어낸 것/);
-  s.life.flags['work.stone'] = 'paint'; assert.match(G.say(s, why), /나와 큰노미, 다리 이야기는 지어낸 것/);
+  assert.match(G.say(s, why), /나와 돌쇠 이야기는 지어낸 것/);
+  s.life.flags['work.stone'] = 'paint'; assert.match(G.say(s, why), /나와 돌쇠, 다리 이야기는 지어낸 것/);
 });
 
 test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는 기억을 고르지 않아요', () => {
