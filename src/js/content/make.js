@@ -53,10 +53,12 @@ export const left = (l) => l.heir?.stats ?? l.stats;
 export const thanks = (when, note) => ({ when: (l) => met(l, when), note });
 // ── 숨긴 잘못 ──
 // cost: 잘못한 일이 뒤 장면에서 돌아올 때 치르는 값. [조건, 상태 변화]
-export const cost = (...list) => (l) => Object.assign({}, ...list.filter(([when]) => met(l, when)).map(([, change]) => fx(change)));
-// admit: 그 잘못을 했을 때만 열리는 털어놓기 카드. own: 전생 기억으로 열리던 카드를 이번 생의 잘못으로도 열어요.
-export const admit = (when, not) => ({ own: true, note: '이번 생에 마음에 걸린 일을 털어놓는 길', when: (l) => met(l, when) && !(not && l.memory === not) });
-export const own = (card, when) => [card, { ...card, memory: undefined, ...admit(when, card.memory) }];
+export const WRONGS = new Set(); // '장면=선택지'로 모아 둔 숨긴 잘못들
+const wrong = (when) => when.split('|').forEach((x) => WRONGS.add(x));
+export const cost = (...list) => { list.forEach(([when]) => wrong(when)); return (l) => Object.assign({}, ...list.filter(([when]) => met(l, when)).map(([, change]) => fx(change))); };
+// admit: 그 잘못을 했을 때만 열리는 털어놓기 카드. own: 그 잘못을 한 사람에게는 털어놓기 카드를, 하지 않은 사람에게는 전생 기억으로 열리는 다른 말(kind)의 카드를 보여 줘요.
+export const admit = (when, not) => { wrong(when); return { own: true, note: '이번 생에 마음에 걸린 일을 털어놓는 길', when: (l) => met(l, when) && !(not && l.memory === not) }; };
+export const own = (card, when, kind = {}) => [{ ...card, ...kind, memory: card.memory, when: (l) => !met(l, when) }, { ...card, memory: undefined, ...admit(when) }];
 // 모든 시대에 똑같이 들어가는 장면
 export const END = {
   fate: { type: 'fate' },

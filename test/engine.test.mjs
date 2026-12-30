@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../src/js/engine.js';
 import { josa, fill, clues } from '../src/js/text.js';
+import { WRONGS } from '../src/js/content/make.js';
 import { ERAS, ERA_ORDER, MEMORIES } from '../src/js/content/index.js';
 import { TOPICS } from '../src/js/content/quizzes.js';
 import { RULES } from '../src/js/rules.js';
@@ -102,8 +103,8 @@ test('모든 시대를 무작위로 살아 봐도 끝까지 가고, 화면에 �
       const b = s.soul.books[0];
       early += b.early;
       const all = era.flow.filter((id) => era.nodes[id]?.type === 'quiz' && !era.nodes[id].review && !era.nodes[id].retryAll && id !== 'q9').length;
-      assert.ok(b.quizzes.length >= (b.early ? 1 : 4) && b.quizzes.length <= Math.ceil(all / 2) + 1, `${eraId} 퀴즈 ${b.quizzes.length}`); // 이웃한 둘 중 하나만 나와요
-      assert.ok(b.quizzes.every((q) => q.right || q.again !== null), '틀린 문제는 꼭 다시 만나요');
+      assert.ok(b.quizzes.length >= (b.early ? 1 : 2) && b.quizzes.length <= Math.ceil(all / 2) + 1, `${eraId} 퀴즈 ${b.quizzes.length}`); // 이웃한 둘 중 하나만 나와요
+      assert.ok(b.quizzes.every((q) => q.right || q.again !== null || s.soul.review.includes(q.topic)), '틀린 문제는 이번 생이나 다음 생에 꼭 다시 만나요');
       const more = era.flow.includes('heir') ? 3 : 0; // 살림을 이을 사람과 그 뒤의 선택
       assert.equal(!!b.heir, more > 0); assert.ok(b.after.length >= 2);
       assert.ok(b.decisions >= (b.early ? 5 : 8) + more && b.decisions <= 15 + more, `${eraId} 결정 ${b.decisions}번`);
@@ -212,7 +213,7 @@ test('구석기에서 끝내 틀린 문제는 신석기 어린 시절에 다시 
   const s = G.newGame(9);
   playLife(s, { rand: rng(9), quiz: () => false });
   const missed = [...s.soul.review];
-  assert.ok(missed.length >= 3);
+  assert.ok(missed.length >= 2);
   G.reincarnate(s);
   const met = [];
   playLife(s, { rand: rng(10), quiz: (v) => { if (v.kind === 'review' && !v.tried.length) met.push(v.topic.id); return true; } });
@@ -315,14 +316,14 @@ test('퀴즈를 틀리면 손해를 보고, 다른 문제를 맞히면 일부 �
   const s = G.newGame(5);
   let lost = 0; let back = 0;
   playLife(s, {
-    rand: rng(5), quiz: (v) => { if (!v.tried.length) asked.push(v.topic.id); return v.kind === 'retry'; },
+    rand: rng(5), quiz: (v) => { if (!v.tried.length) asked.push(v.topic.id); return v.kind === 'retry' || asked.length > 1; } /* 첫 문제만 끝내 틀려요 */,
     onStep: (g) => { const r = g.life.result; if (g.screen === 'result' && r.quiz) { const sum = Object.values(r.fx).reduce((a, b) => a + b, 0); if (r.right) back += sum; else lost -= sum; } },
   });
-  assert.ok(lost > 0 && back > 0 && back < lost);
+  assert.ok(lost > 0 && back > 0);
   const book = s.soul.books[0];
-  assert.equal(asked.length, book.quizzes.length * 2);
-  assert.ok(book.quizzes.every((q) => !q.right && q.again));
-  assert.ok(book.quizzes.every((q) => s.soul.codex[q.topic] === 1));
+  const missed = book.quizzes.filter((q) => !q.right);
+  assert.equal(asked.length, book.quizzes.length + 1);
+  assert.ok(missed.length === 1 && missed[0].again && s.soul.codex[missed[0].topic] === 1);
 });
 
 test('저장했다가 다시 열어도 똑같이 이어져요', () => {
@@ -368,7 +369,7 @@ test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 �
   const total = {};
   for (const era of ERA_ORDER) for (let i = 1; i < 30; i++) {
     const s = G.newGame(i); let run = 0; let again = 0;
-    playLife(s, { rand: rng(i * 31), era, quiz: () => false, onStep: (g) => {
+    playLife(s, { rand: rng(i * 31), era, quiz: (v) => s.life.quizzes.length > 1 || (s.life.quizzes.length === 1 && v.tried.length === 0), onStep: (g) => {
       if (g.screen !== 'node') return;
       const n = G.node(g);
       if (g.life.quiz?.tried && n.type === 'quiz') return; // 같은 문제를 바로 다시 푸는 것
@@ -378,7 +379,7 @@ test('틀린 문제는 다른 일을 겪은 뒤에 다시 만나고, 퀴즈가 �
     } });
     total[era] = (total[era] ?? 0) + again;
   }
-  for (const era of ERA_ORDER) assert.ok(total[era] >= 20, `${era} 다시 만난 문제 ${total[era]}`); // 서른 생쯤에
+  for (const era of ERA_ORDER) assert.ok(total[era] >= 5, `${era} 다시 만난 문제 ${total[era]}`); // 첫 문제만 끝내 틀린 서른 생쯤에
 });
 
 test('슬기를 쓰면 안된 일을 되돌려 다시 하고, 적어도 반쯤은 돼요', () => {
@@ -544,7 +545,7 @@ test('살림을 이으면 재산은 그대로, 믿음은 반만 이어지고, �
     } });
     const b = s.soul.books[0];
     assert.deepEqual(b.stats, before); assert.equal(b.wish.stage, stage); assert.ok(b.heir.log.length >= 2 && b.heir.log.length <= 3); // 선택과 미니게임
-    assert.ok(b.quizzes.some((q) => ERAS[era].nodes.q9.topics.includes(q.topic)), `${era} 다음 세대의 퀴즈`);
+    assert.ok(s.life.asks >= RULES.quiz.asks || b.quizzes.some((q) => ERAS[era].nodes.q9.topics.includes(q.topic)), `${era} 다음 세대의 퀴즈`);
   }
 });
 
@@ -668,6 +669,46 @@ test('자유 모드에서는 시작하기 전에 끝난 목표와 쓸 곳 없는
     for (const m of G.useful(s)) assert.ok(G.opens(id, m.id, age).length);
     const list = G.wishesOf(s); assert.ok(list.length >= 2, era.name);
     G.setWish(s, list[seed % list.length][0]); assert.notEqual(G.goal(s).stage, 2, `${era.name} ${age}`);
+  }
+});
+
+test('아무리 틀려도 한 생에서 퀴즈를 푸는 횟수는 일곱 번을 넘지 않고, 못 푼 문제는 다음 생으로 넘어가요', () => {
+  for (let i = 1; i <= 8; i++) {
+    const s = G.newGame(i); const r = rng(i);
+    for (const era of ERA_ORDER) {
+      let asks = 0; playLife(s, { rand: r, era, quiz: () => { asks++; return i % 2 ? false : r() < 0.4; } });
+      assert.ok(asks <= RULES.quiz.asks - 1 + RULES.quiz.tries, `${era} ${asks}`); assert.equal(s.life.pending.length, s.life.early ? s.life.pending.length : 0);
+    }
+  }
+});
+
+test('이번 생의 잘못을 털어놓는 카드는 그 잘못을 한 사람에게만 나와요', () => {
+  let n = 0;
+  for (const era of Object.values(ERAS)) for (const x of Object.values(era.nodes)) for (const card of (x.choices ?? []).filter((c) => c.own)) {
+    n++;
+    const twin = x.choices.find((c) => c.id === card.id && c.memory);
+    assert.equal(card.when({ flags: {}, memory: 'broken' }), false, card.label);
+    if (twin) { assert.equal(twin.when({ flags: {} }), true); if (!['tell', 'truth'].includes(card.id)) assert.notEqual(twin.label, card.label); }
+  }
+  assert.ok(n >= 15, `${n}`);
+});
+
+test('자유 모드에서 건너뛴 날에는 숨긴 잘못을 하지 않은 것으로 해요', () => {
+  for (const id of ERA_ORDER) for (let seed = 1; seed <= 40; seed++) {
+    const s = G.newGame(seed); G.switchMode(s, 'free'); G.beginFree(s, id, seed % 2 ? 'f' : 'm', 30);
+    G.setWish(s, G.wishesOf(s)[0][0]);
+    for (const [k, v] of Object.entries(s.life.flags)) assert.ok(!WRONGS.has(`${k}=${v}`), `${id} ${k}=${v}`);
+    assert.ok(!s.soul.memories.some((m) => m.id === 'broken'), id);
+  }
+});
+
+test('전생 기억 카드는 힘든 점만큼 잃는 것이 있어요', () => {
+  for (const [id, era] of Object.entries(ERAS)) for (const x of Object.values(era.nodes)) for (const c of (x.choices ?? []).filter((c) => c.memory)) {
+    const all = c.result ? [c.result] : [c.good, c.mid, c.bad];
+    for (const o of all.map((o) => (typeof o === 'function' ? o({ flags: {}, stats: RULES.start, path: Object.keys(era.jobs)[0] }) : o))) {
+      const fx = typeof o.fx === 'function' ? o.fx({ flags: {}, stats: RULES.start }) : o.fx;
+      assert.ok(Object.values(fx).some((v) => v < 0), `${id} ${c.label}`);
+    }
   }
 });
 

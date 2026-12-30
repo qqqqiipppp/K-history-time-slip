@@ -2,7 +2,7 @@
 import { RULES } from './rules.js';
 import { bold, clues, fill, josa } from './text.js';
 import { ERAS, ERA_ORDER, TALENTS, MEMORIES } from './content/index.js';
-import { KIN } from './content/make.js';
+import { KIN, WRONGS } from './content/make.js';
 import { TOPICS } from './content/quizzes.js';
 import { WORKS } from './content/works.js';
 
@@ -160,7 +160,11 @@ function fastForward(s, again) {
     const n = node(s);
     if ((n.age ?? n.until ?? 0) >= life.startAge || n.type === 'fate') break;
     if (n.type !== 'quiz') read(s, n.text, n.lines, n.why);
-    if (n.type === 'choice') choose(s, pick(s, choices(s).filter((c) => !c.memory)).id);
+    if (n.type === 'choice') {
+      const list = choices(s).filter((c) => !c.memory);
+      const good = list.filter((c) => !WRONGS.has(`${n.id}=${c.id}`) && !outcomesOf(life, c).some((o) => o.memory === 'broken')); // 고르지도 않은 잘못으로 벌받지 않게 해요
+      choose(s, pick(s, good.length ? good : list).id);
+    }
     else if (n.type === 'job') setJob(s, (again ? pick(s, jobs(s)) : jobs(s)[0]).id);
     else if (n.type === 'mini') finishMini(s, 1 + Math.floor(rand(s) * 2));
     else if (n.type === 'quiz') life.quiz = null;
@@ -302,7 +306,7 @@ export function setFocus(s, k) {
 // 틀린 문제는 다른 장면을 하나 이상 겪은 뒤, 퀴즈가 잇달아 나오지 않는 자리에서 다시 물어요.
 function canRecall(s, after) {
   const { life } = s;
-  return life.pending.length > 0 && life.idx < eraOf(s).flow.indexOf('death') && knows(life, life.pending[0], other(life, life.pending[0])) && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
+  return life.pending.length > 0 && canAsk(life) && life.quizzes.length > 1 && life.idx < eraOf(s).flow.indexOf('death') && knows(life, life.pending[0], other(life, life.pending[0])) && !life.early && life.idx > (life.missedAt ?? 0) && node(s).type !== 'quiz' && !['quiz', 'fate'].includes(after.type);
 }
 function enter(s) {
   s.screen = 'node';
@@ -526,8 +530,15 @@ export function write(s, text) {
 
 // ── 퀴즈 ──
 // kind: new(새 문제) / retry(이번 생에서 틀린 주제를 다른 문제로) / review(앞선 생에서 끝내 틀린 주제)
+// 틀릴수록 퀴즈가 늘어 이야기가 묻히지 않게, 한 생에서 퀴즈를 푼 횟수가 차면 새로 내지 않아요. 풀던 문제는 끝까지 풀어요.
+const canAsk = (life) => (life.asks ?? 0) < RULES.quiz.asks;
+function shelve(s, topic) { s.soul.review.push(topic); (s.soul.stories ??= {})[topic] = about(s.life, topic); } // 다음 생에서 다시 만나요
 function enterQuiz(s, n) {
   const { life } = s;
+  if (!canAsk(life)) {
+    if (n.retryAll) life.pending.splice(0).forEach((t) => shelve(s, t));
+    return advance(s);
+  }
   if (n.review) {
     if (s.soul.review.length) startQuiz(s, s.soul.review.shift(), 'review'); else advance(s);
   } else if (n.recall || (n.retryAll && life.pending.length)) {
@@ -592,6 +603,7 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
   const tried = life.quiz.tried ?? []; // 틀릴 때마다 조금씩 손해를 보고, 고른 보기를 지운 채 바로 다시 풀어요
   const last = tried.length + 1 >= RULES.quiz.tries; // 세 번 틀리면 답을 알려 줘요
   const R = RULES.quiz;
+  life.asks = (life.asks ?? 0) + 1;
   let fx = {};
   if (kind === 'new') {
     let entry = life.quizzes.find((q) => q.topic === topic);
@@ -607,7 +619,7 @@ export function answer(s, i) { // 0번 보기가 늘 정답이고, 화면에는 
     entry.again = right;
     // 생이 끝난 뒤에는 상태값 대신 도감만 열려요
     if (right && !node(s).retryAll) fx = addFx(life, Object.fromEntries(Object.entries(entry.lost).map(([k, v]) => [k, Math.ceil(v * R.recover)])), '틀렸던 문제를 다시 맞혀서');
-    if (!right) { soul.review.push(topic); (soul.stories ??= {})[topic] = about(life, topic); }
+    if (!right) shelve(s, topic);
   } else if (kind === 'review' && (right || !tried.length)) fx = addFx(life, { morale: right ? R.right : -R.right }, `퀴즈를 ${right ? '맞혀서' : '틀려서'}`);
   if (right) soul.codex[topic] = 1;
   const wit = right && !tried.length && !node(s).retryAll && (life.wit ?? 0) < RULES.wit;
