@@ -185,7 +185,7 @@ function past() { // 자유 모드에서 건너뛴 어린 시절
   show(`${picture(G.eraOf(s).home)}<div class="panel"><p class="when">${life.startAge}대가 되기까지</p><h2>지나온 날들</h2>
     <ul class="days">${life.log.slice(-5).map((l) => `<li><strong>${l.age}살</strong> ${l.text}</li>`).join('') || '<li>아직은 이야기가 시작되기 전이에요.</li>'}</ul>
     ${job ? `<p class="gain">지금 하는 일: <b>${job.name}</b>. ${job.desc}</p>` : ''}
-    ${G.learned(s).length ? `<h3>그동안 알게 된 것</h3><ul class="days">${G.learned(s).map((k) => `<li><strong>${k.title}</strong> ${teller()(k.text)}</li>`).join('')}</ul>` : ''}
+    ${G.learned(s).length ? `<h3>그동안 알게 된 것</h3><ul class="days">${G.learned(s).map((k) => `<li>${teller()(k.text)}</li>`).join('')}</ul>` : ''}
     <div class="row"><button class="btn" data-id="x">여기서부터 살아가기</button></div></div>`);
   on('[data-id]', () => act(() => G.startNow(s)));
 }

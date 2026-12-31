@@ -192,10 +192,10 @@ export function startNow(s) { enter(s); }
 // 건너뛴 이야기에서 퀴즈의 근거가 되는 문장만 모아 '지나온 날들'에서 읽게 해요
 export const learned = (s) => s.life.known.map((k) => {
   const text = k.text.split('\n').flatMap((line) => {
-    const all = line.split(/(?<=[.!?][”’]?) (?![^[]*\]\])/);
-    return all.filter((x, i) => x.includes('[[') || all[i + 1]?.includes('[[')); // 같은 문단의 바로 앞 문장도 있어야 무슨 말인지 알 수 있어요
+    const all = line.split(/(?<=[.!?][”’]?(?:\]\])?) (?!하고 |[^[]*\]\])/);
+    return all.slice(0, all.findLastIndex((x) => x.includes('[[')) + 1); // 문단 처음부터 있어야 언제, 누구 이야기인지 알 수 있어요
   }).join(' ');
-  return { title: k.title, text: bold(text.includes('“') === text.includes('”') ? text : text.replace(/[“”]/g, '')) }; // 대사에서 떼면 짝 없는 따옴표가 남아요
+  return { text: bold(text.includes('“') === text.includes('”') ? text : text.replace(/[“”]/g, '')) }; // 대사에서 떼면 짝 없는 따옴표가 남아요
 });
 
 // ── 직업: 앞선 선택, 재능, 상태, 태어난 집, 전생의 버릇을 더해 어울리는 일을 골라요 ──
