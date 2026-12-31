@@ -284,8 +284,8 @@ function wish() {
     html: `${old ? `<p class="gain">목표 ‘${old}’${josa(old, '을/를')} 벌써 이루었어요! 이룬 것은 생애록에 그대로 남아요.</p>` : ''}
     ${empty ? '<p class="gain">지난 생에서 가져온 기억이 없습니다. 기억이 없어도 이번 생을 끝까지 살 수 있습니다. 누군가와 나누거나, 누군가를 돌보거나 가르치면 그 일이 다음 생의 기억이 됩니다.</p>' : ''}
     <p>‘${s.life.name}’${josa(s.life.name, '은/는')} ${old ? '남은 날에 무엇을 더' : '무엇을'} 이루며 살고 싶을까요? 살면서 목표를 이루면 알려 줍니다. 정답은 없습니다. 이루지 못해도 이야기는 끝까지 이어집니다.</p>`,
-    foot: list.map(([id, w]) => pickBtn(`data-id="${id}"`, w.name, w.desc)).join('') });
-  on('.pick', (id) => act(() => G.setWish(s, id)));
+    foot: list.map(([id, w]) => pickBtn(`data-id="${id}"`, w.name, '자세히 보기')).join('') });
+  on('.pick', (id) => open_('wish', id));
 }
 
 function look() { // 나이대가 바뀔 때: 그림과 막대로 지금 상태를 보고 힘쓸 일을 하나 골라요. 달라진 까닭과 숫자는 접어 둬요
@@ -557,6 +557,10 @@ function about() {
   ];
 }
 const DIALOGS = {
+  wish: (id) => { // 목표를 누르면 설명을 크게 보여 주고, 여기서 정해요
+    const w = G.eraOf(s).wishes[id];
+    return [w.name, `<p class="goal">${w.desc}</p><div class="row">${btn('다른 목표 보기', 'data-back', true)}${btn('이 목표로 정하기', `data-wish="${id}"`)}</div>`];
+  },
   me: (id) => { // 누른 것을 맨 위에 보여 줘요
     const list = about().sort((a, b) => (b[0] === id) - (a[0] === id));
     return [s.life.heir?.name ?? s.life.name, `<dl class="about">${list.map(([k, name, text]) => `<div class="${k === id ? 'on' : ''}"><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>`];
@@ -591,11 +595,13 @@ const DIALOGS = {
     <div class="row"><button class="btn quiet" data-title>첫 화면으로 가기</button><button class="btn quiet" data-reset>처음부터 다시 하기</button></div>`],
 };
 function open_(id, arg) {
-  const [head, body] = DIALOGS[id](arg);
+  const [head, body] = DIALOGS[id](arg); const shown = performance.now(); // 연달아 눌러 목표가 바로 정해지지 않게 견줘요
   dialog.innerHTML = `<div class="dhead"><h2>${head}</h2><button type="button" data-close>닫기</button></div>${body}`;
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.querySelectorAll('[data-pace]').forEach((b) => b.addEventListener('click', () => { pace = b.dataset.pace; save(); dialog.querySelectorAll('[data-pace]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
   dialog.querySelectorAll('.past').forEach((x) => flip(x));
+  dialog.querySelector('[data-back]')?.addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-wish]')?.addEventListener('click', (e) => { if (performance.now() < shown + 450) return; dialog.close(); act(() => G.setWish(s, e.target.dataset.wish)); });
   dialog.querySelector('[data-solve]')?.addEventListener('click', () => { dialog.close(); if (s.screen === 'result') act(() => G.next(s)); });
   dialog.querySelector('[data-title]')?.addEventListener('click', () => { dialog.close(); atTitle = true; render(); });
   dialog.querySelector('[data-reset]')?.addEventListener('click', (e) => {
