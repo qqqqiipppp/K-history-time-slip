@@ -5,23 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>70만 년째 환생 중이지만 매번 새롭습니다</title>
 <meta name="description" content="구석기부터 다시 태어나며 한국사를 살아 보는 인생 시뮬레이션 게임">
-<meta name="theme-color" content="#14202b">
+<meta name="theme-color" content="#172d32">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/skin.css">
-<link rel="stylesheet" href="css/layout.css">
+<link rel="preload" href="assets/font/gowun-batang-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 <header class="top">
   <strong class="brand">70만 년째 환생 중</strong>
   <button type="button" class="now" data-open="line" hidden></button>
-  <nav>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">메뉴</button>
+  <nav id="nav">
     <button type="button" data-open="codex">도감</button>
     <button type="button" data-open="books">지난 생</button>
     <button type="button" data-open="menu">설정</button>
-    <button type="button" id="full" aria-label="전체 화면" hidden>⛶<span> 전체 화면</span></button>
+    <button type="button" id="full" hidden>전체 화면</button>
   </nav>
 </header>
-<main id="app" tabindex="-1"></main>
+<main id="app">
+  <figure id="pic" hidden><div class="shot"></div><button type="button" id="pause" hidden></button></figure>
+  <div id="bar" hidden></div>
+  <section class="panel">
+    <div class="heading"><h1 tabindex="-1"></h1><button type="button" id="more" hidden></button></div>
+    <div class="body"><article tabindex="0" aria-label="이야기"></article><footer></footer></div>
+  </section>
+</main>
 <dialog id="dialog"></dialog>
 <noscript>이 게임은 자바스크립트를 켜야 할 수 있어요.</noscript>
 <script type="module" src="js/main.js"></script>

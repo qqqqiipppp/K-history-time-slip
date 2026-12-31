@@ -10,6 +10,8 @@ import { RULES } from '../src/js/rules.js';
 import { art } from '../src/js/skin.js';
 import { PHOTOS } from '../src/js/content/photos.js';
 import { RECORDS } from '../src/js/content/records.js';
+import { ageName, faceOf, imageOf } from '../src/js/images.js';
+import { goodNames, imageList } from '../tools/images.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { playLife, rng } from './play.mjs';
 
@@ -856,4 +858,45 @@ test('이어지는 생에서는 앞에 쓴 이름이 다시 나오지 않아요'
     const s = G.newGame(i); s.soul.books.push({ name: m[0] }); G.beginBirth(s, 'goryeo2');
     assert.notEqual(s.life.given.m, m[0]);
   }
+});
+
+test('결과 화면에는 고르기 전에 읽은 글이 그대로 남아요', () => {
+  const rand = rng(3); const s = G.newGame(3); let seen = 0;
+  G.beginBirth(s); G.setGender(s, 'f'); G.setWish(s, G.wishesOf(s)[0][0]);
+  for (let i = 0; i < 300 && s.screen !== 'book'; i++) {
+    const n = s.screen === 'look' ? null : G.node(s);
+    if (s.screen === 'result') G.next(s);
+    else if (!n) G.setFocus(s, G.lookBack(s).find((x) => x.plus).k);
+    else if (n.type === 'passage') G.advance(s);
+    else if (n.type === 'quiz') G.answer(s, 0);
+    else {
+      const read = { title: G.say(s, n.title), text: G.say(s, n.text) };
+      if (n.type === 'mini') G.finishMini(s, 2);
+      else if (n.type === 'job') G.setJob(s, G.jobs(s)[0].id);
+      else { const list = G.choices(s); G.choose(s, list[Math.floor(rand() * list.length)].id); }
+      assert.equal(s.life.result.scene.title, read.title); assert.equal(s.life.result.scene.text, read.text); seen++;
+    }
+  }
+  assert.ok(seen > 8);
+});
+
+test('장면 그림: 결과, 장면, 장소, 시대 순서로 찾고 다른 결과의 그림은 쓰지 않아요', () => {
+  const at = { era: 'joseon2', scene: 'wall', node: 'crane', choice: 'jeong', grade: 'bad' };
+  const all = ['joseon2/default', 'joseon2/locations/wall', 'joseon2/scenes/crane', 'joseon2/results/crane.jeong', 'joseon2/results/crane.jeong.bad'];
+  for (let i = 1; i <= all.length; i++) assert.equal(imageOf(at, all.slice(0, i)), all[i - 1]);
+  assert.equal(imageOf(at, ['joseon2/results/crane.jeong.good', 'joseon2/results/crane.other', 'joseon1/default', 'neo/locations/wall']), undefined);
+  assert.equal(imageOf({ ...at, choice: undefined }, ['joseon2/results/crane.jeong']), undefined);
+});
+
+test('캐릭터 그림: 나이와 성별에 맞는 것만, 시대에 맞는 것부터 골라요', () => {
+  assert.deepEqual([0, 6, 7, 12, 13, 19, 20, 49, 50, 80].map(ageName), ['baby', 'baby', 'child', 'child', 'youth', 'youth', 'adult', 'adult', 'old', 'old']);
+  assert.equal(faceOf('neo', 'f', 30, ['characters/f.adult', 'characters/neo.f.adult']), 'characters/neo.f.adult');
+  assert.equal(faceOf('neo', 'f', 30, ['characters/m.adult', 'characters/f.old', 'characters/bronze.f.adult']), undefined);
+});
+
+test('그림 이름: 넣어 둔 그림은 모두 게임에 나오는 이름이고, 틀린 이름은 찾아내요', async () => {
+  assert.deepEqual((await imageList('src/assets/images')).problems, []);
+  const good = goodNames();
+  assert.ok(good.has('joseon2/scenes/crane') && good.has('common/title'));
+  assert.ok(!good.has('joseon2/scenes/carne') && !good.has('joseon/default'));
 });

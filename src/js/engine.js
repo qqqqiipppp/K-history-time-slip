@@ -219,6 +219,7 @@ const tie = (s, id) => ((s.life.name.charCodeAt(0) * 31 + id.charCodeAt(0) * 17 
 export function setJob(s, id) {
   const { life } = s;
   const n = node(s);
+  const scene = told(s, n);
   const best = jobs(s)[0].id === id;
   const j = eraOf(s).jobs[id];
   life.path = id;
@@ -229,7 +230,7 @@ export function setJob(s, id) {
   const fx = addFx(life, merge({ ...j.fx }, best ? RULES.job.best : {}), `‘${j.name}’ 일을 시작해서`);
   const text = say(s, j.text) + (best ? ' 처음 하는데도 오래 해 온 일처럼 손에 익었어요.' : '');
   life.log.push({ age: n.age, text: say(s, j.log), key: false });
-  life.result = { label: j.name, grade: null, text, fx, gained: null };
+  life.result = { scene, label: j.name, grade: null, text, fx, gained: null };
   s.screen = 'result';
 }
 
@@ -453,6 +454,8 @@ export function redo(s) {
   s.life.wit -= 1;
   choose(s, id, true);
 }
+// 고르기 전에 읽은 글. 고른 뒤에는 이름이나 상태가 바뀌어 글이 달라질 수 있어서, 결과와 함께 보여 줄 글을 그대로 남겨요
+const told = (s, n) => ({ title: say(s, n.title), text: say(s, n.text), why: say(s, n.why) });
 export function choose(s, id, again = false) {
   const { life } = s;
   const before = life.wit ? JSON.stringify({ life, memories: s.soul.memories }) : null;
@@ -462,6 +465,7 @@ export function choose(s, id, again = false) {
   const c = list.find((x) => x.id === id);
   let grade = null;
   let o;
+  const scene = told(s, n);
   life.decisions += 1;
   if (c.check) {
     const { p } = odds(life, c.check);
@@ -496,7 +500,7 @@ export function choose(s, id, again = false) {
   }
   life.next = o.next ?? null;
   life.cared = (fx.health ?? 0) > 0;
-  life.result = { label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work, short: paid.short };
+  life.result = { scene, label: say(s, c.label), grade, text, fx, gained, again, closer: closer(was, goal(s)), work: o.work, short: paid.short };
   if (grade === 'bad' && before) life.redo = { before, id };
   s.screen = 'result';
 }
@@ -517,6 +521,7 @@ function takeOver(s, id) {
 export function finishMini(s, score, great = 0) {
   const { life } = s;
   const n = node(s);
+  const scene = told(s, n);
   const was = goal(s);
   const o = score === null ? n.skip : n.scores[score];
   Object.assign(life.flags, { [n.id]: score ?? 1 }, o.flags);
@@ -535,7 +540,7 @@ export function finishMini(s, score, great = 0) {
     merge(fx, addFx(life, { skill: 1 }, '탁월한 솜씨가 나와서'));
     more = `탁월한 순간이 ${great}번이나 있었어요! 손이 그 느낌을 기억해요.`;
   }
-  life.result = { label: n.title, text: say(s, o.text), fx, score, more, closer: closer(was, goal(s)) };
+  life.result = { scene, label: n.title, text: say(s, o.text), fx, score, more, closer: closer(was, goal(s)) };
   s.screen = 'result';
 }
 

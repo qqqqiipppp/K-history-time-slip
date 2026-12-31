@@ -32,10 +32,11 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 
 | 바꾸고 싶은 것 | 파일 |
 | --- | --- |
-| 그림 | `src/js/skin.js` (넣는 법: `src/assets/art/README.md`) |
+| 장면 그림, 캐릭터 그림 | `src/assets/images/`에 정해진 이름으로 넣기 (넣는 법: `src/assets/images/README.md`) |
+| 그림이 없을 때 나오는 임시 그림 | `src/js/skin.js` |
+| 그림 위에 겹치는 움직임 | `src/js/effects.js` |
 | 유물과 유적 사진 | `src/js/content/photos.js` (출처: `docs/photos.md`) |
-| 색, 글꼴 | `src/css/skin.css` |
-| 배치 | `src/css/layout.css` |
+| 게임 화면의 색, 글꼴, 배치 | `src/css/game.css` |
 | 시대마다의 이야기, 직업, 선택지, 퀴즈 | `src/js/content/` 안의 시대 파일 (예: `joseon2.js`는 조선 후기) |
 | 하늘에서 내려다보기 | 시대 파일의 `above` (다음 세대로 이어 사는 시대는 `heir`부터 `above2`까지) |
 | 시대 순서 | `src/js/content/index.js` |
@@ -43,6 +44,6 @@ npm run build    # dist/ 만들기와 파일 연결 검사
 | 기억 카드, 재능 | `src/js/content/index.js` |
 | 확률, 처음 상태값, 직업 점수 | `src/js/rules.js` |
 | 미니게임 | `src/js/minigames.js` |
-| 교사용 화면 | `src/js/teacher.js`, `src/css/teacher.css` (QR 만들기: `src/js/vendor/qrcode.js`, MIT 라이선스) |
+| 교사용 화면 | `src/js/teacher.js`, `src/css/`의 `skin.css`, `layout.css`, `teacher.css` (QR 만들기: `src/js/vendor/qrcode.js`, MIT 라이선스) |
 
 장면, 문구, 미니게임을 고치기 전에 `docs/making-guide.md`의 만드는 기준을 먼저 읽어 주세요. 역사 근거와 아직 확인하지 못한 점은 `docs/history-notes.md`에 있어요.

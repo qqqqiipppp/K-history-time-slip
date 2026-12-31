@@ -1,0 +1,12 @@
+{
+  "joseon2/scenes/crane": {
+    "alt": "화성 공사장에서 일꾼들이 양쪽 물레를 돌려 돌을 들어 올리는 모습",
+    "focus": "50% 45%",
+    "effects": [["light", 0, 0, 960, 290], ["birds", 414, 36], ["shine", 490, 142]]
+  },
+  "joseon2/locations/school": {
+    "alt": "서당에서 훈장님과 아이들이 낮은 책상 앞에 앉아 글을 읽는 모습",
+    "focus": "50% 60%",
+    "effects": [["light", 360, 0, 280, 180], ["sleep", 680, 144]]
+  }
+}

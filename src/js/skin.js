@@ -1,13 +1,4 @@
-// 그림을 바꾸는 곳이에요. assets/art/ 에 그림을 넣고 아래 주소를 적으면 기본 그림 대신 보여요.
-// 예) camp: 'assets/art/camp.webp'   권장 크기: 가로 1200 × 세로 900 (가운데에 중요한 것을 두세요)
-export const ART = {
-  // 구석기: camp, river, night, plain, snow, fire
-  // 신석기: village, forest, kiln, field, river, snow, night, fire
-  // 그 뒤 시대: dolmen(고인돌), town(초가 마을), wall(성), market(장터), port(포구), sea(바다), room(방 안), school(배움터), temple(절), street(근대 거리)
-  // 공통: soul(되돌아보는 길), title(첫 화면)
-  // 시대마다 다른 그림을 쓰려면 'paleo.river', 'neo.river'처럼 적어요.
-};
-
+// 새 그림이 없는 장면에 나오는 임시 그림이에요. 새 그림을 넣는 법은 assets/images/README.md에 있어요.
 const PALETTES = {
   camp: ['#2b3d52', '#c96f3b', '#3c4a3f', '#26302a'], river: ['#9fc3cf', '#e9ddc0', '#5f7f78', '#33524f'],
   night: ['#0c1526', '#22314f', '#1a2838', '#0f1a26'], plain: ['#b9ced6', '#efe3c4', '#8f9a68', '#5d6b43'],
@@ -114,14 +105,21 @@ const PROPS = {
   title: () => stars(34) + '<circle cx="380" cy="62" r="24" fill="#f4e3b8"/>' + tent(110, 246, 1, '#5b4636') + hut(372, 250, 1.1, '#6b5137') + flame(240, 264, 1.1) + person(200, 268, .85, '#0b1016') + person(284, 268, .85, '#0b1016'),
 };
 
-export function art(scene, era, alt = '') {
-  const src = ART[`${era}.${scene}`] ?? ART[scene];
-  if (src) return `<img src="${src}" alt="${alt}">`;
+export function art(scene, era) {
   const [a, b, c, d] = PALETTES[scene];
   const id = `sky-${scene}`;
-  return `<svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="480" height="300" fill="url(#${id})"/><path d="M0 180l80-62 66 44 92-84 98 92 62-40 82 56v114H0z" fill="${c}" opacity=".75"/><path d="M0 216q120-28 240-8t240-6v98H0z" fill="${d}"/>${PROPS[scene](era)}</svg>`;
+  return `<svg viewBox="${scene === 'sky' ? '0 0 480 300' : '0 116 480 170'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="480" height="300" fill="url(#${id})"/><path d="M0 180l80-62 66 44 92-84 98 92 62-40 82 56v114H0z" fill="${c}" opacity=".75"/><path d="M0 216q120-28 240-8t240-6v98H0z" fill="${d}"/>${PROPS[scene](era)}</svg>`;
 }
 
+// 캐릭터 그림이 아직 없을 때 나오는 임시 얼굴 (가로세로 12칸). #머리 o살 .눈 =옷
+const FACES = {
+  f: ['   ######   ', '  ########  ', ' ########## ', ' ##oooooo## ', ' ##oooooo## ', ' ##o.oo.o## ', ' ##oooooo## ', ' ###oooo### ', ' ## oooo ## ', '  ========  ', ' ========== ', ' ========== '],
+  m: ['    ####    ', '   ######   ', '  ########  ', '  ##oooo##  ', '  #oooooo#  ', '  oo.oo.oo  ', '  oooooooo  ', '   oooooo   ', '    oooo    ', '  ========  ', ' ========== ', ' ========== '],
+};
+export function faceArt(gender, age) {
+  const color = { '#': age >= 50 ? '#b9b4aa' : '#2b211c', o: '#e7b88c', '.': '#2b211c', '=': gender === 'f' ? '#b8694b' : '#3f7486' };
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${FACES[gender].flatMap((row, y) => [...row].map((k, x) => (color[k] ? `<path d="M${x} ${y}h1v1h-1z" fill="${color[k]}"/>` : ''))).join('')}</svg>`;
+}
 // 돌아보기에 쓰는 상태 그림
 const ICONS = {
   health: '<path d="M24 41C10 31 5 24 5 16.5a9.5 9.5 0 0 1 19-2.5a9.5 9.5 0 0 1 19 2.5C43 24 38 31 24 41z" fill="#c8553d"/><path d="M11 17a5 5 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
