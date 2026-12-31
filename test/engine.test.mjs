@@ -231,7 +231,7 @@ test('시대마다 상태가 높을 때와 낮을 때만 열리는 선택지가 
     const life = { ...s.life, path: Object.keys(era.jobs)[0] };
     const later = (flags) => Object.values(era.nodes).flatMap((n) => [n.text, n.lines].map((x) => (typeof x === 'function' ? [x({ ...life, flags })].flat().join(' ') : ''))).join(' ');
     const opened = Object.values(era.nodes).flatMap((n) => (n.choices ?? []).filter((c) => c.shut).map((c) => [n, c]));
-    assert.ok(opened.some(([, c]) => c.shut.includes('열렸을')) && opened.some(([, c]) => c.shut.includes('보였을')) && opened.length >= 4, id);
+    assert.ok(opened.every(([, c]) => c.shut.includes('다면 고를 수 있었던 일')) && opened.some(([, c]) => /지쳐서|빠져서|덜 쌓여서|모자라서|서툴러서|적어서/.test(c.note)) && opened.some(([, c]) => !/지쳐서|빠져서|덜 쌓여서|모자라서|서툴러서|적어서/.test(c.note)) && opened.length >= 4, id);
     for (const [n, c] of opened) assert.notEqual(later({ [n.id]: c.id, ...G.outcomesOf(life, c)[0].flags }), later({}), `${id} ${n.id}.${c.id} 뒷이야기`);
   }
 });

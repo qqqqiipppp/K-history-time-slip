@@ -23,8 +23,8 @@ export const is = (life, id, v) => life.flags[id] === v;
 const OPENS = { h: ['몸이 튼튼해서', '몸이 조금 지쳐서'], m: ['기운이 넘쳐서', '기운이 조금 빠져서'], t: ['믿어 주는 사람이 많아서', '아직 믿음이 덜 쌓여서'], f: ['먹을 것이 넉넉해서', '먹을 것이 모자라서'], s: ['솜씨가 좋아서', '아직 솜씨가 서툴러서'], w: ['재산이 넉넉해서', '가진 재산이 적어서'] };
 const if_ = (t) => `${t.slice(0, -2)}${String.fromCharCode(t.at(-2).charCodeAt() + 20)}다면`; // 넉넉해서 → 넉넉했다면
 const busy = (l, not) => !!not && not.split('|').some((x) => (x.includes('=') ? met(l, x) : l.memory === x));
-export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !busy(l, not), note: `${OPENS[k][0]} 열린 길`, shut: `${if_(OPENS[k][0])} 열렸을 길` });
-export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !busy(l, not), note: `${OPENS[k][1]} 보이는 길`, shut: `${if_(OPENS[k][1])} 보였을 길` });
+export const hi = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] >= n && !busy(l, not), note: `${OPENS[k][0]} 고를 수 있음`, shut: `${if_(OPENS[k][0])} 고를 수 있었던 일` });
+export const lo = (k, n, not) => ({ when: (l) => l.stats[KEYS[k]] <= n && !busy(l, not), note: `${OPENS[k][1]} 고를 수 있음`, shut: `${if_(OPENS[k][1])} 고를 수 있었던 일` });
 // 지난 선택이 뒤에서 돌아오는 글: [장면, 선택지, 글]. again은 다음 장면 글의 앞에 붙여요.
 export const later = (life, ...rows) => rows.filter(([id, v]) => is(life, id, v)).map((r) => r[2]);
 export const again = (life, ...rows) => later(life, ...rows).map((t) => `${t} `).join('');
@@ -82,7 +82,7 @@ export const WRONGS = new Set(); // '장면=선택지'로 모아 둔 숨긴 잘�
 const wrong = (when) => when.split('|').forEach((x) => WRONGS.add(x));
 export const cost = (...list) => { list.forEach(([when]) => wrong(when)); return (l) => Object.assign({}, ...list.filter(([when]) => met(l, when)).map(([, change]) => fx(change))); };
 // admit: 그 잘못을 했을 때만 열리는 털어놓기 카드. own: 그 잘못을 한 사람에게는 털어놓기 카드를, 하지 않은 사람에게는 전생 기억으로 열리는 다른 말(kind)의 카드를 보여 줘요.
-export const admit = (when, not) => { wrong(when); return { own: true, note: '이번 생에 마음에 걸린 일을 털어놓는 길', when: (l) => met(l, when) && !(not && l.memory === not) }; };
+export const admit = (when, not) => { wrong(when); return { own: true, note: '이번 생에 후회한 일을 털어놓을 기회', when: (l) => met(l, when) && !(not && l.memory === not) }; };
 export const own = (card, when, kind = {}) => [{ ...card, ...kind, memory: card.memory, when: (l) => !met(l, when) }, { ...card, memory: undefined, ...admit(when) }];
 // 모든 시대에 똑같이 들어가는 장면
 export const END = {

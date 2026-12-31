@@ -20,7 +20,7 @@ const ROUND = [[240, 40], [300, 52], [342, 96], [350, 150], [322, 204], [270, 23
 const POINT = [[240, 16], [262, 70], [278, 122], [284, 176], [258, 196], [252, 246], [228, 246], [222, 196], [196, 176], [202, 122], [218, 70]]; // 슴베찌르개
 const SPOTS = [2, 9, 3, 8, 4]; // 한 번씩 때리는 자리 (ROUND의 번호)
 export const knap = {
-  how: '두 돌이 맞닿을 때 ‘때리기’를 눌러요. 막대 한가운데 흰 줄에 딱 맞으면 더 날카로운 뗀석기가 돼요!',
+  how: '두 돌이 맞닿을 때 ‘때리기’를 누릅니다. 막대 한가운데 흰 줄에 딱 맞으면 더 날카로운 뗀석기가 됩니다.',
   play(box, done, opts = {}) {
     let hits = 0; let great = 0; let turn = 0; let x = 0; let dir = 1; let blow = null; let practice = true;
     const el = h(`<div class="game"><p class="score" aria-live="polite">연습 한 번 해 볼까요?</p>
@@ -85,7 +85,7 @@ export const knap = {
 
 // ── 막집 짓기: 가지를 세워 뼈대를 만들고, 바람 드는 틈을 가죽과 풀로 덮어요 ──
 export const hut = {
-  how: '나뭇가지가 점선과 겹칠 때 ‘세우기’를 눌러요. 뼈대가 서면 바람이 드는 하늘색 틈을 눌러 덮어요.',
+  how: '나뭇가지가 점선과 겹칠 때 ‘세우기’를 누릅니다. 뼈대가 서면 바람이 드는 하늘색 틈을 눌러 덮습니다.',
   play(box, done, opts = {}) {
     const BASE = [90, 190, 290, 390]; const TOP = [240, 40]; const FLOOR = 250;
     const lean = BASE.map((x) => (Math.atan2(TOP[0] - x, FLOOR - TOP[1]) * 180) / Math.PI);
@@ -149,7 +149,7 @@ export const hut = {
 
 // ── 사냥: 사슴이 풀을 뜯을 때만 다가가요 ──
 export const hunt = {
-  how: '사슴이 풀을 뜯을 때만 ‘살금살금’을 꾹 눌러요. 고개를 들면 손을 떼요. 세 번 들키면 달아나요.',
+  how: '사슴이 풀을 뜯을 때만 ‘살금살금’을 꾹 누릅니다. 고개를 들면 손을 뗍니다. 세 번 들키면 달아납니다.',
   play(box, done, opts = {}) {
     let pos = 0; let seen = 0; let mode = 'eat'; let left = 2; let hold = false; let held = 0; let grace = 0; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">사슴이 풀을 뜯고 있어요</p>
@@ -195,7 +195,7 @@ export const hunt = {
 const TROUBLE = { weed: ['🌿', '잡초', 'hoe'], dry: ['🟤', '마른 흙', 'water'], bird: ['🐦', '새', 'shout'] };
 const TOOLS = { hoe: '돌괭이<br>🌿 잡초', water: '물 주기<br>🟤 마른 흙', shout: '쫓기<br>🐦 새' };
 export const farm = {
-  how: '아래에서 도구를 고르고, 말썽이 생긴 밭을 눌러요. 40초 동안 지켜요.',
+  how: '아래에서 도구를 고르고, 문제가 생긴 밭을 누릅니다. 40초 동안 밭을 지킵니다.',
   play(box, done, opts = {}) {
     let tool = 'hoe'; let time = 40; let nextUp = 1; let over = false;
     const plots = Array.from({ length: 9 }, () => ({ bad: null, wait: 0, lost: false }));
@@ -255,7 +255,7 @@ export function combScore(drawn, guides) {
   return cover >= 0.9 && stray < 0.12 ? 3 : cover >= 0.7 && stray < 0.35 ? 2 : cover >= 0.35 ? 1 : 0;
 }
 export const comb = {
-  how: '점선 세 줄을 손가락으로 따라 그어요. 다 그으면 ‘굽기’를 눌러요.',
+  how: '점선 세 줄을 손가락으로 따라 긋습니다. 다 그으면 ‘굽기’를 누릅니다.',
   play(box, done, opts = {}) {
     const el = h(`<div class="game"><p class="score" aria-live="polite">점선을 손가락으로 따라 그려요</p><canvas width="480" height="300"></canvas><div class="row"><button type="button" class="btn quiet">다시 하기</button><button type="button" class="btn">${opts.end ?? '굽기'}</button></div></div>`);
     box.replaceChildren(el);
@@ -302,7 +302,7 @@ export const comb = {
 };
 // ── 골라 따기: 다 익은 것(또는 맞는 것)만 골라 눌러요 ──
 export const reap = {
-  how: '누렇게 익은 이삭만 눌러요. 푸른 이삭은 그냥 둬요.',
+  how: '누렇게 익은 이삭만 누릅니다. 푸른 이삭은 그대로 둡니다.',
   play(box, done, opts = {}) {
     const [yes, no] = opts.pair ?? [['🌾', '익었어요'], ['🌱', '덜 익었어요']];
     let time = 30; let gap = 0.8; let left = 12; let got = 0; let miss = 0; let over = false;
@@ -336,7 +336,7 @@ export const reap = {
 // ── 붓기: 누르고 있다가 표시한 높이에서 손을 떼요 ──
 const MOLD = 'M240 26q10 30 14 62 4 18 26 34 14 14 0 34-14 22-22 34l-4 40h-28l-4-40q-8-12-22-34-14-20 0-34 22-16 26-34 4-32 14-62z'; // 비파를 닮은 칼 모양
 export const cast = {
-  how: '단추를 꾹 누르면 쇳물이 차올라요. 노란 칸까지 차면 손을 떼요. 한가운데 흰 줄이면 더 좋아요. 세 번 부어요.',
+  how: '단추를 꾹 누르면 쇳물이 차오릅니다. 노란 칸까지 차면 손을 뗍니다. 한가운데 흰 줄이면 더 좋습니다. 세 번 붓습니다.',
   play(box, done, opts = {}) {
     let level = 0; let hold = false; let down = false; let turn = 0; let hit = 0; let great = 0; let wait = 0; let goal = 0.7; let over = false;
     const el = h(`<div class="game"><p class="score" aria-live="polite">첫 번째예요</p>
@@ -421,7 +421,7 @@ const ACTS = {
   },
 };
 export const rhythm = {
-  how: '표시가 막대 한가운데 올 때마다 한 번씩 눌러요. 마구 누르면 엉켜서 그 장단은 쉬어요.',
+  how: '표시가 막대 한가운데 올 때마다 한 번씩 누릅니다. 마구 누르면 엉켜서 그 장단을 놓칩니다.',
   play(box, done, opts = {}) {
     const N = 10; const HALF = 0.13; const BEST = 0.032;
     let x = 0; let dir = 1; let turn = 0; let hit = 0; let great = 0; let used = false; let jam = false; let flash = 0; let practice = true; let over = false;
@@ -472,7 +472,7 @@ export const rhythm = {
 const FIRES = ['평안해요', '적의 배가 나타났어요', '바닷가 가까이 왔어요', '뭍에 올라왔어요', '싸움이 벌어졌어요'];
 const ship = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-34 0h68l-12 18h-44z" fill="#3d2f27"/><path d="M-3-44h30v38h-30z" fill="#b3463a"/><path d="M-5-48v48" stroke="#3d2f27" stroke-width="4"/></g>`;
 export const beacon = {
-  how: '바다를 살펴보고, 알맞은 개수만큼 봉수대에 불을 피워요.',
+  how: '바다를 살펴보고, 알맞은 개수만큼 봉수대에 불을 피웁니다.',
   play(box, done) {
     const order = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5); let n = 0; let right = 0; let lit = 0; let busy = false; let timer;
     const el = h(`<div class="game"><p class="score" aria-live="polite"></p><svg viewBox="0 0 480 210"></svg>
@@ -503,7 +503,7 @@ export const beacon = {
 
 // ── 신호 외우기: 켜진 차례대로 눌러요 ──
 export const signal = {
-  how: '불이 켜지는 차례를 보고 똑같이 눌러요. 갈수록 길어져요.',
+  how: '불이 켜지는 차례를 보고 똑같이 누릅니다. 갈수록 길어집니다.',
   play(box, done, opts = {}) {
     const icons = opts.icons ?? ['🔥', '🔥', '🔥', '🔥', '🔥'];
     let round = 0; let win = 0; let seq = []; let at = 0; let ready = false; let shown = false; let timers = [];
@@ -532,7 +532,7 @@ export const signal = {
 
 // ── 셈하기: 값을 맞혀요 ──
 export const sums = {
-  how: '셈을 해서 알맞은 답을 눌러요. 다섯 문제예요. 시간은 넉넉해요.',
+  how: '셈을 해서 알맞은 답을 누릅니다. 다섯 문제입니다. 시간은 넉넉합니다.',
   play(box, done, opts = {}) {
     let n = 0; let right = 0; let over = false; let timer;
     const unit = opts.unit ?? '냥'; const goods = opts.goods ?? ['베', '소금', '그릇'];
